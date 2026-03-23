@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 대시보드 — 버스대절</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #1a3a6b;
+      --navy-dark: #112850;
+      --orange: #ff6b35;
+      --orange-dark: #e55a26;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-600: #475569;
+      --gray-800: #1e293b;
+      --white: #ffffff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+      --radius: 10px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+      background: var(--gray-50); color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+    }
+    .login-card {
+      background: var(--white); border-radius: 16px;
+      padding: 48px 40px; width: 100%; max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .login-logo { font-size: 1.8rem; font-weight: 900; color: var(--navy); margin-bottom: 4px; }
+    .login-logo span { color: var(--orange); }
+    .login-sub { font-size: 0.9rem; color: var(--gray-400); margin-bottom: 32px; }
+    .login-card label { display: block; text-align: left; font-size: 0.85rem; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+    .login-card input {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--gray-200); border-radius: 8px;
+      font-size: 1rem; font-family: inherit; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 16px;
+    }
+    .login-card input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(26,58,107,0.1); }
+    .login-btn {
+      width: 100%; padding: 14px;
+      background: var(--navy); color: white;
+      border: none; border-radius: 8px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .login-btn:hover { background: var(--navy-dark); transform: translateY(-1px); }
+    .login-error { color: var(--red); font-size: 0.88rem; margin-top: 12px; display: none; }
+
+    /* ── ADMIN LAYOUT ── */
+    #adminApp { display: none; }
+    header {
+      background: var(--navy);
+      padding: 0 24px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: var(--shadow-md);
+    }
+    .header-logo { font-size: 1.3rem; font-weight: 900; color: white; }
+    .header-logo span { color: var(--orange); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .header-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; border: 1.5px solid rgba(255,255,255,0.3); color: white;
+      background: transparent; transition: all .2s; text-decoration: none;
+    }
+    .header-btn:hover { background: rgba(255,255,255,0.1); }
+    .header-btn.danger { border-color: rgba(239,68,68,0.5); }
+    .header-btn.danger:hover { background: rgba(239,68,68,0.15); }
+
+    main { padding: 28px 24px; max-width: 1200px; margin: 0 auto; }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 20px 24px; box-shadow: var(--shadow-sm);
+      border-left: 4px solid transparent;
+    }
+    .stat-card.blue { border-left-color: var(--navy); }
+    .stat-card.orange { border-left-color: var(--orange); }
+    .stat-card.green { border-left-color: var(--green); }
+    .stat-card.yellow { border-left-color: var(--yellow); }
+    .stat-label { font-size: 0.82rem; color: var(--gray-400); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-value { font-size: 2rem; font-weight: 900; color: var(--gray-800); }
+
+    /* ── TABLE CARD ── */
+    .table-card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 24px;
+    }
+    .table-header {
+      padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .table-title { font-size: 1rem; font-weight: 800; color: var(--gray-800); }
+    .table-actions { display: flex; gap: 8px; align-items: center; }
+    .filter-select {
+      padding: 7px 12px; border: 1.5px solid var(--gray-200); border-radius: 7px;
+      font-size: 0.88rem; font-family: inherit; outline: none; color: var(--gray-800);
+      cursor: pointer;
+    }
+    .refresh-btn {
+      padding: 7px 14px; background: var(--gray-100); border: none;
+      border-radius: 7px; font-size: 0.88rem; cursor: pointer; font-family: inherit;
+      color: var(--gray-600); transition: background .2s; font-weight: 600;
+    }
+    .refresh-btn:hover { background: var(--gray-200); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--gray-50); }
+    th {
+      text-align: left; padding: 12px 16px;
+      font-size: 0.8rem; font-weight: 700; color: var(--gray-400);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--gray-100); font-size: 0.92rem; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--gray-50); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .badge-접수 { background: rgba(26,58,107,0.1); color: var(--navy); }
+    .badge-처리중 { background: rgba(245,158,11,0.12); color: #b45309; }
+    .badge-완료 { background: rgba(16,185,129,0.12); color: #059669; }
+    .badge-취소 { background: rgba(239,68,68,0.1); color: var(--red); }
+
+    .status-select {
+      padding: 5px 10px; border: 1.5px solid var(--gray-200); border-radius: 6px;
+      font-size: 0.85rem; font-family: inherit; cursor: pointer; outline: none;
+      color: var(--gray-800);
+    }
+    .status-select:focus { border-color: var(--navy); }
+
+    .detail-btn {
+      padding: 6px 12px; background: var(--gray-100); border: none;
+      border-radius: 6px; font-size: 0.82rem; cursor: pointer;
+      color: var(--gray-600); transition: all .2s; font-family: inherit; font-weight: 600;
+    }
+    .detail-btn:hover { background: var(--navy); color: white; }
+
+    /* ── LOADING ── */
+    .loading {
+      text-align: center; padding: 48px 24px; color: var(--gray-400);
+    }
+    .loading-spinner {
+      width: 36px; height: 36px; border: 3px solid var(--gray-200);
+      border-top-color: var(--navy); border-radius: 50%;
+      animation: spin .8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--gray-400); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 200;
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white; border-radius: 16px; padding: 36px 32px;
+      max-width: 520px; width: 100%; max-height: 80vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: var(--gray-800); }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--gray-100);
+      border: none; cursor: pointer; font-size: 1.1rem; display: flex;
+      align-items: center; justify-content: center; transition: background .2s;
+    }
+    .modal-close:hover { background: var(--gray-200); }
+    .modal-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .modal-label { font-size: 0.82rem; font-weight: 700; color: var(--gray-400); min-width: 80px; }
+    .modal-value { font-size: 0.93rem; color: var(--gray-800); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--gray-800); color: white;
+      padding: 12px 24px; border-radius: 8px;
+      font-size: 0.9rem; font-weight: 600;
+      transition: transform .3s; z-index: 300; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      main { padding: 20px 16px; }
+      .table-wrapper { overflow-x: auto; }
+      table { min-width: 700px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">버스<span>대절</span></div>
+    <p class="login-sub">관리자 전용 페이지</p>
+    <label for="pwInput">비밀번호</label>
+    <input type="password" id="pwInput" placeholder="비밀번호를 입력하세요" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="login-btn" onclick="doLogin()">로그인</button>
+    <p class="login-error" id="loginError">⚠️ 비밀번호가 올바르지 않습니다.</p>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="adminApp">
+  <header>
+    <div class="header-logo">버스<span>대절</span> 관리자</div>
+    <div class="header-right">
+      <a href="index.html" class="header-btn" target="_blank">사이트 보기</a>
+      <button class="header-btn danger" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- STATS -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card blue"><div class="stat-label">총 견적 요청</div><div class="stat-value" id="statTotal">-</div></div>
+      <div class="stat-card orange"><div class="stat-label">접수 대기</div><div class="stat-value" id="statPending">-</div></div>
+      <div class="stat-card yellow"><div class="stat-label">처리 중</div><div class="stat-value" id="statProcess">-</div></div>
+      <div class="stat-card green"><div class="stat-label">완료</div><div class="stat-value" id="statDone">-</div></div>
+    </div>
+
+    <!-- QUOTES TABLE -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">📋 견적 요청 목록</div>
+        <div class="table-actions">
+          <select class="filter-select" id="statusFilter" onchange="loadQuotes()">
+            <option value="">전체</option>
+            <option value="접수">접수</option>
+            <option value="처리중">처리중</option>
+            <option value="완료">완료</option>
+            <option value="취소">취소</option>
+          </select>
+          <button class="refresh-btn" onclick="loadQuotes()">🔄 새로고침</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <div id="quotesTableContainer">
+          <div class="loading"><div class="loading-spinner"></div>데이터 로딩 중...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTNERS TABLE -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">🚌 파트너 업체 목록</div>
+        <div class="table-actions">
+          <button class="refresh-btn" onclick="loadPartners()">🔄 새로고침</button>
+        </div>
+      </div>
+      <div id="partnersTableContainer">
+        <div class="loading"><div class="loading-spinner"></div>데이터 로딩 중...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">견적 상세 정보</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const SUPABASE_URL = 'https://zujmishjfpmyjuipncby.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_aoRPuCqwExUo6qSthyPorw_RIO_UiJE';
+  const PASSWORD = 'dalpaengi2024';
+
+  // ── Auth ──
+  function doLogin() {
+    const pw = document.getElementById('pwInput').value;
+    if (pw === PASSWORD) {
+      sessionStorage.setItem('admin_auth', '1');
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminApp').style.display = 'block';
+      loadAll();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+      document.getElementById('pwInput').value = '';
+    }
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem('admin_auth');
+    location.reload();
+  }
+
+  if (sessionStorage.getItem('admin_auth') === '1') {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    loadAll();
+  }
+
+  // ── Supabase Helpers ──
+  async function sbFetch(path, opts = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'return=representation',
+        ...(opts.headers || {})
+      }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }
+
+  // ── Load All ──
+  function loadAll() {
+    loadQuotes();
+    loadPartners();
+  }
+
+  // ── Load Quotes ──
+  async function loadQuotes() {
+    const container = document.getElementById('quotesTableContainer');
+    container.innerHTML = '<div class="loading"><div class="loading-spinner"></div>로딩 중...</div>';
+    try {
+      const filter = document.getElementById('statusFilter').value;
+      let path = 'bus_requests?select=*&order=created_at.desc';
+      if (filter) path += `&status=eq.${encodeURIComponent(filter)}`;
+      const data = await sbFetch(path);
+      updateStats(data);
+      renderQuotes(data, container);
+    } catch (e) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>데이터를 불러오는 중 오류가 발생했습니다.<br><small>${e.message}</small></p></div>`;
+    }
+  }
+
+  function updateStats(data) {
+    document.getElementById('statTotal').textContent = data.length;
+    document.getElementById('statPending').textContent = data.filter(d => d.status === '접수').length;
+    document.getElementById('statProcess').textContent = data.filter(d => d.status === '처리중').length;
+    document.getElementById('statDone').textContent = data.filter(d => d.status === '완료').length;
+  }
+
+  function renderQuotes(data, container) {
+    if (!data.length) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>견적 요청이 없습니다.</p></div>';
+      return;
+    }
+    const rows = data.map(q => `
+      <tr>
+        <td><span style="font-size:0.8rem;color:var(--gray-400)">#${q.id.toString().slice(0,8)}</span></td>
+        <td>${q.departure || '-'}</td>
+        <td>${q.destination || '-'}</td>
+        <td>${q.date || '-'}</td>
+        <td>${q.passengers || '-'}</td>
+        <td>${q.contact || '-'}</td>
+        <td>
+          <select class="status-select" data-id="${q.id}" onchange="updateStatus('${q.id}', this.value)">
+            <option value="접수" ${q.status==='접수'?'selected':''}>접수</option>
+            <option value="처리중" ${q.status==='처리중'?'selected':''}>처리중</option>
+            <option value="완료" ${q.status==='완료'?'selected':''}>완료</option>
+            <option value="취소" ${q.status==='취소'?'selected':''}>취소</option>
+          </select>
+        </td>
+        <td>${formatDate(q.created_at)}</td>
+        <td><button class="detail-btn" onclick='showDetail(${JSON.stringify(q)})'>상세</button></td>
+      </tr>
+    `).join('');
+    container.innerHTML = `
+      <table>
+        <thead><tr>
+          <th>ID</th><th>출발지</th><th>목적지</th><th>날짜</th>
+          <th>인원</th><th>연락처</th><th>상태</th><th>접수일</th><th>-</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  // ── Load Partners ──
+  async function loadPartners() {
+    const container = document.getElementById('partnersTableContainer');
+    container.innerHTML = '<div class="loading"><div class="loading-spinner"></div>로딩 중...</div>';
+    try {
+      const data = await sbFetch('bus_partner_list?select=*&order=created_at.desc');
+      renderPartners(data, container);
+    } catch (e) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>데이터를 불러오는 중 오류가 발생했습니다.<br><small>${e.message}</small></p></div>`;
+    }
+  }
+
+  function renderPartners(data, container) {
+    if (!data.length) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">🚌</div><p>등록된 파트너 업체가 없습니다.</p></div>';
+      return;
+    }
+    const rows = data.map(p => `
+      <tr>
+        <td>${p.company_name || '-'}</td>
+        <td>${p.bus_types || '-'}</td>
+        <td>${p.regions || '-'}</td>
+        <td>${p.contact || '-'}</td>
+        <td>${formatDate(p.created_at)}</td>
+      </tr>
+    `).join('');
+    container.innerHTML = `
+      <table>
+        <thead><tr>
+          <th>업체명</th><th>보유 버스</th><th>운행 지역</th><th>연락처</th><th>등록일</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  // ── Update Status ──
+  async function updateStatus(id, status) {
+    try {
+      await sbFetch(`bus_requests?id=eq.${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
+      showToast(`상태가 "${status}"로 변경됐습니다.`);
+      setTimeout(loadQuotes, 300);
+    } catch (e) {
+      showToast('상태 변경 실패: ' + e.message, true);
+    }
+  }
+
+  // ── Detail Modal ──
+  function showDetail(q) {
+    const fmt = v => v || '-';
+    document.getElementById('modalContent').innerHTML = `
+      <div class="modal-row"><span class="modal-label">ID</span><span class="modal-value">${fmt(q.id)}</span></div>
+      <div class="modal-row"><span class="modal-label">출발지</span><span class="modal-value">${fmt(q.departure)}</span></div>
+      <div class="modal-row"><span class="modal-label">목적지</span><span class="modal-value">${fmt(q.destination)}</span></div>
+      <div class="modal-row"><span class="modal-label">날짜</span><span class="modal-value">${fmt(q.date)}</span></div>
+      <div class="modal-row"><span class="modal-label">인원수</span><span class="modal-value">${fmt(q.passengers)}</span></div>
+      <div class="modal-row"><span class="modal-label">연락처</span><span class="modal-value"><a href="tel:${q.contact}" style="color:var(--navy);font-weight:700">${fmt(q.contact)}</a></span></div>
+      <div class="modal-row"><span class="modal-label">상태</span><span class="modal-value"><span class="badge badge-${q.status}">${fmt(q.status)}</span></span></div>
+      <div class="modal-row"><span class="modal-label">접수일</span><span class="modal-value">${formatDateFull(q.created_at)}</span></div>
+    `;
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('detailModal')) {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+  }
+
+  // ── Toast ──
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isError ? '#ef4444' : '#1e293b';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── Date Formatters ──
+  function formatDate(s) {
+    if (!s) return '-';
+    return new Date(s).toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+  function formatDateFull(s) {
+    if (!s) return '-';
+    return new Date(s).toLocaleString('ko-KR');
+  }
+
+  // ── Auto Refresh (30s) ──
+  setInterval(() => {
+    if (document.getElementById('adminApp').style.display !== 'none') {
+      loadQuotes();
+    }
+  }, 30000);
+</script>
+</body>
+</html>
