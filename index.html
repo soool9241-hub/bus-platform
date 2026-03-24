@@ -13,8 +13,8 @@
       --navy: #1a3a6b;
       --navy-dark: #112850;
       --navy-light: #2a5298;
-      --orange: #ff6b35;
-      --orange-dark: #e55a26;
+      --orange: #FFB800;
+      --orange-dark: #e6a600;
       --gray-50: #f8fafc;
       --gray-100: #f1f5f9;
       --gray-200: #e2e8f0;
@@ -61,7 +61,7 @@
     }
     .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.1); }
     .nav-cta {
-      background: var(--orange) !important; color: var(--white) !important;
+      background: var(--orange) !important; color: var(--navy-dark) !important;
       font-weight: 700; padding: 8px 18px !important; border-radius: 8px !important;
     }
     .nav-cta:hover { background: var(--orange-dark) !important; }
@@ -77,7 +77,7 @@
     /* ── HERO ── */
     #hero {
       min-height: 100vh;
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 40%, var(--navy-light) 100%);
+      background: linear-gradient(135deg, #0a1628 0%, #112244 50%, #1a3a6b 100%);
       display: flex; align-items: center; justify-content: center;
       padding: 100px 24px 60px;
       position: relative; overflow: hidden;
@@ -111,8 +111,9 @@
 
     /* ── QUOTE FORM ── */
     .quote-card {
-      background: var(--white); border-radius: var(--radius-lg);
-      padding: 36px 32px; box-shadow: var(--shadow-lg);
+      background: #ffffff; border-radius: var(--radius-lg);
+      padding: 36px 32px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      border: none;
     }
     .quote-card h2 {
       font-size: 1.3rem; font-weight: 800; color: var(--navy);
@@ -135,7 +136,7 @@
     .form-group input::placeholder { color: var(--gray-400); }
     .submit-btn {
       width: 100%; padding: 15px;
-      background: var(--orange); color: var(--white);
+      background: var(--orange); color: var(--navy);
       border: none; border-radius: 10px;
       font-size: 1.05rem; font-weight: 800; cursor: pointer;
       transition: all .2s; margin-top: 4px;
@@ -161,7 +162,7 @@
 
     /* ── TRUST STATS ── */
     #stats {
-      background: var(--navy);
+      background: #0d1f3c;
       padding: 48px 24px;
     }
     .stats-grid {
