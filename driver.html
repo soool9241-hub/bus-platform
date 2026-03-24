@@ -931,6 +931,40 @@
   </div>
 </div>
 
+<!-- 진행중 상세 팝업 -->
+<div class="popup-overlay" id="progressPopup" style="display:none;" onclick="closeProgressPopup(event)">
+  <div class="popup-card" onclick="event.stopPropagation()" style="max-height:85vh;overflow-y:auto;width:92%;max-width:420px">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:32px;margin-bottom:6px" id="pp-icon">🚌</div>
+      <div style="font-size:18px;font-weight:900;color:white" id="pp-title">운행 상세</div>
+      <span id="pp-status-badge" style="font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700"></span>
+    </div>
+    
+    <!-- 구간 -->
+    <div style="background:rgba(255,255,255,0.06);border-radius:12px;padding:14px;margin-bottom:12px;text-align:center">
+      <div style="font-size:16px;font-weight:800;color:white" id="pp-route"></div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px" id="pp-triptype"></div>
+    </div>
+
+    <!-- 세부 정보 -->
+    <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;margin-bottom:12px">
+      <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:10px;text-transform:uppercase">운행 정보</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px" id="pp-info"></div>
+    </div>
+
+    <!-- 고객 정보 -->
+    <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:12px;padding:14px;margin-bottom:16px">
+      <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:10px;text-transform:uppercase">고객 정보</div>
+      <div id="pp-customer" style="font-size:13px;line-height:2"></div>
+    </div>
+
+    <!-- 버튼 -->
+    <div style="display:flex;flex-direction:column;gap:10px" id="pp-buttons"></div>
+    
+    <button onclick="closeProgressPopup()" style="width:100%;margin-top:10px;padding:12px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);border-radius:10px;font-size:14px;cursor:pointer">닫기</button>
+  </div>
+</div>
+
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
@@ -1377,11 +1411,14 @@ function renderProgress(bookings) {
     const nextStatus = getNextStatus(b.status);
     return `
     <div class="progress-card">
-      <div class="progress-card-header">
+      <div class="progress-card-header" onclick="openProgressPopup(${JSON.stringify(b).replace(/'/g,'\')})" style="cursor:pointer">
         <div class="call-route" style="font-size:15px;">
           🚌 ${escHtml(b.departure || '출발지')} → ${escHtml(b.destination || '도착지')}
         </div>
-        <span class="status-badge status-${escHtml(b.status)}">${escHtml(b.status)}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="status-badge status-${escHtml(b.status)}">${escHtml(b.status)}</span>
+          <span style="font-size:18px;color:rgba(255,255,255,0.3)">›</span>
+        </div>
       </div>
       <div class="call-meta">
         <div class="meta-item"><span class="emoji">📅</span><span class="val">${b.pickup_date || formatDate(b.travel_date) || '-'}</span></div>
@@ -1494,6 +1531,81 @@ function switchTab(tab) {
 }
 
 // ============ POPUP ============
+
+function openProgressPopup(b) {
+  const statusColors = {
+    '처리중':'#FFB800','배차완료':'#4db8ff','운행예정':'#a78bfa','완료':'#3ecf8e','취소':'#ff6b6b'
+  };
+  const statusIcons = {
+    '처리중':'⏳','배차완료':'✅','운행예정':'🚌','완료':'🏁','취소':'❌'
+  };
+  const color = statusColors[b.status] || '#FFB800';
+  const icon = statusIcons[b.status] || '🚌';
+  
+  document.getElementById('pp-icon').textContent = icon;
+  document.getElementById('pp-title').textContent = '운행 상세';
+  const badge = document.getElementById('pp-status-badge');
+  badge.textContent = b.status;
+  badge.style.cssText = `font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700;background:${color}22;color:${color};border:1px solid ${color}44`;
+
+  document.getElementById('pp-route').textContent = `${b.departure||'출발지'} → ${b.destination||'도착지'}`;
+  document.getElementById('pp-triptype').textContent = (b.trip_type||'편도') === '왕복' ? '🔄 왕복' : '🚌 편도';
+
+  document.getElementById('pp-info').innerHTML = `
+    <div><span style="color:rgba(255,255,255,0.45)">📅 날짜</span><br><strong>${b.pickup_date||'-'}</strong></div>
+    <div><span style="color:rgba(255,255,255,0.45)">👥 인원</span><br><strong>${b.passengers||'-'}명</strong></div>
+    <div><span style="color:rgba(255,255,255,0.45)">🎯 목적</span><br><strong>${b.purpose||'-'}</strong></div>
+    <div><span style="color:rgba(255,255,255,0.45)">🚌 버스</span><br><strong>${b.bus_type||'-'}</strong></div>
+    ${b.total_amount?`<div><span style="color:rgba(255,255,255,0.45)">💰 금액</span><br><strong style="color:#FFB800">${Number(b.total_amount).toLocaleString()}원</strong></div>`:''}
+  `;
+
+  // 고객 정보 (memo에서)
+  const custInfo = b.memo || '고객 정보 없음';
+  document.getElementById('pp-customer').innerHTML = custInfo.split(' | ').map(s=>`<div>${s}</div>`).join('');
+
+  // 버튼 구성
+  const nextStatus = getNextStatus(b.status);
+  let btns = '';
+  if (b.status === '배차완료' || b.status === '운행예정') {
+    const phone = (b.memo||'').match(/연락처:([^\s|]+)/)?.[1] || '';
+    if (phone) {
+      btns += `<a href="tel:${phone.replace(/-/g,'')}" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:#FFB800;color:#1a3a6b;border-radius:12px;font-size:16px;font-weight:800;text-decoration:none">📞 고객 전화 연결</a>`;
+    }
+  }
+  if (nextStatus) {
+    const isComplete = nextStatus === '완료';
+    btns += `<button onclick="changeStatusFromPopup('${b.id}','${nextStatus}')" 
+      style="padding:16px;background:${isComplete?'#3ecf8e':'rgba(77,150,255,0.3)'};color:${isComplete?'#0a2a1a':'#4db8ff'};border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;width:100%">
+      ${isComplete?'🏁 운행 완료':'✅ '+nextStatus+' 확인'}
+    </button>`;
+  }
+  document.getElementById('pp-buttons').innerHTML = btns;
+  document.getElementById('progressPopup').style.display = 'flex';
+}
+
+function closeProgressPopup(event) {
+  if (event && event.target !== document.getElementById('progressPopup')) return;
+  document.getElementById('progressPopup').style.display = 'none';
+}
+
+async function changeStatusFromPopup(id, newStatus) {
+  try {
+    await sbFetch(`bus_bookings?id=eq.${id}`, 'PATCH', { status: newStatus });
+    document.getElementById('progressPopup').style.display = 'none';
+    if (newStatus === '완료') {
+      showToast('🏁 운행 완료! 수고하셨습니다 👏');
+      if (navigator.vibrate) navigator.vibrate([200,100,200]);
+      switchTab('history');
+      loadHistory();
+    } else {
+      showToast(`✅ ${newStatus}으로 변경됨`);
+    }
+    loadProgress();
+  } catch(e) {
+    showToast('❌ 변경 실패: ' + e.message);
+  }
+}
+
 function closePopup(event) {
   if (event && event.target !== document.getElementById('popupOverlay') && event.target !== document.querySelector('.btn-popup-ok')) return;
   document.getElementById('popupOverlay').style.display = 'none';
