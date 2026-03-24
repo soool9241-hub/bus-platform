@@ -875,12 +875,7 @@ async function saveBooking() {
 
 // ======= TAB4: 기사 관리 =======
 async function loadDrivers() {
-  // 심사중 기사 알림
-  const pending = await dbGet('bus_drivers', 'status=eq.심사중');
-  if (pending && pending.length > 0) {
-    const badge = document.getElementById('driver-pending-badge');
-    if (badge) { badge.textContent = pending.length; badge.style.display = 'inline'; }
-  }
+
 
   const el = document.getElementById('driversList');
   el.innerHTML = '<div class="loading"><div class="spinner"></div> 로딩 중...</div>';
@@ -934,14 +929,14 @@ async function toggleDriverStatus(id, curStatus) {
 async function approveDriver(id) {
   if (!confirm('이 기사를 승인하시겠습니까?')) return;
   await dbPatch('bus_drivers', `id=eq.${id}`, { status: '활성' });
-  showToast('✅ 기사 승인 완료!');
+  toast('✅ 기사 승인 완료!', 'success');
   loadDrivers();
 }
 
 async function rejectDriver(id) {
   if (!confirm('이 기사를 반려하시겠습니까?')) return;
   await dbPatch('bus_drivers', `id=eq.${id}`, { status: '반려' });
-  showToast('❌ 기사 반려 처리됨');
+  toast('❌ 기사 반려 처리됨');
   loadDrivers();
 }
 
