@@ -474,6 +474,7 @@
 
     .section-divider { height: 1px; background: #f1f5f9; margin: 0 20px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 </head>
 <body>
 
@@ -848,8 +849,17 @@
 <script>
 const SUPABASE_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
-const { createClient } = window.supabase || supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+let sb;
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const { createClient } = window.supabase;
+    sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log('Supabase 초기화 완료');
+  } catch(e) {
+    console.error('Supabase 초기화 실패:', e);
+    alert('데이터베이스 연결 실패. 페이지를 새로고침해주세요.');
+  }
+});
 const PASSWORD = '9241';
 
 // ===== LOGIN =====
