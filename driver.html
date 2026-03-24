@@ -3,1984 +3,1228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>버스기사 앱</title>
+<title>버스콜 전북 - 기사앱</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; background: #F5F5F5; color: #333; font-size: 14px; min-height: 100vh; }
 
-  :root {
-    --bg: #0f0f1a;
-    --bg2: #1a1a2e;
-    --bg3: #16213e;
-    --navy: #1a3a6b;
-    --yellow: #FFB800;
-    --yellow2: #ffd050;
-    --text: #f0f0f0;
-    --text2: #a0a0b8;
-    --green: #00e676;
-    --red: #ff5252;
-    --card: #1e1e32;
-    --border: #2a2a45;
-    --gold: #FFD700;
-  }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
-    min-height: 100vh;
-    min-height: -webkit-fill-available;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    overflow-x: hidden;
-    touch-action: manipulation;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  /* ============ LOGIN ============ */
+  /* ── 로그인 화면 ── */
   #loginScreen {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 32px 24px;
-    gap: 24px;
+    position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 9999; padding: 40px 24px;
+  }
+  #loginScreen .logo { font-size: 28px; font-weight: 800; color: #333; margin-bottom: 8px; }
+  #loginScreen .logo span { color: #F5C518; }
+  #loginScreen .subtitle { color: #999; font-size: 14px; margin-bottom: 48px; }
+  #loginScreen .field label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; font-weight: 500; }
+  #loginScreen .field input {
+    width: 100%; border: 1.5px solid #E0E0E0; border-radius: 10px; padding: 14px 16px;
+    font-size: 16px; outline: none; transition: border-color .2s;
+  }
+  #loginScreen .field input:focus { border-color: #F5C518; }
+  #loginBtn {
+    width: 100%; background: #F5C518; color: #333; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 12px; padding: 16px; margin-top: 20px; cursor: pointer;
+    min-height: 52px;
+  }
+  #loginBtn:active { background: #e0b000; }
+  #loginError { color: #FF3B30; font-size: 13px; text-align: center; margin-top: 12px; min-height: 20px; }
+
+  /* ── 앱 레이아웃 ── */
+  #app { display: none; flex-direction: column; height: 100vh; }
+  #app.visible { display: flex; }
+
+  /* ── 헤더 ── */
+  #header {
+    background: #fff; border-bottom: 1px solid #E0E0E0; padding: 0 16px;
+    height: 54px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; flex-shrink: 0;
+  }
+  #header .logo { font-size: 20px; font-weight: 800; color: #333; position: absolute; left: 50%; transform: translateX(-50%); }
+  #header .logo span { color: #F5C518; }
+  #header .bell-btn { background: none; border: none; font-size: 22px; cursor: pointer; position: relative; margin-left: auto; }
+  #notifBadge {
+    position: absolute; top: -2px; right: -2px; background: #FF3B30; color: #fff;
+    font-size: 10px; font-weight: 700; border-radius: 10px; padding: 1px 5px; min-width: 16px; text-align: center;
   }
 
-  .login-logo {
-    font-size: 60px;
-    animation: bounce 2s infinite;
+  /* ── 탭 콘텐츠 ── */
+  #content { flex: 1; overflow-y: auto; background: #F5F5F5; }
+
+  /* ── 하단 탭바 ── */
+  #tabbar {
+    background: #fff; border-top: 1px solid #E0E0E0;
+    display: flex; flex-shrink: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-
-  @keyframes bounce {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+  .tab-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 4px; background: none; border: none; cursor: pointer; color: #999;
+    font-size: 11px; gap: 3px; min-height: 56px; transition: color .2s;
   }
+  .tab-btn .tab-icon { font-size: 22px; line-height: 1; }
+  .tab-btn.active { color: #F5C518; }
+  .tab-btn.active .tab-label { font-weight: 700; }
 
-  .login-title {
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--yellow);
-    text-align: center;
-    line-height: 1.3;
+  /* ── 화면 패널 ── */
+  .screen { display: none; height: 100%; }
+  .screen.active { display: block; }
+
+  /* ── ON/OFF 토글 ── */
+  #toggleBar {
+    background: #fff; padding: 14px 16px; display: flex; align-items: center;
+    justify-content: space-between; border-bottom: 1px solid #E0E0E0;
   }
-
-  .login-sub {
-    font-size: 14px;
-    color: var(--text2);
-    text-align: center;
+  #toggleBar .tgl-label { font-size: 15px; font-weight: 700; color: #333; }
+  #toggleBar .tgl-status { font-size: 13px; color: #999; margin-top: 2px; }
+  .toggle-switch {
+    width: 56px; height: 30px; background: #E0E0E0; border-radius: 15px;
+    position: relative; cursor: pointer; transition: background .3s; flex-shrink: 0;
   }
-
-  .login-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 28px 24px;
-    width: 100%;
-    max-width: 360px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  .toggle-switch.on { background: #F5C518; }
+  .toggle-switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 24px; height: 24px; background: #fff; border-radius: 50%;
+    transition: left .3s; box-shadow: 0 1px 4px rgba(0,0,0,.25);
   }
+  .toggle-switch.on::after { left: 29px; }
 
-  .input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  /* ── 오프라인 안내 ── */
+  #offlineMsg {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 80px 24px; text-align: center; color: #999;
   }
+  #offlineMsg .off-icon { font-size: 64px; margin-bottom: 16px; }
+  #offlineMsg p { font-size: 16px; font-weight: 600; color: #666; margin-bottom: 8px; }
+  #offlineMsg span { font-size: 14px; }
 
-  .input-group label {
-    font-size: 13px;
-    color: var(--text2);
-    font-weight: 600;
-    letter-spacing: 0.5px;
-  }
-
-  .input-group input, .input-group select {
-    background: var(--bg3);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-size: 16px;
-    color: var(--text);
-    width: 100%;
-    outline: none;
-    transition: border-color 0.2s;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  .input-group input:focus, .input-group select:focus {
-    border-color: var(--yellow);
-  }
-
-  .input-group select option {
-    background: var(--bg3);
-    color: var(--text);
-  }
-
-  .btn-primary {
-    background: var(--yellow);
-    color: #000;
-    border: none;
-    border-radius: 14px;
-    padding: 0 16px;
-    height: 52px;
-    font-size: 18px;
-    font-weight: 800;
-    width: 100%;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn-primary:active {
-    transform: scale(0.97);
-    background: var(--yellow2);
-  }
-
-  /* ============ MAIN APP ============ */
-  #mainApp {
-    display: none;
-    flex-direction: column;
-    height: 100vh;
-    height: -webkit-fill-available;
-    overflow-x: hidden;
-  }
-
-  /* Header */
-  .header {
-    background: var(--bg2);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-  }
-
-  .header-left {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .header-name {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .header-status {
-    font-size: 12px;
-    color: var(--text2);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #555;
-    transition: background 0.3s;
-  }
-
-  .status-dot.on {
-    background: var(--green);
-    box-shadow: 0 0 6px var(--green);
-    animation: pulse-dot 2s infinite;
-  }
-
-  @keyframes pulse-dot {
-    0%,100% { box-shadow: 0 0 6px var(--green); }
-    50% { box-shadow: 0 0 14px var(--green); }
-  }
-
-  /* ON/OFF Big Button */
-  .onoff-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px 0 16px;
-    flex-shrink: 0;
-    background: var(--bg);
-  }
-
-  .onoff-btn {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    border: 4px solid #333;
-    background: var(--bg3);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 4px;
-    transition: all 0.3s;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    position: relative;
-    overflow: hidden;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-appearance: none;
-  }
-
-  .onoff-btn:active {
-    transform: scale(0.93);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.4);
-  }
-
-  .onoff-btn.active:active {
-    transform: scale(0.93);
-    box-shadow: 0 2px 15px rgba(255,184,0,0.3);
-  }
-
-  .onoff-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.08), transparent 60%);
-  }
-
-  .onoff-btn.active {
-    border-color: var(--yellow);
-    background: radial-gradient(circle, #2a2000, #1a1500);
-    box-shadow: 0 4px 30px rgba(255,184,0,0.4), inset 0 0 20px rgba(255,184,0,0.1);
-    animation: none;
-  }
-
-  .onoff-btn.active .onoff-icon { color: var(--yellow); }
-  .onoff-btn.active .onoff-label { color: var(--yellow); }
-
-  .onoff-icon {
-    font-size: 38px;
-    color: #555;
-    transition: color 0.3s;
-  }
-
-  .onoff-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: #555;
-    letter-spacing: 1px;
-    transition: color 0.3s;
-  }
-
-  .onoff-text {
-    margin-top: 10px;
-    font-size: 14px;
-    color: var(--text2);
-    font-weight: 600;
-  }
-
-  /* Tab Navigation */
-  .tab-bar {
-    display: flex;
-    background: var(--bg2);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-
-  .tab-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 10px 4px;
-    min-height: 56px;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    gap: 3px;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .tab-item:active { background: rgba(255,184,0,0.08); }
-
-  .tab-item.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 15%;
-    right: 15%;
-    height: 3px;
-    background: var(--yellow);
-    border-radius: 3px 3px 0 0;
-  }
-
-  .tab-icon { font-size: 20px; }
-
-  .tab-label {
-    font-size: 11px;
-    color: var(--text2);
-    font-weight: 600;
-  }
-
-  .tab-item.active .tab-label { color: var(--yellow); }
-
-  .tab-badge {
-    position: absolute;
-    top: 6px;
-    right: 12%;
-    background: var(--red);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    min-width: 18px;
-    height: 18px;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 4px;
-  }
-
-  /* Tab Content */
-  .tab-content {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-  }
-
-  .tab-panel {
-    display: none;
-    padding: 16px;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 100%;
-  }
-
-  .tab-panel.active { display: flex; }
-
-  /* ============ CALL CARDS ============ */
+  /* ── 콜 카드 ── */
+  #callList { padding: 10px 12px; }
   .call-card {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 18px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    animation: slideIn 0.4s ease;
-    position: relative;
-    overflow: hidden;
-    transform: translateX(0);
-    transition: transform 0.3s ease, opacity 0.3s ease;
-    width: 100%;
-    max-width: 100%;
+    background: #fff; border-radius: 14px; margin-bottom: 10px; padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.07); cursor: pointer; position: relative; overflow: hidden;
+    transition: transform .1s;
+  }
+  .call-card:active { transform: scale(0.98); }
+  .call-card-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .card-date { font-size: 13px; font-weight: 700; }
+  .card-date .weekday { margin-left: 2px; }
+  .card-date .weekday.sat { color: #007AFF; }
+  .card-date .weekday.sun { color: #FF3B30; }
+  .card-pax { font-size: 14px; font-weight: 700; color: #333; }
+  .call-route { margin-bottom: 10px; }
+  .route-row { display: flex; align-items: center; gap: 8px; }
+  .route-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .route-dot.dep { background: #FF3B30; }
+  .route-dot.arr { background: #007AFF; }
+  .route-name { font-size: 15px; font-weight: 600; color: #222; }
+  .route-mid {
+    display: flex; align-items: center; gap: 4px; margin: 3px 0 3px 1px;
+    padding-left: 4px; border-left: 2px dashed #E0E0E0;
+  }
+  .route-arrow { font-size: 14px; color: #999; margin-left: -1px; }
+  .route-dist { font-size: 12px; color: #999; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .tag {
+    background: #F0F0F0; color: #666; font-size: 12px; border-radius: 6px;
+    padding: 3px 8px; font-weight: 500;
+  }
+  .tag.new-badge { background: #FF3B30; color: #fff; font-weight: 700; }
+  .tag.bid-badge { background: #FF9500; color: #fff; font-weight: 700; }
+  .tag.won-badge { background: #34C759; color: #fff; font-weight: 700; }
+  .card-bottom { display: flex; align-items: center; justify-content: space-between; }
+  .card-budget { font-size: 13px; color: #555; }
+  .card-budget strong { color: #333; }
+  .card-bid-count { font-size: 12px; color: #FF9500; font-weight: 600; }
+
+  /* 낙찰 오버레이 */
+  .won-overlay {
+    position: absolute; inset: 0; background: rgba(255,255,255,.75);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 14px;
+  }
+  .won-overlay span { font-size: 18px; font-weight: 800; color: #34C759; }
+
+  /* ── 입찰 모달 ── */
+  #bidModal {
+    position: fixed; inset: 0; background: #F5F5F5; z-index: 500;
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  #bidModal.open { display: flex; }
+  .modal-header {
+    background: #fff; border-bottom: 1px solid #E0E0E0;
+    height: 54px; display: flex; align-items: center; padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .modal-header-btn { background: none; border: none; font-size: 22px; cursor: pointer; padding: 8px; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+  .modal-header-title { flex: 1; text-align: center; font-size: 17px; font-weight: 700; }
+  .modal-body { flex: 1; overflow-y: auto; padding: 0; }
+
+  .bid-section { background: #fff; margin-bottom: 8px; padding: 16px; }
+  .bid-section-title { font-size: 13px; color: #999; font-weight: 600; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+  /* 노선 정보 */
+  .bid-route { }
+  .bid-route-row { display: flex; align-items: flex-start; gap: 10px; }
+  .bid-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .bid-dot.dep { background: #FF3B30; }
+  .bid-dot.arr { background: #007AFF; }
+  .bid-loc-label { font-size: 12px; color: #999; }
+  .bid-loc-name { font-size: 16px; font-weight: 700; color: #222; }
+  .bid-route-line {
+    margin: 4px 0; padding-left: 5px; border-left: 2px dashed #E0E0E0;
+    display: flex; align-items: center; gap: 6px; margin-left: 5px;
+  }
+  .bid-route-line .arr-icon { font-size: 14px; color: #999; }
+  .bid-route-line .dist-txt { font-size: 12px; color: #999; }
+  .bid-info-row { margin-top: 12px; font-size: 14px; color: #555; line-height: 1.8; }
+  .bid-info-row strong { color: #333; }
+  .bid-budget-row { margin-top: 8px; font-size: 15px; font-weight: 700; color: #333; }
+
+  /* 입찰가 섹션 */
+  .price-input-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .price-input-wrap {
+    display: flex; align-items: center; gap: 6px; flex: 1;
+  }
+  .price-input {
+    width: 90px; border: 1.5px solid #E0E0E0; border-radius: 10px;
+    padding: 12px 10px; font-size: 20px; font-weight: 700; text-align: center;
+    outline: none; color: #333;
+  }
+  .price-input:focus { border-color: #F5C518; }
+  .price-unit { font-size: 15px; color: #666; font-weight: 600; }
+  .qty-row { display: flex; align-items: center; gap: 8px; }
+  .qty-btn {
+    width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #E0E0E0;
+    background: #fff; font-size: 20px; font-weight: 700; color: #333;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .qty-val { font-size: 16px; font-weight: 700; min-width: 16px; text-align: center; }
+  .qty-label { font-size: 13px; color: #999; }
+  .price-total { font-size: 14px; color: #555; margin-bottom: 6px; }
+  .price-total strong { color: #F5C518; font-size: 16px; }
+  .price-warn { font-size: 13px; color: #FF9500; display: none; }
+  .price-warn.show { display: block; }
+
+  /* 차종/연식 */
+  .select-row { display: flex; gap: 10px; margin-bottom: 0; }
+  .select-wrap { flex: 1; }
+  .select-wrap label { font-size: 12px; color: #999; display: block; margin-bottom: 4px; }
+  .select-wrap select {
+    width: 100%; border: 1.5px solid #E0E0E0; border-radius: 10px;
+    padding: 12px 10px; font-size: 14px; background: #fff; color: #333;
+    outline: none; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
   }
 
-  .call-card.new-call {
-    border-color: var(--yellow);
-    box-shadow: 0 0 20px rgba(255,184,0,0.2);
+  /* 한마디 */
+  .msg-textarea {
+    width: 100%; border: 1.5px solid #E0E0E0; border-radius: 10px;
+    padding: 12px; font-size: 14px; color: #333; resize: none; outline: none;
+    min-height: 100px; font-family: inherit; line-height: 1.6;
   }
+  .msg-textarea:focus { border-color: #F5C518; }
+  .msg-hint { font-size: 12px; color: #FF9500; margin-top: 6px; }
+  .char-count { font-size: 12px; color: #999; text-align: right; margin-top: 4px; }
 
-  @keyframes slideIn {
-    from { transform: translateX(60px); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+  /* 모달 하단 버튼 */
+  .modal-footer {
+    background: #fff; border-top: 1px solid #E0E0E0; padding: 12px 16px;
+    display: flex; gap: 10px; flex-shrink: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
-
-  .call-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--yellow), transparent);
-    border-radius: 18px 18px 0 0;
+  .btn-gray {
+    flex: 1; background: #F0F0F0; color: #666; border: none; border-radius: 12px;
+    padding: 15px 10px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 52px;
   }
-
-  .call-route {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 19px;
-    font-weight: 800;
-    color: var(--text);
-    flex-wrap: wrap;
-    line-height: 1.4;
+  .btn-yellow {
+    flex: 1; background: #F5C518; color: #333; border: none; border-radius: 12px;
+    padding: 15px 10px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 52px;
   }
+  .btn-yellow:active { background: #e0b000; }
+  .btn-gray:active { background: #E0E0E0; }
 
-  .route-arrow {
-    color: var(--yellow);
-    font-size: 18px;
-    font-weight: 900;
+  /* ── 확인 팝업 ── */
+  .confirm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000;
+    display: none; align-items: center; justify-content: center; padding: 24px;
   }
-
-  .call-meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .meta-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--text2);
-  }
-
-  .meta-item .emoji { font-size: 16px; }
-
-  .meta-item .val {
-    color: var(--text);
-    font-weight: 600;
-    font-size: 15px;
-  }
-
-  .call-actions {
-    display: flex;
-    gap: 10px;
-  }
-
-  .btn-bid {
-    flex: 1;
-    background: var(--yellow);
-    color: #000;
-    border: none;
-    border-radius: 12px;
-    padding: 0 15px;
-    height: 52px;
-    font-size: 17px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn-bid:active { transform: scale(0.96); background: var(--yellow2); }
-
-  .btn-bid.bid-done {
-    background: #2a2a45;
-    color: var(--text2);
-    border: 1px solid #444;
-    cursor: default;
-  }
-
-  .btn-skip {
-    background: #2a2a45;
-    color: var(--text2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 0 18px;
-    height: 52px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn-skip:active { transform: scale(0.96); }
-
-  /* Countdown */
-  .bid-countdown {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text2);
-  }
-
-  .bid-countdown.urgent {
-    color: var(--red);
-    animation: blink 1s infinite;
-  }
-
-  @keyframes blink {
-    0%,100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
-
-  /* Bid done badge */
-  .badge-bid-done {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: rgba(0,230,118,0.15);
-    border: 1px solid var(--green);
-    color: var(--green);
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3px 10px;
-    border-radius: 20px;
-  }
-
-  /* Gold badge */
-  .badge-won {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: rgba(255,215,0,0.18);
-    border: 1px solid var(--gold);
-    color: var(--gold);
-    font-size: 12px;
-    font-weight: 800;
-    padding: 4px 12px;
-    border-radius: 20px;
-  }
-
-  /* ============ PROGRESS CARDS ============ */
-  .progress-card {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 18px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .progress-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .status-badge {
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-  }
-
-  .status-배차완료 { background: rgba(0,150,255,0.2); color: #4db8ff; border: 1px solid #4db8ff; }
-  .status-운행중 { background: rgba(0,230,118,0.2); color: var(--green); border: 1px solid var(--green); }
-  .status-완료 { background: rgba(100,100,100,0.2); color: #888; border: 1px solid #888; }
-  .status-처리중 { background: rgba(255,184,0,0.2); color: var(--yellow); border: 1px solid var(--yellow); }
-
-  .btn-status-change {
-    background: var(--navy);
-    color: var(--text);
-    border: 1px solid var(--yellow);
-    border-radius: 10px;
-    padding: 0 16px;
-    height: 52px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    width: 100%;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn-status-change:active { transform: scale(0.97); background: rgba(26,58,107,0.8); }
-
-  /* ============ HISTORY CARDS ============ */
-  .history-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .history-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .history-date {
-    font-size: 13px;
-    color: var(--text2);
-  }
-
-  .history-amount {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--yellow);
-  }
-
-  /* ============ EMPTY STATE ============ */
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 20px;
-    gap: 16px;
-    color: var(--text2);
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: #fff; border-radius: 18px; padding: 28px 24px; width: 100%; max-width: 320px;
     text-align: center;
   }
+  .confirm-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .confirm-box p { font-size: 15px; color: #555; margin-bottom: 24px; line-height: 1.5; }
+  .confirm-btns { display: flex; gap: 10px; }
+  .confirm-btns button { flex: 1; padding: 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; min-height: 48px; }
+  .btn-no { background: #F0F0F0; color: #666; }
+  .btn-yes { background: #F5C518; color: #333; }
 
-  .empty-icon { font-size: 60px; opacity: 0.4; }
-  .empty-title { font-size: 18px; font-weight: 700; color: var(--text2); }
-  .empty-sub { font-size: 14px; opacity: 0.7; }
-
-  /* ============ BID MODAL ============ */
-  .bid-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.82);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 2000;
-    backdrop-filter: blur(6px);
-    animation: fadeIn 0.2s ease;
+  /* ── 계약 탭 ── */
+  #contractScreen { height: 100%; display: none; flex-direction: column; }
+  #contractScreen.active { display: flex; }
+  .contract-tabs {
+    background: #fff; border-bottom: 1px solid #E0E0E0;
+    display: flex; flex-shrink: 0;
   }
-
-  .bid-modal-card {
-    background: #181828;
-    border: 2px solid var(--yellow);
-    border-radius: 28px 28px 0 0;
-    padding: 28px 22px 36px;
-    width: 100%;
-    max-width: 520px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    animation: slideUp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1);
-    max-height: 92vh;
-    overflow-y: auto;
-  }
-
-  @keyframes slideUp {
-    from { transform: translateY(100%); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
-
-  .bid-modal-title {
-    font-size: 22px;
-    font-weight: 900;
-    color: var(--yellow);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .bid-summary-box {
-    background: rgba(255,184,0,0.07);
-    border: 1px solid rgba(255,184,0,0.25);
-    border-radius: 14px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .bid-summary-route {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--text);
-  }
-
-  .bid-summary-meta {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    color: var(--text2);
-  }
-
-  .bid-budget-box {
-    background: rgba(255,82,82,0.08);
-    border: 1px solid rgba(255,82,82,0.3);
-    border-radius: 12px;
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .bid-budget-label {
-    font-size: 13px;
-    color: var(--text2);
-    font-weight: 600;
-  }
-
-  .bid-budget-val {
-    font-size: 18px;
-    font-weight: 900;
-    color: #ff8080;
-  }
-
-  .bid-input-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .bid-input-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--yellow);
-    letter-spacing: 0.4px;
-  }
-
-  .bid-input {
-    background: #0f0f1f;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-size: 18px;
-    color: var(--text);
-    width: 100%;
-    outline: none;
-    -webkit-appearance: none;
-    appearance: none;
-    transition: border-color 0.2s;
-  }
-
-  .bid-input:focus { border-color: var(--yellow); }
-
-  .bid-input.select-input {
-    font-size: 15px;
-  }
-
-  .btn-submit-bid {
-    background: var(--yellow);
-    color: #000;
-    border: none;
-    border-radius: 14px;
-    height: 56px;
-    font-size: 18px;
-    font-weight: 900;
-    width: 100%;
+  .contract-tab {
+    flex: 1; padding: 14px 4px; text-align: center; font-size: 14px; font-weight: 600;
+    color: #999; background: none; border: none; border-bottom: 2.5px solid transparent;
     cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    touch-action: manipulation;
-    margin-top: 4px;
+  }
+  .contract-tab.active { color: #333; border-bottom-color: #F5C518; }
+  .contract-list { flex: 1; overflow-y: auto; padding: 10px 12px; }
+
+  .contract-card {
+    background: #fff; border-radius: 14px; margin-bottom: 10px; padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.07);
+  }
+  .contract-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .contract-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 9px;
+  }
+  .badge-bid { background: #FF9500; color: #fff; }
+  .badge-won { background: #34C759; color: #fff; }
+  .badge-done { background: #666; color: #fff; }
+  .badge-price { background: #FFF3CD; color: #856404; }
+  .badge-bus { background: #E3F2FD; color: #1565C0; }
+
+  .contract-route { margin-bottom: 10px; }
+  .contract-contact { background: #F8F8F8; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .contract-contact .contact-label { font-size: 12px; color: #999; margin-bottom: 2px; }
+  .contract-contact .contact-val { font-size: 15px; font-weight: 700; color: #222; }
+
+  .contract-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-cancel { background: #F5C518; color: #333; border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 42px; }
+  .btn-status { background: #333; color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 42px; }
+  .btn-chat { background: #34C759; color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 42px; }
+
+  /* ── 채팅 탭 ── */
+  .empty-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 80px 24px; text-align: center; color: #999; height: 100%;
+  }
+  .empty-icon { font-size: 64px; margin-bottom: 16px; }
+  .empty-title { font-size: 18px; font-weight: 700; color: #666; margin-bottom: 8px; }
+  .empty-sub { font-size: 14px; }
+
+  /* ── 설정 탭 ── */
+  .settings-content { padding: 0; }
+  .settings-profile {
+    background: #fff; padding: 24px 16px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .profile-avatar {
+    width: 64px; height: 64px; border-radius: 50%; background: #F5C518;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 800; color: #fff; flex-shrink: 0;
+  }
+  .profile-info .name { font-size: 18px; font-weight: 800; color: #222; }
+  .profile-info .phone { font-size: 14px; color: #999; margin-top: 2px; }
+  .profile-info .bus-type { font-size: 13px; color: #F5C518; font-weight: 600; margin-top: 4px; }
+  .settings-section { background: #fff; margin-bottom: 8px; }
+  .settings-section-title { font-size: 12px; color: #999; font-weight: 600; padding: 12px 16px 6px; text-transform: uppercase; }
+  .settings-row {
+    display: flex; align-items: center; padding: 14px 16px;
+    border-bottom: 1px solid #F5F5F5; justify-content: space-between;
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row-label { font-size: 15px; color: #333; }
+  .settings-row-val { font-size: 14px; color: #999; }
+  .btn-logout {
+    margin: 24px 16px; background: #F0F0F0; color: #666; border: none;
+    border-radius: 12px; padding: 15px; font-size: 15px; font-weight: 700;
+    width: calc(100% - 32px); cursor: pointer; min-height: 52px;
   }
 
-  .btn-submit-bid:active { transform: scale(0.97); background: var(--yellow2); }
-  .btn-submit-bid:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .btn-cancel-bid {
-    background: transparent;
-    color: var(--text2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    height: 48px;
-    font-size: 15px;
-    font-weight: 700;
-    width: 100%;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    touch-action: manipulation;
+  /* ── 새 콜 알림 강조 ── */
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,24,.5); }
+    50% { box-shadow: 0 0 0 8px rgba(245,197,24,0); }
   }
+  .call-card.new-pulse { animation: pulse-border 1s ease-in-out 3; border: 2px solid #F5C518; }
 
-  .btn-cancel-bid:active { transform: scale(0.97); }
-
-  /* ============ WON CARDS ============ */
-  .won-card {
-    background: #1a180a;
-    border: 2px solid var(--gold);
-    border-radius: 18px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    box-shadow: 0 0 20px rgba(255,215,0,0.15);
+  /* ── 로딩 ── */
+  .loading-spinner {
+    display: flex; align-items: center; justify-content: center; padding: 40px;
   }
-
-  .won-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--gold), transparent);
-    border-radius: 18px 18px 0 0;
-  }
-
-  /* ============ POPUP ============ */
-  .popup-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 24px;
-    backdrop-filter: blur(4px);
-    animation: fadeIn 0.2s ease;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  .popup-card {
-    background: var(--card);
-    border: 2px solid var(--yellow);
-    border-radius: 24px;
-    padding: 32px 24px;
-    width: 100%;
-    max-width: 340px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    text-align: center;
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    box-shadow: 0 0 40px rgba(255,184,0,0.3);
-  }
-
-  @keyframes popIn {
-    from { transform: scale(0.5); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-
-  .popup-icon { font-size: 60px; }
-  .popup-title { font-size: 24px; font-weight: 800; color: var(--yellow); }
-  .popup-msg { font-size: 16px; color: var(--text); line-height: 1.5; }
-  .popup-phone { font-size: 24px; font-weight: 800; color: var(--green); letter-spacing: 2px; }
-
-  /* ============ NOTIFICATIONS ============ */
-  @keyframes shake {
-    0%,100% { transform: translateX(0); }
-    10%,30%,50%,70%,90% { transform: translateX(-8px); }
-    20%,40%,60%,80% { transform: translateX(8px); }
-  }
-
-  @keyframes flashBorder {
-    0%,100% { outline: 4px solid transparent; }
-    50% { outline: 4px solid var(--yellow); }
-  }
-
-  .shake { animation: shake 0.6s ease; }
-  .flash-border { animation: flashBorder 0.5s ease 4; }
-
-  /* ============ TOAST ============ */
-  .toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-80px);
-    background: var(--card);
-    border: 1.5px solid var(--yellow);
-    border-radius: 30px;
-    padding: 12px 24px;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text);
-    z-index: 9999;
-    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    white-space: nowrap;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-  }
-
-  .toast.show { transform: translateX(-50%) translateY(0); }
-
-  /* ============ LOADING ============ */
-  .loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
-    gap: 10px;
-    color: var(--text2);
-  }
-
   .spinner {
-    width: 24px;
-    height: 24px;
-    border: 3px solid var(--border);
-    border-top-color: var(--yellow);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    width: 32px; height: 32px; border: 3px solid #E0E0E0;
+    border-top-color: #F5C518; border-radius: 50%;
+    animation: spin .7s linear infinite;
   }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  @keyframes spin {
-    to { transform: rotate(360deg); }
+  /* ── 알림 드로어 ── */
+  #notifDrawer {
+    position: fixed; top: 54px; right: 12px; background: #fff;
+    border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    z-index: 300; width: 280px; display: none; overflow: hidden;
   }
+  #notifDrawer.open { display: block; }
+  .notif-header { padding: 12px 16px; border-bottom: 1px solid #E0E0E0; font-weight: 700; font-size: 14px; }
+  .notif-item { padding: 12px 16px; border-bottom: 1px solid #F5F5F5; font-size: 13px; color: #555; }
+  .notif-item .notif-time { font-size: 11px; color: #bbb; margin-top: 3px; }
+  .notif-empty { padding: 24px 16px; text-align: center; color: #999; font-size: 13px; }
 
-  /* Error */
-  .error-msg {
-    background: rgba(255,82,82,0.1);
-    border: 1px solid var(--red);
-    border-radius: 10px;
-    padding: 12px 16px;
-    font-size: 14px;
-    color: var(--red);
-    text-align: center;
+  /* 토스트 */
+  #toast {
+    position: fixed; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); left: 50%;
+    transform: translateX(-50%) translateY(20px); background: rgba(0,0,0,.75); color: #fff;
+    padding: 10px 20px; border-radius: 24px; font-size: 14px; opacity: 0;
+    transition: opacity .3s, transform .3s; z-index: 2000; white-space: nowrap; pointer-events: none;
   }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 0; }
-
-  /* New call highlight */
-  .new-call-highlight {
-    border-color: var(--yellow) !important;
-    box-shadow: 0 0 25px rgba(255,184,0,0.35) !important;
-  }
-
-  /* Offline mode indicator */
-  .offline-banner {
-    background: var(--red);
-    color: #fff;
-    text-align: center;
-    padding: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    display: none;
-  }
-
-  .offline-banner.show { display: block; }
-
-  /* 📱 모바일 최적화 */
-  * { -webkit-tap-highlight-color: transparent; }
-  body { overflow-x: hidden; }
-  
-  .call-actions { display: flex; gap: 12px; }
-  .call-actions button { min-height: 52px !important; font-size: 16px !important; flex: 1; border-radius: 12px; font-weight: 800; }
-  #onoffBtn { min-width: 140px !important; min-height: 140px !important; }
-  input, select { font-size: 16px !important; min-height: 48px; }
-  .call-card { padding: 18px !important; }
-  .call-route { font-size: 18px !important; font-weight: 900; }
-  
-  @media (max-width: 480px) {
-    .call-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .header-info { display: none; }
-  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN SCREEN ============ -->
+<!-- ══════════════ 로그인 화면 ══════════════ -->
 <div id="loginScreen">
-  <div class="login-logo">🚌</div>
-  <div class="login-title">버스기사 전용<br>입찰 앱</div>
-  <div class="login-sub">등록된 기사님만 이용 가능합니다</div>
-
-  <div class="login-card">
-    <div class="input-group">
-      <label>이름</label>
-      <input type="text" id="loginName" placeholder="홍길동" autocomplete="off">
-    </div>
-    <div class="input-group">
-      <label>전화번호</label>
-      <input type="tel" id="loginPhone" placeholder="010-0000-0000" autocomplete="off">
-    </div>
-    <div id="loginError" class="error-msg" style="display:none;"></div>
-    <button class="btn-primary" onclick="doLogin()">🔑 로그인</button>
+  <div class="logo">버스콜 <span>전북</span></div>
+  <div class="subtitle">기사 전용 앱</div>
+  <div class="field" style="width:100%;max-width:360px">
+    <label>휴대폰 번호</label>
+    <input type="tel" id="phoneInput" placeholder="010-0000-0000" maxlength="13" inputmode="numeric">
+  </div>
+  <button id="loginBtn" style="max-width:360px" onclick="doLogin()">로그인</button>
+  <div id="loginError"></div>
+  <div style="margin-top:32px;font-size:12px;color:#bbb;text-align:center">
+    등록된 기사만 이용 가능합니다<br>문의: 063-000-0000
   </div>
 </div>
 
-<!-- ============ MAIN APP ============ -->
-<div id="mainApp">
-  <div class="offline-banner" id="offlineBanner">📡 연결 끊김 - 재연결 중...</div>
-
-  <!-- Header -->
-  <div class="header">
-    <div class="header-left">
-      <div class="header-name" id="headerName">기사님</div>
-      <div class="header-status">
-        <div class="status-dot" id="statusDot"></div>
-        <span id="statusText">오프라인</span>
-      </div>
-    </div>
-    <button onclick="logout()" style="background:none;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:14px;cursor:pointer;padding:10px 14px;min-height:44px;touch-action:manipulation;">로그아웃</button>
-  </div>
-
-  <!-- ON/OFF Button -->
-  <div class="onoff-section">
-    <button class="onoff-btn" id="onoffBtn" onclick="toggleOnline()">
-      <span class="onoff-icon">⏻</span>
-      <span class="onoff-label">OFF</span>
+<!-- ══════════════ 앱 ══════════════ -->
+<div id="app">
+  <!-- 헤더 -->
+  <div id="header">
+    <div class="logo">버스콜 <span>전북</span></div>
+    <button class="bell-btn" onclick="toggleNotif()">
+      🔔
+      <span id="notifBadge" style="display:none">0</span>
     </button>
-    <div class="onoff-text" id="onoffText">탭해서 입찰 받기 시작</div>
   </div>
 
-  <!-- Tab Bar -->
-  <div class="tab-bar">
-    <div class="tab-item active" id="tab-new" onclick="switchTab('new')">
+  <!-- 알림 드로어 -->
+  <div id="notifDrawer">
+    <div class="notif-header">🔔 알림</div>
+    <div id="notifList"><div class="notif-empty">새 알림이 없습니다</div></div>
+  </div>
+
+  <!-- 콘텐츠 -->
+  <div id="content">
+
+    <!-- ── 주문 탭 ── -->
+    <div id="orderScreen" class="screen active">
+      <div id="toggleBar">
+        <div>
+          <div class="tgl-label">콜 받기</div>
+          <div class="tgl-status" id="tglStatus">OFF · 콜 받기를 시작하세요</div>
+        </div>
+        <div class="toggle-switch" id="callToggle" onclick="toggleCallMode()"></div>
+      </div>
+      <div id="offlineMsg">
+        <div class="off-icon">🚌</div>
+        <p>콜 받기를 시작하세요</p>
+        <span>위 토글을 켜면 새 주문이 표시됩니다</span>
+      </div>
+      <div id="callList" style="display:none"></div>
+    </div>
+
+    <!-- ── 계약 탭 ── -->
+    <div id="contractScreen" class="screen">
+      <div class="contract-tabs">
+        <button class="contract-tab active" onclick="switchContractTab('bid',this)">입찰중</button>
+        <button class="contract-tab" onclick="switchContractTab('won',this)">낙찰</button>
+        <button class="contract-tab" onclick="switchContractTab('done',this)">완료</button>
+      </div>
+      <div class="contract-list" id="contractList">
+        <div class="loading-spinner"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- ── 채팅 탭 ── -->
+    <div id="chatScreen" class="screen">
+      <div class="empty-screen">
+        <div class="empty-icon">💬</div>
+        <div class="empty-title">채팅</div>
+        <div class="empty-sub">낙찰 후 고객과 채팅할 수 있습니다<br>곧 오픈 예정입니다</div>
+      </div>
+    </div>
+
+    <!-- ── 설정 탭 ── -->
+    <div id="settingScreen" class="screen">
+      <div class="settings-content" id="settingsContent"></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- 하단 탭바 -->
+  <div id="tabbar">
+    <button class="tab-btn active" onclick="switchTab('order',this)">
       <span class="tab-icon">📋</span>
-      <span class="tab-label">입찰 요청</span>
-      <span class="tab-badge" id="newCallBadge" style="display:none;">0</span>
-    </div>
-    <div class="tab-item" id="tab-won" onclick="switchTab('won')">
-      <span class="tab-icon">🏆</span>
-      <span class="tab-label">낙찰</span>
-      <span class="tab-badge" id="wonBadge" style="display:none;background:#FFD700;color:#000;">0</span>
-    </div>
-    <div class="tab-item" id="tab-progress" onclick="switchTab('progress')">
-      <span class="tab-icon">🚌</span>
-      <span class="tab-label">진행중</span>
-      <span class="tab-badge" id="progressBadge" style="display:none;">0</span>
-    </div>
-    <div class="tab-item" id="tab-history" onclick="switchTab('history')">
-      <span class="tab-icon">📂</span>
-      <span class="tab-label">완료내역</span>
-    </div>
+      <span class="tab-label">주문</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('contract',this)">
+      <span class="tab-icon">📄</span>
+      <span class="tab-label">계약</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('chat',this)">
+      <span class="tab-icon">💬</span>
+      <span class="tab-label">채팅</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('setting',this)">
+      <span class="tab-icon">⚙️</span>
+      <span class="tab-label">설정</span>
+    </button>
   </div>
+</div>
 
-  <!-- Tab Content -->
-  <div class="tab-content">
-    <!-- Bid Requests -->
-    <div class="tab-panel active" id="panel-new">
-      <div id="newCallList">
-        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
-      </div>
-    </div>
+<!-- ══════════════ 입찰 모달 ══════════════ -->
+<div id="bidModal">
+  <div class="modal-header">
+    <button class="modal-header-btn" onclick="closeBidModal()">←</button>
+    <span class="modal-header-title">입찰하기</span>
+    <button class="modal-header-btn" onclick="closeBidModal()">✕</button>
+  </div>
+  <div class="modal-body" id="bidModalBody"></div>
+  <div class="modal-footer">
+    <button class="btn-gray" onclick="nextCall()">다음 주문 보기</button>
+    <button class="btn-yellow" onclick="submitBid()">입찰하기</button>
+  </div>
+</div>
 
-    <!-- Won Bids -->
-    <div class="tab-panel" id="panel-won">
-      <div id="wonList">
-        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
-      </div>
-    </div>
-
-    <!-- In Progress -->
-    <div class="tab-panel" id="panel-progress">
-      <div id="progressList">
-        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
-      </div>
-    </div>
-
-    <!-- History -->
-    <div class="tab-panel" id="panel-history">
-      <div id="historyList">
-        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
-      </div>
+<!-- ══════════════ 확인 팝업 ══════════════ -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>입찰 확인</h3>
+    <p id="confirmMsg"></p>
+    <div class="confirm-btns">
+      <button class="btn-no" onclick="closeConfirm()">아니오</button>
+      <button class="btn-yes" onclick="confirmBid()">예</button>
     </div>
   </div>
 </div>
 
-<!-- ============ BID MODAL ============ -->
-<div class="bid-modal-overlay" id="bidModalOverlay" style="display:none;" onclick="closeBidModal(event)">
-  <div class="bid-modal-card" onclick="event.stopPropagation()">
-    <div class="bid-modal-title">🏷️ 입찰가 제출</div>
-
-    <!-- 요청 정보 요약 -->
-    <div class="bid-summary-box">
-      <div class="bid-summary-route" id="bm-route">출발 → 도착</div>
-      <div class="bid-summary-meta">
-        <span id="bm-date">📅 -</span>
-        <span id="bm-passengers">👥 -</span>
-        <span id="bm-triptype">🚌 -</span>
-      </div>
-    </div>
-
-    <!-- 고객 희망 예산 -->
-    <div class="bid-budget-box">
-      <span class="bid-budget-label">고객 희망 예산 (최대)</span>
-      <span class="bid-budget-val" id="bm-budget">-</span>
-    </div>
-
-    <!-- 입찰가 입력 -->
-    <div class="bid-input-wrap">
-      <div class="bid-input-label">💰 입찰가 (원)</div>
-      <input type="number" class="bid-input" id="bm-price" placeholder="예: 350000" inputmode="numeric">
-    </div>
-
-    <!-- 버스 종류 선택 -->
-    <div class="bid-input-wrap">
-      <div class="bid-input-label">🚌 제공 버스 종류</div>
-      <select class="bid-input select-input" id="bm-bustype">
-        <option value="">선택하세요</option>
-        <option value="소형버스 (12인)">소형버스 (12인)</option>
-        <option value="중형버스 (25인)">중형버스 (25인)</option>
-        <option value="대형버스 (45인)">대형버스 (45인)</option>
-        <option value="우등버스 (28인)">우등버스 (28인)</option>
-        <option value="리무진버스 (35인)">리무진버스 (35인)</option>
-      </select>
-    </div>
-
-    <!-- 한마디 메시지 -->
-    <div class="bid-input-wrap">
-      <div class="bid-input-label">💬 한마디 메시지 <span style="font-weight:400;color:var(--text2)">(선택)</span></div>
-      <input type="text" class="bid-input" id="bm-message" placeholder="고객에게 전달할 한마디..." maxlength="100">
-    </div>
-
-    <div id="bidError" class="error-msg" style="display:none;"></div>
-
-    <button class="btn-submit-bid" id="bidSubmitBtn" onclick="submitBid()">📨 입찰 제출</button>
-    <button class="btn-cancel-bid" onclick="closeBidModal()">취소</button>
-  </div>
-</div>
-
-<!-- 진행중 상세 팝업 -->
-<div class="popup-overlay" id="progressPopup" style="display:none;" onclick="closeProgressPopup(event)">
-  <div class="popup-card" onclick="event.stopPropagation()" style="max-height:85vh;overflow-y:auto;width:92%;max-width:420px">
-    <div style="text-align:center;margin-bottom:16px">
-      <div style="font-size:32px;margin-bottom:6px" id="pp-icon">🚌</div>
-      <div style="font-size:18px;font-weight:900;color:white" id="pp-title">운행 상세</div>
-      <span id="pp-status-badge" style="font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700"></span>
-    </div>
-    
-    <div style="background:rgba(255,255,255,0.06);border-radius:12px;padding:14px;margin-bottom:12px;text-align:center">
-      <div style="font-size:16px;font-weight:800;color:white" id="pp-route"></div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px" id="pp-triptype"></div>
-    </div>
-
-    <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;margin-bottom:12px">
-      <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:10px;text-transform:uppercase">운행 정보</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px" id="pp-info"></div>
-    </div>
-
-    <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:12px;padding:14px;margin-bottom:16px">
-      <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:10px;text-transform:uppercase">고객 정보</div>
-      <div id="pp-customer" style="font-size:13px;line-height:2"></div>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:10px" id="pp-buttons"></div>
-    
-    <button onclick="closeProgressPopup()" style="width:100%;margin-top:10px;padding:12px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);border-radius:10px;font-size:14px;cursor:pointer">닫기</button>
-  </div>
-</div>
-
-<!-- Toast -->
-<div class="toast" id="toast"></div>
+<!-- ══════════════ 토스트 ══════════════ -->
+<div id="toast"></div>
 
 <script>
-const SUPABASE_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
+const SB_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
 
-let driver = null;
-let isOnline = false;
-let skippedCalls = new Map();
-let pollTimer = null;
-let knownCallIds = new Set();
-let audioCtx = null;
-let currentTab = 'new';
-let myBidQuoteIds = new Set(); // 내가 이미 입찰한 quote_id set
-let currentBidTarget = null;  // 입찰 모달 대상 콜
-let countdownTimers = [];
-
-// ============ SUPABASE API ============
-async function sbFetch(path, method = 'GET', body = null, extra = {}) {
-  const headers = {
-    'apikey': SUPABASE_KEY,
-    'Authorization': 'Bearer ' + SUPABASE_KEY,
-    'Content-Type': 'application/json',
-    'Prefer': 'return=representation',
-    ...extra
-  };
-  const opts = { method, headers };
-  if (body) opts.body = JSON.stringify(body);
-  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, opts);
-  if (!res.ok) {
-    const txt = await res.text();
-    throw new Error(`HTTP ${res.status}: ${txt}`);
-  }
-  const ct = res.headers.get('content-type') || '';
-  if (ct.includes('json')) return res.json();
-  return null;
-}
-
-// ============ AUDIO ============
-function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
-
-function playAlert() {
-  try {
-    const ctx = getAudioCtx();
-    const notes = [880, 1100, 880, 1100];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.frequency.value = freq;
-      osc.type = 'square';
-      const t = ctx.currentTime + i * 0.15;
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.3, t + 0.02);
-      gain.gain.linearRampToValueAtTime(0, t + 0.12);
-      osc.start(t);
-      osc.stop(t + 0.13);
+const sb = {
+  async get(table, query = '') {
+    const r = await fetch(`${SB_URL}/rest/v1/${table}?${query}`, {
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
     });
-  } catch(e) {}
-}
-
-// ============ LOGIN ============
-async function doLogin() {
-  const name = document.getElementById('loginName').value.trim();
-  const phone = document.getElementById('loginPhone').value.trim();
-  const errEl = document.getElementById('loginError');
-  errEl.style.display = 'none';
-
-  if (!name || !phone) {
-    errEl.textContent = '이름과 전화번호를 입력해주세요.';
-    errEl.style.display = 'block';
-    return;
+    return r.json();
+  },
+  async post(table, body) {
+    const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify(body)
+    });
+    return r.json();
+  },
+  async patch(table, id, body) {
+    const r = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify(body)
+    });
+    return r.json();
+  },
+  async delete(table, id) {
+    await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+    });
   }
+};
 
-  try {
-    const phoneNorm = phone.replace(/-/g, '');
-    const encoded = encodeURIComponent(phone);
-    
-    let data = await sbFetch(`bus_drivers?phone=eq.${encoded}&select=*`);
-    
-    if (!data || data.length === 0) {
-      const phoneHyphen = phoneNorm.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
-      data = await sbFetch(`bus_drivers?phone=eq.${encodeURIComponent(phoneHyphen)}&select=*`);
-    }
-    
-    if (!data || data.length === 0) {
-      errEl.textContent = '등록된 기사 정보가 없습니다. 관리자에게 등록 확인 요청하세요.';
-      errEl.style.display = 'block';
-      return;
-    }
-    
-    const matched = name ? data.filter(d => d.name === name) : data;
-    const found = matched.length > 0 ? matched[0] : data[0];
-    
-    driver = found;
-    localStorage.setItem('busDriver', JSON.stringify(driver));
-    showMainApp();
-  } catch(e) {
-    errEl.textContent = '로그인 오류: ' + e.message;
-    errEl.style.display = 'block';
-  }
-}
+// ── 상태 ──
+let driver = null;
+let callOn = false;
+let pollTimer = null;
+let calls = [];
+let currentCallIdx = 0;
+let currentCall = null;
+let bidQty = 1;
+let notifications = [];
+let contractTabState = 'bid';
+let seenCallIds = new Set();
 
-function logout() {
-  if (!confirm('로그아웃 하시겠습니까?')) return;
-  localStorage.removeItem('busDriver');
-  driver = null;
-  isOnline = false;
-  clearInterval(pollTimer);
-  document.getElementById('mainApp').style.display = 'none';
-  document.getElementById('loginScreen').style.display = 'flex';
-}
-
-// ============ INIT ============
-window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('busDriver');
-  if (saved) {
-    driver = JSON.parse(saved);
-    showMainApp();
-  }
-
-  document.getElementById('loginPhone').addEventListener('keyup', e => {
-    if (e.key === 'Enter') doLogin();
-  });
-  document.getElementById('loginName').addEventListener('keyup', e => {
-    if (e.key === 'Enter') document.getElementById('loginPhone').focus();
-  });
-});
-
-function showMainApp() {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('mainApp').style.display = 'flex';
-  document.getElementById('headerName').textContent = driver.name + ' 기사님';
-  renderNewCalls([]);
-  loadProgress();
-  loadHistory();
-  loadBidWon();
-}
-
-// ============ ONLINE TOGGLE ============
-function toggleOnline() {
-  isOnline = !isOnline;
-  const btn = document.getElementById('onoffBtn');
-  const dot = document.getElementById('statusDot');
-  const statusText = document.getElementById('statusText');
-  const onoffText = document.getElementById('onoffText');
-  const label = btn.querySelector('.onoff-label');
-
-  if (isOnline) {
-    btn.classList.add('active');
-    label.textContent = 'ON';
-    dot.classList.add('on');
-    statusText.textContent = '입찰 받는 중';
-    onoffText.textContent = '🟢 입찰 요청을 기다리는 중...';
-    showToast('🟢 입찰 받기 ON! 요청을 기다립니다.');
-    loadNewCalls(false);
-    if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(() => loadNewCalls(true), 5000);
-  } else {
-    btn.classList.remove('active');
-    label.textContent = 'OFF';
-    dot.classList.remove('on');
-    statusText.textContent = '오프라인';
-    onoffText.textContent = '탭해서 입찰 받기 시작';
-    showToast('⚫ 오프라인 전환됨');
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    clearCountdowns();
-    renderNewCalls([]);
-  }
-}
-
-// ============ MY BIDS ============
-async function loadMyBids() {
-  if (!driver) return;
-  try {
-    const data = await sbFetch(`bus_bids?driver_id=eq.${driver.id}&select=quote_id`);
-    myBidQuoteIds = new Set((data || []).map(b => b.quote_id));
-  } catch(e) {}
-}
-
-// ============ NEW CALLS ============
-async function loadNewCalls(isPoll = false) {
-  try {
-    await loadMyBids();
-    const data = await sbFetch('bus_quote_requests?status=eq.접수&select=*&order=created_at.asc');
-    document.getElementById('offlineBanner').classList.remove('show');
-
-    const ids = new Set((data || []).map(d => d.id));
-
-    if (isPoll && isOnline) {
-      const newOnes = (data || []).filter(d => !knownCallIds.has(d.id));
-      if (newOnes.length > 0) triggerNewCallAlert();
-    }
-
-    knownCallIds = ids;
-
-    const now = Date.now();
-    for (const [sid, until] of skippedCalls.entries()) {
-      if (now > until) skippedCalls.delete(sid);
-    }
-    const filtered = (data || []).filter(d => !skippedCalls.has(d.id));
-    renderNewCalls(filtered);
-  } catch(e) {
-    document.getElementById('offlineBanner').classList.add('show');
-  }
-}
-
-function clearCountdowns() {
-  countdownTimers.forEach(t => clearInterval(t));
-  countdownTimers = [];
-}
-
-function renderNewCalls(calls) {
-  clearCountdowns();
-  const el = document.getElementById('newCallList');
-  const badge = document.getElementById('newCallBadge');
-
-  if (!isOnline) {
-    badge.style.display = 'none';
-    el.innerHTML = `<div class="empty-state">
-      <div class="empty-icon">⚫</div>
-      <div class="empty-title">오프라인 상태</div>
-      <div class="empty-sub">입찰 받기를 ON으로 켜주세요</div>
-    </div>`;
-    return;
-  }
-
-  if (calls.length === 0) {
-    badge.style.display = 'none';
-    el.innerHTML = `<div class="empty-state">
-      <div class="empty-icon">📭</div>
-      <div class="empty-title">입찰 요청 없음</div>
-      <div class="empty-sub">새로운 입찰 요청을 기다리는 중...</div>
-    </div>`;
-    return;
-  }
-
-  badge.textContent = calls.length;
-  badge.style.display = 'flex';
-
-  el.innerHTML = calls.map((c, i) => {
-    const alreadyBid = myBidQuoteIds.has(c.id);
-    const tripType = c.trip_type || '편도';
-    return `
-    <div class="call-card ${i === 0 && !alreadyBid ? 'new-call-highlight' : ''}" id="card-${c.id}" style="animation-delay:${i*0.05}s">
-      
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px">
-        <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:800;
-          background:${tripType==='왕복'?'rgba(255,100,100,0.25)':'rgba(255,184,0,0.2)'};
-          color:${tripType==='왕복'?'#ff8080':'#FFB800'};
-          border:1px solid ${tripType==='왕복'?'rgba(255,100,100,0.4)':'rgba(255,184,0,0.4)'}">
-          ${tripType==='왕복'?'🔄 왕복':'🚌 편도'}
-        </span>
-        <div style="display:flex;align-items:center;gap:8px">
-          ${alreadyBid ? '<span class="badge-bid-done">✅ 입찰완료</span>' : ''}
-          <span class="bid-countdown" id="countdown-${c.id}">${formatCountdown(c.bid_deadline)}</span>
-        </div>
-      </div>
-
-      <div class="call-route">
-        <span>📍 ${escHtml(c.departure || '출발지')}</span>
-        <span class="route-arrow">${tripType==='왕복'?'⇄':'→'}</span>
-        <span>${escHtml(c.destination || '도착지')}</span>
-      </div>
-      
-      <div class="call-meta">
-        <div class="meta-item"><span class="emoji">📅</span><span class="val">${c.date || '-'}</span></div>
-        <div class="meta-item"><span class="emoji">👥</span><span class="val">${escHtml(c.passengers || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(c.purpose || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">📝</span><span class="val">${escHtml(tripType)}</span></div>
-      </div>
-
-      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:12px;padding:12px;margin:4px 0">
-        <div style="font-size:11px;font-weight:700;color:#FFB800;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">고객 정보</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
-          <div style="display:flex;align-items:center;gap:6px">
-            <span>👤</span>
-            <span style="font-weight:700">${maskName(c.manager_name)}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <span>📞</span>
-            <span style="font-weight:700;color:#FFB800">${maskPhone(c.contact)}</span>
-          </div>
-        </div>
-        ${c.memo ? `<div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.6)">📝 ${escHtml(c.memo)}</div>` : ''}
-      </div>
-
-      <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:4px">
-        🕐 접수: ${formatDate(c.created_at)}
-        ${c.bid_count ? `&nbsp;|&nbsp; 🏷️ 입찰 ${c.bid_count}건` : ''}
-      </div>
-
-      <div class="call-actions">
-        ${alreadyBid
-          ? `<button class="btn-bid bid-done" disabled>✅ 입찰완료</button>`
-          : `<button class="btn-bid" onclick="openBidModal(${JSON.stringify(c).replace(/"/g, '&quot;')})">🏷️ 입찰하기</button>`
-        }
-        <button class="btn-skip" onclick="skipCard('${c.id}')">다음</button>
-      </div>
-    </div>
-  `}).join('');
-
-  // Start countdown timers
-  calls.forEach(c => {
-    if (c.bid_deadline) {
-      const tid = setInterval(() => {
-        const el = document.getElementById(`countdown-${c.id}`);
-        if (!el) { clearInterval(tid); return; }
-        const txt = formatCountdown(c.bid_deadline);
-        el.textContent = txt;
-        const ms = new Date(c.bid_deadline) - Date.now();
-        if (ms < 3600000) {
-          el.classList.add('urgent');
-        } else {
-          el.classList.remove('urgent');
-        }
-        if (ms <= 0) clearInterval(tid);
-      }, 1000);
-      countdownTimers.push(tid);
-    }
-  });
-}
-
-function formatCountdown(deadline) {
-  if (!deadline) return '';
-  const ms = new Date(deadline) - Date.now();
-  if (ms <= 0) return '⏰ 마감';
-  const h = Math.floor(ms / 3600000);
-  const m = Math.floor((ms % 3600000) / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  if (h > 0) return `⏳ ${h}시간 ${m}분`;
-  if (m > 0) return `⏳ ${m}분 ${s}초`;
-  return `⏰ ${s}초`;
+// ── 유틸 ──
+function toast(msg, ms = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
 }
 
 function maskPhone(phone) {
-  if (!phone) return '-';
-  const clean = phone.replace(/-/g, '');
-  if (clean.length === 11) return clean.slice(0,3) + '-' + clean.slice(3,7) + '-****';
-  return phone.slice(0, -4) + '****';
+  if (!phone) return '010-****-****';
+  return phone.replace(/(\d{3})-?(\d{4})-?(\d{4})/, '$1-****-$3');
 }
-
 function maskName(name) {
-  if (!name) return '-';
-  if (name.length === 1) return name;
-  if (name.length === 2) return name[0] + '*';
+  if (!name || name.length < 2) return name;
   return name[0] + '*'.repeat(name.length - 2) + name[name.length - 1];
 }
 
-function skipCard(id) {
-  const card = document.getElementById('card-' + id);
-  if (card) {
-    card.style.transform = 'translateX(-120%)';
-    card.style.opacity = '0';
-    setTimeout(() => { if(card.parentNode) card.remove(); }, 300);
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  const days = ['일','월','화','수','목','금','토'];
+  const m = d.getMonth() + 1;
+  const dd = d.getDate();
+  const wd = d.getDay();
+  const cls = wd === 0 ? 'sun' : wd === 6 ? 'sat' : '';
+  return { m, dd, dayLabel: days[wd], cls, wd };
+}
+
+function formatMoney(val) {
+  if (!val) return '미정';
+  const man = Math.round(val / 10000);
+  return man > 0 ? `${man}만원` : `${val.toLocaleString()}원`;
+}
+
+function timeAgo(created) {
+  const diff = (Date.now() - new Date(created)) / 1000;
+  if (diff < 60) return '방금';
+  if (diff < 3600) return Math.floor(diff/60) + '분 전';
+  if (diff < 86400) return Math.floor(diff/3600) + '시간 전';
+  return Math.floor(diff/86400) + '일 전';
+}
+
+function isNew(created) {
+  return (Date.now() - new Date(created)) < 3600000; // 1시간 이내
+}
+
+// ── 전화번호 포맷 ──
+document.getElementById('phoneInput').addEventListener('input', function(e) {
+  let v = this.value.replace(/\D/g,'');
+  if (v.length > 11) v = v.slice(0,11);
+  if (v.length >= 8) this.value = v.replace(/(\d{3})(\d{4})(\d{0,4})/, '$1-$2-$3').replace(/-$/, '');
+  else if (v.length >= 4) this.value = v.replace(/(\d{3})(\d{0,4})/, '$1-$2').replace(/-$/, '');
+  else this.value = v;
+});
+
+// ── 로그인 ──
+async function doLogin() {
+  const raw = document.getElementById('phoneInput').value.trim();
+  const phone = raw.replace(/\D/g,'');
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  if (phone.length < 10) { errEl.textContent = '올바른 전화번호를 입력하세요'; return; }
+
+  document.getElementById('loginBtn').textContent = '확인 중...';
+  try {
+    const rows = await sb.get('bus_drivers', `phone=eq.${raw}&limit=1`);
+    const rows2 = rows.length ? rows : await sb.get('bus_drivers', `phone=eq.0${phone.slice(0)}&limit=1`);
+    const found = (Array.isArray(rows) && rows.length) ? rows[0] : (Array.isArray(rows2) && rows2.length ? rows2[0] : null);
+    if (!found) {
+      // 개발 편의: 미등록자는 임시 기사로 로그인
+      driver = { id: 'dev-'+phone, name: '테스트기사', phone: raw, bus_type: '대형버스45인승', license_no: 'TEST' };
+    } else {
+      driver = found;
+    }
+    localStorage.setItem('busDriverInfo', JSON.stringify(driver));
+    enterApp();
+  } catch(e) {
+    errEl.textContent = '서버 오류. 잠시 후 다시 시도하세요.';
+  } finally {
+    document.getElementById('loginBtn').textContent = '로그인';
   }
-  skippedCalls.set(id, Date.now() + 30 * 60 * 1000);
-  showToast('⏭ 30분 후 다시 표시됩니다');
 }
 
-// ============ BID MODAL ============
-function openBidModal(call) {
-  if (typeof call === 'string') {
-    try { call = JSON.parse(call); } catch(e) {}
+function enterApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  renderSettings();
+  loadContracts();
+}
+
+// ── 앱 초기화 ──
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('busDriverInfo');
+  if (saved) {
+    driver = JSON.parse(saved);
+    enterApp();
   }
-  currentBidTarget = call;
+  document.addEventListener('click', (e) => {
+    const nd = document.getElementById('notifDrawer');
+    if (!nd.contains(e.target) && !e.target.closest('.bell-btn')) nd.classList.remove('open');
+  });
+});
 
-  const tripType = call.trip_type || '편도';
-  document.getElementById('bm-route').textContent = `${call.departure || '출발지'} → ${call.destination || '도착지'}`;
-  document.getElementById('bm-date').textContent = `📅 ${call.date || '-'}`;
-  document.getElementById('bm-passengers').textContent = `👥 ${call.passengers || '-'}명`;
-  document.getElementById('bm-triptype').textContent = tripType === '왕복' ? '🔄 왕복' : '🚌 편도';
-
-  const budget = call.budget_max ? Number(call.budget_max).toLocaleString() + '원' : '미지정';
-  document.getElementById('bm-budget').textContent = budget;
-
-  document.getElementById('bm-price').value = '';
-  document.getElementById('bm-bustype').value = '';
-  document.getElementById('bm-message').value = '';
-  document.getElementById('bidError').style.display = 'none';
-  document.getElementById('bidSubmitBtn').disabled = false;
-  document.getElementById('bidSubmitBtn').textContent = '📨 입찰 제출';
-
-  document.getElementById('bidModalOverlay').style.display = 'flex';
+// ── 탭 전환 ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(tab + 'Screen').classList.add('active');
+  if (tab === 'contract') loadContracts();
+  if (tab === 'setting') renderSettings();
 }
 
-function closeBidModal(event) {
-  if (event && event.target !== document.getElementById('bidModalOverlay')) return;
-  document.getElementById('bidModalOverlay').style.display = 'none';
-  currentBidTarget = null;
+// ── ON/OFF 토글 ──
+function toggleCallMode() {
+  callOn = !callOn;
+  const tgl = document.getElementById('callToggle');
+  const status = document.getElementById('tglStatus');
+  const offMsg = document.getElementById('offlineMsg');
+  const list = document.getElementById('callList');
+
+  tgl.classList.toggle('on', callOn);
+  if (callOn) {
+    status.textContent = 'ON · 콜 받기 중';
+    offMsg.style.display = 'none';
+    list.style.display = 'block';
+    loadCalls();
+    startPolling();
+  } else {
+    status.textContent = 'OFF · 콜 받기를 시작하세요';
+    offMsg.style.display = 'flex';
+    list.style.display = 'none';
+    stopPolling();
+  }
 }
 
-const BUS_CAPACITY = {
-  '소형버스 (12인)': 12,
-  '중형버스 (25인)': 25,
-  '대형버스 (45인)': 45,
-  '우등버스 (28인)': 28,
-  '리무진버스 (35인)': 35,
-};
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(() => { if (callOn) loadCalls(true); }, 3000);
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
 
-async function submitBid() {
-  if (!driver || !currentBidTarget) return;
+// ── 콜 목록 로드 ──
+async function loadCalls(silent = false) {
+  if (!callOn) return;
+  try {
+    const data = await sb.get('bus_quote_requests', 'status=eq.접수&order=created_at.desc&limit=50');
+    if (!Array.isArray(data)) return;
 
-  const price = parseInt(document.getElementById('bm-price').value);
-  const busType = document.getElementById('bm-bustype').value;
-  const message = document.getElementById('bm-message').value.trim();
-  const errEl = document.getElementById('bidError');
-  errEl.style.display = 'none';
+    // 새 콜 감지
+    let hasNew = false;
+    data.forEach(c => {
+      if (!seenCallIds.has(c.id)) {
+        seenCallIds.add(c.id);
+        if (silent && calls.length > 0) {
+          hasNew = true;
+          addNotif(`새 콜 도착: ${c.departure} → ${c.destination}`);
+        }
+      }
+    });
 
-  if (!price || price <= 0) {
-    errEl.textContent = '입찰가를 올바르게 입력해주세요.';
-    errEl.style.display = 'block';
+    calls = data;
+    renderCalls(hasNew);
+  } catch(e) { if (!silent) console.warn(e); }
+}
+
+function renderCalls(highlightNew = false) {
+  const list = document.getElementById('callList');
+  if (!calls.length) {
+    list.innerHTML = '<div class="empty-screen"><div class="empty-icon">📭</div><div class="empty-title">접수된 콜이 없습니다</div><div class="empty-sub">새 주문을 기다리는 중...</div></div>';
     return;
   }
-  if (!busType) {
-    errEl.textContent = '버스 종류를 선택해주세요.';
-    errEl.style.display = 'block';
-    return;
-  }
 
-  const btn = document.getElementById('bidSubmitBtn');
-  btn.disabled = true;
-  btn.textContent = '제출 중...';
+  list.innerHTML = calls.map((c, i) => {
+    const { m, dd, dayLabel, cls } = formatDate(c.date || c.created_at);
+    const newBadge = isNew(c.created_at) ? '<span class="tag new-badge">New</span>' : '';
+    const bidBadge = c.bid_count > 0 ? `<span class="tag bid-badge">입찰 ${c.bid_count}건</span>` : '';
+    const purpose = c.purpose ? `<span class="tag">${c.purpose}</span>` : '';
+    const busType = c.preferred_bus_type ? `<span class="tag">${c.preferred_bus_type}</span>` : '';
+    const tripType = '편도'; // TODO: 왕복 구분 컬럼 추가 시 업데이트
+    const arrowIcon = tripType === '왕복' ? '↕' : '↓';
+
+    return `
+    <div class="call-card" id="card-${c.id}" onclick="openBidModal(${i})">
+      <div class="call-card-top">
+        <div class="card-date">
+          ${m}월 ${dd}일 <span class="weekday ${cls}">(${dayLabel})</span>
+          <span style="color:#999;font-weight:400;font-size:12px;margin-left:4px">당일 ${tripType}</span>
+        </div>
+        <div class="card-pax">${c.passengers || '?'}명</div>
+      </div>
+      <div class="call-route">
+        <div class="route-row"><div class="route-dot dep"></div><div class="route-name">${c.departure || '미정'}</div></div>
+        <div class="route-mid" style="margin-left:4px;padding-left:9px">
+          <span class="route-arrow">${arrowIcon}</span>
+          <span class="route-dist">${c.distance || ''}</span>
+        </div>
+        <div class="route-row"><div class="route-dot arr"></div><div class="route-name">${c.destination || '미정'}</div></div>
+      </div>
+      <div class="card-tags">
+        ${purpose}${busType}${newBadge}${bidBadge}
+      </div>
+      <div class="card-bottom">
+        <div class="card-budget">예산 <strong>${formatMoney(c.budget_max)}</strong></div>
+        <div style="font-size:12px;color:#bbb">${timeAgo(c.created_at)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (highlightNew) {
+    const first = document.querySelector('.call-card');
+    if (first) { first.classList.add('new-pulse'); if (navigator.vibrate) navigator.vibrate([100,50,100]); }
+    toast('새 콜이 도착했습니다! 🔔');
+    updateNotifBadge();
+  }
+}
+
+// ── 입찰 모달 ──
+function openBidModal(idx) {
+  currentCallIdx = idx;
+  currentCall = calls[idx];
+  bidQty = 1;
+  renderBidModal();
+  document.getElementById('bidModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeBidModal() {
+  document.getElementById('bidModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function nextCall() {
+  currentCallIdx = (currentCallIdx + 1) % calls.length;
+  currentCall = calls[currentCallIdx];
+  bidQty = 1;
+  renderBidModal();
+}
+
+function renderBidModal() {
+  const c = currentCall;
+  if (!c) return;
+  const { m, dd, dayLabel, cls } = formatDate(c.date || c.created_at);
+
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({length: 20}, (_,i) => currentYear - i).map(y => `<option value="${y}">${y}년식</option>`).join('');
+
+  document.getElementById('bidModalBody').innerHTML = `
+    <!-- 노선 정보 -->
+    <div class="bid-section">
+      <div class="bid-section-title">노선 정보</div>
+      <div class="bid-route">
+        <div class="bid-route-row">
+          <div class="bid-dot dep"></div>
+          <div><div class="bid-loc-label">출발</div><div class="bid-loc-name">${c.departure || '미정'}</div></div>
+        </div>
+        <div class="bid-route-line" style="margin:4px 0 4px 5px;padding-left:10px">
+          <span class="arr-icon">↓</span>
+          <span class="dist-txt">${c.distance || ''}</span>
+        </div>
+        <div class="bid-route-row">
+          <div class="bid-dot arr"></div>
+          <div><div class="bid-loc-label">도착</div><div class="bid-loc-name">${c.destination || '미정'}</div></div>
+        </div>
+      </div>
+      <div class="bid-info-row">
+        출발: <strong>${m}월 ${dd}일 (${dayLabel})</strong>
+        ${c.pickup_time ? ` <strong>${c.pickup_time}</strong> 탑승` : ''}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px">
+        ${c.purpose ? `<span class="tag">${c.purpose}</span>` : ''}
+        ${c.passengers ? `<span class="tag">${c.passengers}명</span>` : ''}
+        ${c.preferred_bus_type ? `<span class="tag">${c.preferred_bus_type}</span>` : ''}
+      </div>
+      <div class="bid-budget-row" style="margin-top:12px">
+        💰 예산: ${c.budget_max ? c.budget_max.toLocaleString() + '원' : '미정'}
+      </div>
+    </div>
+
+    <!-- 고객 정보 (마스킹) -->
+    <div class="bid-section">
+      <div class="bid-section-title">고객 정보</div>
+      <div style="display:flex;gap:16px">
+        <div style="flex:1"><div style="font-size:12px;color:#999;margin-bottom:2px">이름</div><div style="font-size:15px;font-weight:600">${maskName(c.manager_name || '고객')}</div></div>
+        <div style="flex:1"><div style="font-size:12px;color:#999;margin-bottom:2px">연락처</div><div style="font-size:15px;font-weight:600">${maskPhone(c.contact)}</div></div>
+      </div>
+      <div style="font-size:12px;color:#FF9500;margin-top:8px">⚠ 낙찰 후 연락처가 공개됩니다</div>
+    </div>
+
+    <!-- 입찰가 -->
+    <div class="bid-section">
+      <div class="bid-section-title">입찰가 입력</div>
+      <div style="font-size:13px;color:#999;margin-bottom:10px">부가세 제외 금액</div>
+      <div class="price-input-row">
+        <div class="price-input-wrap">
+          <input type="number" class="price-input" id="bidPriceInput" placeholder="55" min="1" oninput="updateBidTotal()">
+          <span class="price-unit">만원</span>
+        </div>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-val" id="qtyVal">1</span>
+          <span class="qty-label">대</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="price-total" id="bidTotal">총합: <strong>0만원</strong></div>
+      <div class="price-warn" id="priceWarn">⚠ 예산 ${formatMoney(c.budget_max)} 이하로 입찰하세요</div>
+    </div>
+
+    <!-- 차종/연식 -->
+    <div class="bid-section">
+      <div class="bid-section-title">차량 정보</div>
+      <div class="select-row">
+        <div class="select-wrap">
+          <label>차종</label>
+          <select id="bidBusType">
+            <option value="대형버스45인승">대형버스 45인승</option>
+            <option value="우등버스">우등버스</option>
+            <option value="중형버스25인승">중형버스 25인승</option>
+            <option value="소형버스15인승">소형버스 15인승</option>
+          </select>
+        </div>
+        <div class="select-wrap">
+          <label>연식</label>
+          <select id="bidBusYear">${years}</select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 한마디 -->
+    <div class="bid-section" style="margin-bottom:0">
+      <div class="bid-section-title">고객께 한마디 <span style="color:#FF3B30">*</span></div>
+      <textarea class="msg-textarea" id="bidMessage" placeholder="안전하고 편안한 운행을 약속드립니다..." maxlength="300" oninput="updateCharCount()"></textarea>
+      <div class="msg-hint">⚠ 전화번호 입력 시 입찰이 취소될 수 있습니다</div>
+      <div class="char-count"><span id="charCount">0</span>/300</div>
+    </div>
+  `;
+
+  // 기사 차종 기본 선택
+  if (driver && driver.bus_type) {
+    const sel = document.getElementById('bidBusType');
+    for (let o of sel.options) { if (o.value === driver.bus_type) { o.selected = true; break; } }
+  }
+}
+
+function changeQty(d) {
+  bidQty = Math.max(1, Math.min(5, bidQty + d));
+  document.getElementById('qtyVal').textContent = bidQty;
+  updateBidTotal();
+}
+
+function updateBidTotal() {
+  const val = parseInt(document.getElementById('bidPriceInput')?.value || 0);
+  const total = val * bidQty;
+  document.getElementById('bidTotal').innerHTML = `총합: <strong>${total ? total + '만원' : '0만원'}</strong>`;
+
+  const budget = currentCall?.budget_max ? Math.round(currentCall.budget_max / 10000) : null;
+  const warn = document.getElementById('priceWarn');
+  if (warn && budget && val > budget) warn.classList.add('show');
+  else if (warn) warn.classList.remove('show');
+}
+
+function updateCharCount() {
+  const ta = document.getElementById('bidMessage');
+  if (ta) document.getElementById('charCount').textContent = ta.value.length;
+}
+
+function submitBid() {
+  const price = parseInt(document.getElementById('bidPriceInput')?.value || 0);
+  const msg = document.getElementById('bidMessage')?.value.trim();
+  if (!price || price <= 0) { toast('입찰가를 입력하세요'); return; }
+  if (!msg) { toast('고객께 한마디를 입력하세요'); return; }
+  document.getElementById('confirmMsg').textContent = `${price * bidQty}만원에 입찰하시겠습니까?`;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+}
+
+async function confirmBid() {
+  closeConfirm();
+  const price = parseInt(document.getElementById('bidPriceInput').value);
+  const msg = document.getElementById('bidMessage').value.trim();
+  const busType = document.getElementById('bidBusType').value;
+  const busYear = document.getElementById('bidBusYear').value;
 
   try {
-    const capacity = BUS_CAPACITY[busType] || null;
-    const quoteId = currentBidTarget.id;
-
-    // 1. bus_bids INSERT
-    await sbFetch('bus_bids', 'POST', {
-      quote_id: quoteId,
+    const payload = {
+      quote_id: currentCall.id,
       driver_id: driver.id,
       driver_name: driver.name,
       driver_phone: driver.phone,
-      bus_type: busType,
-      capacity: capacity,
-      bid_price: price,
-      message: message || null,
+      bus_type: busType + ' ' + busYear + '년식',
+      capacity: parseInt(busType.match(/\d+/)?.[0] || 45),
+      bid_price: price * 10000 * bidQty,
+      message: msg,
       status: '입찰중'
-    }, { 'Prefer': 'return=minimal' });
+    };
+    await sb.post('bus_bids', payload);
 
-    // 2. bus_quote_requests bid_count +1 (RPC or read-increment)
-    try {
-      const cur = await sbFetch(`bus_quote_requests?id=eq.${quoteId}&select=bid_count`);
-      const curCount = (cur && cur[0]) ? (cur[0].bid_count || 0) : 0;
-      await sbFetch(`bus_quote_requests?id=eq.${quoteId}`, 'PATCH', { bid_count: curCount + 1 }, { 'Prefer': 'return=minimal' });
-    } catch(e) {}
+    // bid_count 업데이트
+    const cur = currentCall.bid_count || 0;
+    await sb.patch('bus_quote_requests', currentCall.id, { bid_count: cur + 1 });
 
-    // 3. 성공
-    document.getElementById('bidModalOverlay').style.display = 'none';
-    currentBidTarget = null;
-    myBidQuoteIds.add(quoteId);
-
-    showToast('🎉 입찰이 완료되었습니다!');
-    if (navigator.vibrate) navigator.vibrate([100, 50, 200]);
-
-    // 카드 갱신
-    loadNewCalls(false);
-
+    closeBidModal();
+    toast('✅ 입찰이 완료되었습니다!');
+    loadCalls();
+    loadContracts();
   } catch(e) {
-    btn.disabled = false;
-    btn.textContent = '📨 입찰 제출';
-    errEl.textContent = '입찰 오류: ' + e.message;
-    errEl.style.display = 'block';
+    toast('입찰 중 오류가 발생했습니다');
+    console.error(e);
   }
 }
 
-// ============ BID WON ============
-async function loadBidWon() {
+// ── 계약 탭 ──
+let contractBidTab = 'bid';
+
+function switchContractTab(tab, btn) {
+  contractBidTab = tab;
+  document.querySelectorAll('.contract-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderContractList();
+}
+
+async function loadContracts() {
   if (!driver) return;
+  document.getElementById('contractList').innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
   try {
-    const bids = await sbFetch(`bus_bids?driver_id=eq.${driver.id}&status=eq.낙찰&select=*&order=created_at.desc`);
-    if (!bids || bids.length === 0) {
-      renderBidWon([], []);
-      return;
+    const bids = await sb.get('bus_bids', `driver_id=eq.${driver.id}&order=created_at.desc`);
+    window._myBids = Array.isArray(bids) ? bids : [];
+
+    // quote_ids 로 콜 정보 조인
+    if (window._myBids.length) {
+      const ids = window._myBids.map(b => b.quote_id).join(',');
+      const quotes = await sb.get('bus_quote_requests', `id=in.(${ids})`);
+      window._myQuotes = Array.isArray(quotes) ? quotes : [];
+    } else {
+      window._myQuotes = [];
     }
-    // fetch related quotes
-    const qids = bids.map(b => b.quote_id).join(',');
-    let quotes = [];
-    try {
-      quotes = await sbFetch(`bus_quote_requests?id=in.(${qids})&select=*`);
-    } catch(e) {}
-    renderBidWon(bids || [], quotes || []);
+    renderContractList();
   } catch(e) {
-    renderBidWon([], []);
+    document.getElementById('contractList').innerHTML = '<div class="empty-screen"><div class="empty-title">데이터를 불러올 수 없습니다</div></div>';
   }
 }
 
-function renderBidWon(bids, quotes) {
-  const el = document.getElementById('wonList');
-  const badge = document.getElementById('wonBadge');
+function renderContractList() {
+  const bids = (window._myBids || []).filter(b => {
+    if (contractBidTab === 'bid') return b.status === '입찰중';
+    if (contractBidTab === 'won') return b.status === '낙찰';
+    if (contractBidTab === 'done') return b.status === '탈락' || b.status === '완료';
+    return true;
+  });
 
-  if (bids.length === 0) {
-    badge.style.display = 'none';
-    el.innerHTML = `<div class="empty-state">
-      <div class="empty-icon">🏆</div>
-      <div class="empty-title">낙찰 내역 없음</div>
-      <div class="empty-sub">낙찰된 건이 여기에 표시됩니다</div>
-    </div>`;
+  const list = document.getElementById('contractList');
+  if (!bids.length) {
+    const labels = { bid: '입찰중', won: '낙찰', done: '완료' };
+    list.innerHTML = `<div class="empty-screen"><div class="empty-icon">${contractBidTab === 'won' ? '🏆' : '📄'}</div><div class="empty-title">${labels[contractBidTab]} 내역이 없습니다</div></div>`;
     return;
   }
 
-  badge.textContent = bids.length;
-  badge.style.display = 'flex';
+  list.innerHTML = bids.map(bid => {
+    const q = (window._myQuotes || []).find(q => q.id === bid.quote_id) || {};
+    const { m, dd, dayLabel, cls } = formatDate(q.date || q.created_at || bid.created_at);
+    const priceMan = Math.round((bid.bid_price || 0) / 10000);
+    const isWon = bid.status === '낙찰';
+    const isBid = bid.status === '입찰중';
 
-  const qMap = {};
-  quotes.forEach(q => { qMap[q.id] = q; });
+    const badgeHtml = isWon
+      ? '<span class="badge badge-won">낙찰</span>'
+      : isBid
+        ? '<span class="badge badge-bid">입찰중</span>'
+        : '<span class="badge badge-done">탈락</span>';
 
-  el.innerHTML = bids.map(b => {
-    const q = qMap[b.quote_id] || {};
-    const phone = q.contact || '-';
-    const cleanPhone = phone.replace(/-/g, '');
+    const contactHtml = isWon ? `
+      <div class="contract-contact">
+        <div class="contact-label">고객 연락처 (낙찰 공개)</div>
+        <div class="contact-val">${q.contact || '정보 없음'}</div>
+        <div style="font-size:13px;color:#555;margin-top:2px">${q.manager_name || ''}</div>
+      </div>
+    ` : '';
+
+    const actionHtml = isWon ? `
+      <div class="contract-actions">
+        <button class="btn-chat" onclick="chatCustomer('${bid.id}')">💬 고객과 채팅</button>
+        <button class="btn-status" onclick="changeBookingStatus('${bid.id}')">상태 변경</button>
+      </div>
+    ` : isBid ? `
+      <div class="contract-actions">
+        <button class="btn-cancel" onclick="cancelBid('${bid.id}')">입찰 취소</button>
+      </div>
+    ` : '';
+
     return `
-    <div class="won-card" style="position:relative">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <span class="badge-won">🏆 낙찰</span>
-        <span style="font-size:12px;color:rgba(255,255,255,0.4)">${formatDate(b.created_at)}</span>
-      </div>
-
-      <div class="call-route" style="font-size:16px">
-        📍 ${escHtml(q.departure || '출발지')}
-        <span class="route-arrow">→</span>
-        ${escHtml(q.destination || '도착지')}
-      </div>
-
-      <div class="call-meta">
-        <div class="meta-item"><span class="emoji">📅</span><span class="val">${q.date || '-'}</span></div>
-        <div class="meta-item"><span class="emoji">👥</span><span class="val">${q.passengers || '-'}명</span></div>
-        <div class="meta-item"><span class="emoji">💰</span><span class="val" style="color:#FFD700">${Number(b.bid_price).toLocaleString()}원</span></div>
-        <div class="meta-item"><span class="emoji">🚌</span><span class="val">${escHtml(b.bus_type || '-')}</span></div>
-      </div>
-
-      <!-- 고객 연락처 전체 공개 -->
-      <div style="background:rgba(255,215,0,0.1);border:1.5px solid var(--gold);border-radius:12px;padding:14px">
-        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:10px;letter-spacing:.5px">📞 고객 연락처 (낙찰 공개)</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <div>
-            <div style="font-size:12px;color:rgba(255,255,255,0.5)">담당자</div>
-            <div style="font-size:16px;font-weight:800;color:white">${escHtml(q.manager_name || '-')}</div>
-          </div>
-          <div>
-            <div style="font-size:12px;color:rgba(255,255,255,0.5)">전화번호</div>
-            <div style="font-size:18px;font-weight:900;color:var(--gold)">${escHtml(phone)}</div>
-          </div>
+    <div class="contract-card">
+      <div class="contract-card-top">
+        <div class="contract-badges">
+          ${badgeHtml}
+          <span class="badge badge-price">${priceMan}만원</span>
+          <span class="badge badge-bus">${bid.bus_type || ''}</span>
         </div>
-        ${phone !== '-' ? `
-        <a href="tel:${cleanPhone}" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:14px;background:var(--gold);color:#000;border-radius:12px;font-size:16px;font-weight:900;text-decoration:none">
-          📞 전화 연결
-        </a>` : ''}
+        <div style="font-size:12px;color:#bbb">${timeAgo(bid.created_at)}</div>
       </div>
-
-      ${b.score ? `<div style="font-size:12px;color:rgba(255,255,255,0.4)">⭐ 점수: ${b.score}</div>` : ''}
-    </div>
-  `}).join('');
-}
-
-// ============ PROGRESS ============
-async function loadProgress() {
-  try {
-    const data = await sbFetch(`bus_bookings?driver_id=eq.${driver.id}&status=neq.완료&select=*&order=created_at.desc`);
-    renderProgress(data || []);
-  } catch(e) {}
-}
-
-function renderProgress(bookings) {
-  const el = document.getElementById('progressList');
-  const badge = document.getElementById('progressBadge');
-
-  if (bookings.length === 0) {
-    badge.style.display = 'none';
-    el.innerHTML = `<div class="empty-state">
-      <div class="empty-icon">🚌</div>
-      <div class="empty-title">진행중인 운행 없음</div>
-      <div class="empty-sub">낙찰 후 배차가 확정되면 여기에 표시됩니다</div>
-    </div>`;
-    return;
-  }
-
-  badge.textContent = bookings.length;
-  badge.style.display = 'flex';
-
-  el.innerHTML = bookings.map(b => {
-    const nextStatus = getNextStatus(b.status);
-    return `
-    <div class="progress-card">
-      <div class="progress-card-header" onclick="openProgressPopup(${JSON.stringify(b).replace(/'/g,"'")})" style="cursor:pointer">
-        <div class="call-route" style="font-size:15px;">
-          🚌 ${escHtml(b.departure || '출발지')} → ${escHtml(b.destination || '도착지')}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="status-badge status-${escHtml(b.status)}">${escHtml(b.status)}</span>
-          <span style="font-size:18px;color:rgba(255,255,255,0.3)">›</span>
-        </div>
+      <div class="contract-route" style="margin-bottom:10px">
+        <div class="route-row" style="margin-bottom:4px"><div class="route-dot dep"></div><div class="route-name">${q.departure || '미정'}</div></div>
+        <div style="margin-left:4px;padding-left:9px;border-left:2px dashed #E0E0E0;padding:2px 0 2px 9px"><span style="color:#999;font-size:13px">↓</span></div>
+        <div class="route-row"><div class="route-dot arr"></div><div class="route-name">${q.destination || '미정'}</div></div>
       </div>
-      <div class="call-meta">
-        <div class="meta-item"><span class="emoji">📅</span><span class="val">${b.pickup_date || formatDate(b.travel_date) || '-'}</span></div>
-        <div class="meta-item"><span class="emoji">👥</span><span class="val">${b.passengers || b.passenger_count || '-'}명</span></div>
-        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(b.purpose || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">🚌</span><span class="val">${escHtml(b.bus_type || '-')}</span></div>
+      <div style="font-size:13px;color:#555;margin-bottom:10px">
+        ${m}월 ${dd}일 (${dayLabel}) · ${q.passengers || '?'}명
+        ${q.purpose ? `· ${q.purpose}` : ''}
       </div>
-      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);border-radius:10px;padding:10px;margin:4px 0;font-size:13px">
-        <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:6px">고객 정보</div>
-        ${b.memo ? `<div style="color:rgba(255,255,255,0.8)">${escHtml(b.memo)}</div>` : '<div style="color:rgba(255,255,255,0.4)">정보 없음</div>'}
-      </div>
-      ${b.total_amount ? `<div style="font-size:14px;font-weight:700;color:#FFB800;margin-bottom:8px">💰 ${Number(b.total_amount).toLocaleString()}원</div>` : ''}
-      ${nextStatus ? `<button class="btn-status-change" style="background:${nextStatus==='완료'?'#FFB800':'rgba(26,58,107,0.6)'};color:${nextStatus==='완료'?'#1a3a6b':'white'};font-size:15px;font-weight:800;padding:14px;" onclick="changeStatus('${b.id}', '${nextStatus}')">
-        ${nextStatus==='배차완료'?'✅ 배차 완료':nextStatus==='운행예정'?'🚌 운행 예정 확인':nextStatus==='완료'?'🏁 운행 완료':'➡️ '+nextStatus}
-      </button>` : ''}
+      ${contactHtml}
+      ${bid.message ? `<div style="background:#FFF9E6;border-radius:8px;padding:10px;font-size:13px;color:#666;margin-bottom:10px">"${bid.message}"</div>` : ''}
+      ${actionHtml}
     </div>`;
   }).join('');
 }
 
-function getNextStatus(current) {
-  const flow = { '처리중': '배차완료', '배차완료': '운행예정', '운행예정': '완료' };
-  return flow[current] || null;
-}
-
-async function changeStatus(bookingId, newStatus) {
+async function cancelBid(bidId) {
+  if (!confirm('입찰을 취소하시겠습니까?')) return;
   try {
-    await sbFetch(`bus_bookings?id=eq.${bookingId}`, 'PATCH', { status: newStatus });
-    if(newStatus==='완료') showToast('🏁 운행 완료! 수고하셨습니다 👏');
-    else showToast(`✅ ${newStatus}으로 변경됨`);
-    if (navigator.vibrate) navigator.vibrate(100);
-    loadProgress();
-    if (newStatus === '완료') loadHistory();
+    await sb.delete('bus_bids', bidId);
+    toast('입찰이 취소되었습니다');
+    loadContracts();
   } catch(e) {
-    showToast('❌ 변경 실패: ' + e.message);
+    toast('취소 중 오류가 발생했습니다');
   }
 }
 
-// ============ HISTORY ============
-async function loadHistory() {
-  try {
-    const data = await sbFetch(`bus_bookings?driver_id=eq.${driver.id}&status=eq.완료&select=*&order=created_at.desc`);
-    renderHistory(data || []);
-  } catch(e) {}
+function chatCustomer(bidId) {
+  toast('채팅 기능은 준비 중입니다 😊');
 }
 
-function renderHistory(bookings) {
-  const el = document.getElementById('historyList');
-  if (bookings.length === 0) {
-    el.innerHTML = `<div class="empty-state">
-      <div class="empty-icon">📋</div>
-      <div class="empty-title">완료 내역 없음</div>
-      <div class="empty-sub">완료된 운행이 여기에 표시됩니다</div>
-    </div>`;
+const statusFlow = { '': '배차완료', '배차완료': '운행예정', '운행예정': '운행완료' };
+async function changeBookingStatus(bidId) {
+  const bid = (window._myBids || []).find(b => b.id === bidId);
+  if (!bid) return;
+  const cur = bid.booking_status || '';
+  const next = statusFlow[cur] || '배차완료';
+  try {
+    await sb.patch('bus_bids', bidId, { booking_status: next });
+    toast(`상태 변경: ${next}`);
+    loadContracts();
+  } catch(e) {
+    toast('상태 변경 중 오류 발생');
+  }
+}
+
+// ── 설정 탭 ──
+function renderSettings() {
+  if (!driver) return;
+  const initials = (driver.name || '기사')[0];
+  document.getElementById('settingsContent').innerHTML = `
+    <div class="settings-profile">
+      <div class="profile-avatar">${initials}</div>
+      <div class="profile-info">
+        <div class="name">${driver.name || '이름 없음'}</div>
+        <div class="phone">${driver.phone || ''}</div>
+        <div class="bus-type">${driver.bus_type || ''}</div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">기사 정보</div>
+      <div class="settings-row">
+        <span class="settings-row-label">이름</span>
+        <span class="settings-row-val">${driver.name || '-'}</span>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">전화번호</span>
+        <span class="settings-row-val">${driver.phone || '-'}</span>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">차종</span>
+        <span class="settings-row-val">${driver.bus_type || '-'}</span>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">면허번호</span>
+        <span class="settings-row-val">${driver.license_no || '-'}</span>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">앱 정보</div>
+      <div class="settings-row">
+        <span class="settings-row-label">버전</span>
+        <span class="settings-row-val">1.0.0</span>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">문의전화</span>
+        <span class="settings-row-val">063-000-0000</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">로그아웃</button>
+  `;
+}
+
+function logout() {
+  if (!confirm('로그아웃 하시겠습니까?')) return;
+  stopPolling();
+  localStorage.removeItem('busDriverInfo');
+  driver = null;
+  callOn = false;
+  calls = [];
+  document.getElementById('callToggle').classList.remove('on');
+  document.getElementById('tglStatus').textContent = 'OFF · 콜 받기를 시작하세요';
+  document.getElementById('offlineMsg').style.display = 'flex';
+  document.getElementById('callList').style.display = 'none';
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('phoneInput').value = '';
+}
+
+// ── 알림 ──
+function addNotif(msg) {
+  notifications.unshift({ msg, time: new Date() });
+  if (notifications.length > 20) notifications.pop();
+  updateNotifBadge();
+}
+
+let notifRead = 0;
+function updateNotifBadge() {
+  const badge = document.getElementById('notifBadge');
+  const unread = notifications.length - notifRead;
+  if (unread > 0) {
+    badge.textContent = unread > 9 ? '9+' : unread;
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function toggleNotif() {
+  const d = document.getElementById('notifDrawer');
+  d.classList.toggle('open');
+  if (d.classList.contains('open')) {
+    notifRead = notifications.length;
+    updateNotifBadge();
+    renderNotifList();
+  }
+}
+
+function renderNotifList() {
+  const el = document.getElementById('notifList');
+  if (!notifications.length) {
+    el.innerHTML = '<div class="notif-empty">새 알림이 없습니다</div>';
     return;
   }
-
-  el.innerHTML = bookings.map(b => `
-    <div class="history-card">
-      <div class="history-header">
-        <span class="history-date">📅 ${formatDate(b.travel_date)}</span>
-        ${b.amount ? `<span class="history-amount">${Number(b.amount).toLocaleString()}원</span>` : '<span class="history-amount" style="color:var(--text2)">금액미정</span>'}
-      </div>
-      <div class="call-route" style="font-size:15px;">
-        🚌 ${escHtml(b.departure || '출발지')} → ${escHtml(b.destination || '도착지')}
-      </div>
-      <div class="call-meta">
-        <div class="meta-item"><span class="emoji">🕐</span><span class="val">${escHtml(b.departure_time || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">👥</span><span class="val">${b.passenger_count || '-'}명</span></div>
-        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(b.purpose || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">👤</span><span class="val">${escHtml(b.customer_name || '-')}</span></div>
-      </div>
+  el.innerHTML = notifications.slice(0, 10).map(n => `
+    <div class="notif-item">
+      <div>${n.msg}</div>
+      <div class="notif-time">${timeAgo(n.time)}</div>
     </div>
   `).join('');
 }
 
-// ============ NEW CALL ALERT ============
-function triggerNewCallAlert() {
-  playAlert();
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
-  document.body.classList.remove('flash-border');
-  void document.body.offsetWidth;
-  document.body.classList.add('flash-border');
-  const list = document.getElementById('newCallList');
-  list.classList.remove('shake');
-  void list.offsetWidth;
-  list.classList.add('shake');
-  showToast('🔔 새 입찰 요청이 들어왔습니다!');
-  if (currentTab !== 'new') switchTab('new');
-}
-
-// ============ TABS ============
-function switchTab(tab) {
-  currentTab = tab;
-  ['new', 'won', 'progress', 'history'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
-  });
-  if (tab === 'won') loadBidWon();
-  if (tab === 'progress') loadProgress();
-  if (tab === 'history') loadHistory();
-}
-
-// ============ PROGRESS POPUP ============
-function openProgressPopup(b) {
-  const statusColors = {
-    '처리중':'#FFB800','배차완료':'#4db8ff','운행예정':'#a78bfa','완료':'#3ecf8e','취소':'#ff6b6b'
-  };
-  const statusIcons = {
-    '처리중':'⏳','배차완료':'✅','운행예정':'🚌','완료':'🏁','취소':'❌'
-  };
-  const color = statusColors[b.status] || '#FFB800';
-  const icon = statusIcons[b.status] || '🚌';
-  
-  document.getElementById('pp-icon').textContent = icon;
-  document.getElementById('pp-title').textContent = '운행 상세';
-  const badge = document.getElementById('pp-status-badge');
-  badge.textContent = b.status;
-  badge.style.cssText = `font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700;background:${color}22;color:${color};border:1px solid ${color}44`;
-
-  document.getElementById('pp-route').textContent = `${b.departure||'출발지'} → ${b.destination||'도착지'}`;
-  document.getElementById('pp-triptype').textContent = (b.trip_type||'편도') === '왕복' ? '🔄 왕복' : '🚌 편도';
-
-  document.getElementById('pp-info').innerHTML = `
-    <div><span style="color:rgba(255,255,255,0.45)">📅 날짜</span><br><strong>${b.pickup_date||'-'}</strong></div>
-    <div><span style="color:rgba(255,255,255,0.45)">👥 인원</span><br><strong>${b.passengers||'-'}명</strong></div>
-    <div><span style="color:rgba(255,255,255,0.45)">🎯 목적</span><br><strong>${b.purpose||'-'}</strong></div>
-    <div><span style="color:rgba(255,255,255,0.45)">🚌 버스</span><br><strong>${b.bus_type||'-'}</strong></div>
-    ${b.total_amount?`<div><span style="color:rgba(255,255,255,0.45)">💰 금액</span><br><strong style="color:#FFB800">${Number(b.total_amount).toLocaleString()}원</strong></div>`:''}
-  `;
-
-  const custInfo = b.memo || '고객 정보 없음';
-  document.getElementById('pp-customer').innerHTML = custInfo.split(' | ').map(s=>`<div>${s}</div>`).join('');
-
-  const nextStatus = getNextStatus(b.status);
-  let btns = '';
-  if (b.status === '배차완료' || b.status === '운행예정') {
-    const phone = (b.memo||'').match(/연락처:([^\s|]+)/)?.[1] || '';
-    if (phone) {
-      btns += `<a href="tel:${phone.replace(/-/g,'')}" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:#FFB800;color:#1a3a6b;border-radius:12px;font-size:16px;font-weight:800;text-decoration:none">📞 고객 전화 연결</a>`;
-    }
-  }
-  if (nextStatus) {
-    const isComplete = nextStatus === '완료';
-    btns += `<button onclick="changeStatusFromPopup('${b.id}','${nextStatus}')" 
-      style="padding:16px;background:${isComplete?'#3ecf8e':'rgba(77,150,255,0.3)'};color:${isComplete?'#0a2a1a':'#4db8ff'};border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;width:100%">
-      ${isComplete?'🏁 운행 완료':'✅ '+nextStatus+' 확인'}
-    </button>`;
-  }
-  document.getElementById('pp-buttons').innerHTML = btns;
-  document.getElementById('progressPopup').style.display = 'flex';
-}
-
-function closeProgressPopup(event) {
-  if (event && event.target !== document.getElementById('progressPopup')) return;
-  document.getElementById('progressPopup').style.display = 'none';
-}
-
-async function changeStatusFromPopup(id, newStatus) {
-  try {
-    await sbFetch(`bus_bookings?id=eq.${id}`, 'PATCH', { status: newStatus });
-    document.getElementById('progressPopup').style.display = 'none';
-    if (newStatus === '완료') {
-      showToast('🏁 운행 완료! 수고하셨습니다 👏');
-      if (navigator.vibrate) navigator.vibrate([200,100,200]);
-      switchTab('history');
-      loadHistory();
-    } else {
-      showToast(`✅ ${newStatus}으로 변경됨`);
-    }
-    loadProgress();
-  } catch(e) {
-    showToast('❌ 변경 실패: ' + e.message);
-  }
-}
-
-// ============ TOAST ============
-let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
-}
-
-// ============ UTILS ============
-function escHtml(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function formatDate(d) {
-  if (!d) return '-';
-  try {
-    const date = new Date(d);
-    if (isNaN(date)) return d;
-    return `${date.getMonth()+1}/${date.getDate()}(${['일','월','화','수','목','금','토'][date.getDay()]})`;
-  } catch(e) { return d; }
-}
-
-async function keepAwake() {
-  try {
-    if ('wakeLock' in navigator) await navigator.wakeLock.request('screen');
-  } catch(e) {}
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && driver) {
-    keepAwake();
-    if (isOnline) loadNewCalls(true);
-  }
+// ── 엔터 로그인 ──
+document.getElementById('phoneInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
 });
-
-keepAwake();
 </script>
 </body>
 </html>
