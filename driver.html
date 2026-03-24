@@ -1064,8 +1064,9 @@ function showMainApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('mainApp').style.display = 'flex';
   document.getElementById('headerName').textContent = driver.name + ' 기사님';
-  loadAll();
-  startPolling();
+  renderNewCalls([]); // 초기엔 오프라인 상태 표시
+  loadProgress();
+  loadHistory();
 }
 
 // ============ ONLINE TOGGLE ============
@@ -1084,7 +1085,12 @@ function toggleOnline() {
     statusText.textContent = '콜 받기 중';
     onoffText.textContent = '🟢 새 콜을 기다리는 중...';
     showToast('🟢 콜 받기 ON! 새 콜을 기다립니다.');
-    loadNewCalls(false); // 즉시 콜 목록 로드
+    // ON 누르면 즉시 콜 로드 + 폴링 시작
+    loadNewCalls(false);
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      loadNewCalls(true);
+    }, 3000);
   } else {
     btn.classList.remove('active');
     label.textContent = 'OFF';
@@ -1092,7 +1098,9 @@ function toggleOnline() {
     statusText.textContent = '오프라인';
     onoffText.textContent = '탭해서 콜 받기 시작';
     showToast('⚫ 오프라인 전환됨');
-    renderNewCalls([]); // OFF하면 즉시 콜 목록 비우기
+    // OFF 누르면 폴링 중지 + 콜 목록 즉시 비우기
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    renderNewCalls([]);
   }
 }
 
