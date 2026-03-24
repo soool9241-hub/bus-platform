@@ -1138,6 +1138,51 @@
         <button class="sort-tab" onclick="sortCalls('region', this)">출발지역</button>
         <button class="sort-tab" onclick="sortCalls('date', this)">출발일</button>
         <button class="sort-tab" onclick="sortCalls('pax', this)">인원수</button>
+        <button class="sort-tab" onclick="toggleFilter(this)" id="filterBtn">🔍 필터</button>
+      </div>
+      <!-- 필터 패널 -->
+      <div id="filterPanel" style="display:none;padding:12px 14px;background:#f8f8f8;border-bottom:1px solid #E0E0E0">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:#666;display:block;margin-bottom:4px">📍 출발지역</label>
+            <input id="filterRegion" type="text" placeholder="예) 전주" 
+              style="width:100%;padding:8px 10px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:13px;outline:none"
+              oninput="applyFilter()">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:#666;display:block;margin-bottom:4px">📅 출발일</label>
+            <input id="filterDate" type="date" 
+              style="width:100%;padding:8px 10px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:13px;outline:none"
+              onchange="applyFilter()">
+          </div>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;color:#666;display:block;margin-bottom:4px">👥 인원수</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="filterPaxMin" onchange="applyFilter()"
+              style="flex:1;padding:8px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:13px;outline:none">
+              <option value="">최소 인원</option>
+              <option value="1">1명 이상</option>
+              <option value="10">10명 이상</option>
+              <option value="20">20명 이상</option>
+              <option value="30">30명 이상</option>
+              <option value="40">40명 이상</option>
+            </select>
+            <span style="color:#999;font-size:13px">~</span>
+            <select id="filterPaxMax" onchange="applyFilter()"
+              style="flex:1;padding:8px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:13px;outline:none">
+              <option value="">최대 인원</option>
+              <option value="15">15명 이하</option>
+              <option value="25">25명 이하</option>
+              <option value="35">35명 이하</option>
+              <option value="45">45명 이하</option>
+              <option value="99">제한없음</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button onclick="clearFilter()" style="padding:6px 14px;border-radius:8px;border:1px solid #E0E0E0;background:white;font-size:12px;cursor:pointer;color:#666">초기화</button>
+        </div>
       </div>
 
       <!-- OFF screen -->
@@ -1342,6 +1387,7 @@ let pollingInterval = null;
 let lastCallIds = new Set();
 let callToggleOn = false;
 let currentSortMode = 'all';
+let filterState = { region: '', date: '', paxMin: 0, paxMax: 999 };
 
 // ========== LOGIN ==========
 document.getElementById('loginPhone').addEventListener('input', function(e) {
@@ -1516,6 +1562,33 @@ async function loadCalls() {
   renderCalls();
 }
 
+
+function toggleFilter(el) {
+  const panel = document.getElementById('filterPanel');
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+  el.style.background = isOpen ? '' : '#F5C518';
+  el.style.color = isOpen ? '' : '#333';
+  el.style.borderBottom = isOpen ? '' : '2px solid #F5C518';
+}
+
+function applyFilter() {
+  filterState.region = (document.getElementById('filterRegion')?.value||'').trim().toLowerCase();
+  filterState.date = document.getElementById('filterDate')?.value || '';
+  filterState.paxMin = parseInt(document.getElementById('filterPaxMin')?.value) || 0;
+  filterState.paxMax = parseInt(document.getElementById('filterPaxMax')?.value) || 999;
+  renderCalls();
+}
+
+function clearFilter() {
+  document.getElementById('filterRegion').value = '';
+  document.getElementById('filterDate').value = '';
+  document.getElementById('filterPaxMin').value = '';
+  document.getElementById('filterPaxMax').value = '';
+  filterState = { region: '', date: '', paxMin: 0, paxMax: 999 };
+  renderCalls();
+}
+
 function sortCalls(mode, el) {
   currentSortMode = mode;
   document.querySelectorAll('.sort-tab').forEach(t => t.classList.remove('active'));
@@ -1525,9 +1598,29 @@ function sortCalls(mode, el) {
 
 function getSortedCalls() {
   let arr = [...allCalls];
+  
+  // 필터 적용
+  if (filterState.region) {
+    arr = arr.filter(c => (c.departure||'').toLowerCase().includes(filterState.region));
+  }
+  if (filterState.date) {
+    arr = arr.filter(c => (c.date||'') === filterState.date);
+  }
+  if (filterState.paxMin > 0 || filterState.paxMax < 999) {
+    arr = arr.filter(c => {
+      const pax = parseInt((c.passengers||'0').replace(/[^0-9]/g,'')) || 0;
+      return pax >= filterState.paxMin && pax <= filterState.paxMax;
+    });
+  }
+  
+  // 정렬
   if (currentSortMode === 'region') arr.sort((a,b) => (a.departure||'').localeCompare(b.departure||''));
   else if (currentSortMode === 'date') arr.sort((a,b) => (a.date||'').localeCompare(b.date||''));
-  else if (currentSortMode === 'pax') arr.sort((a,b) => (b.passengers||0) - (a.passengers||0));
+  else if (currentSortMode === 'pax') arr.sort((a,b) => {
+    const pa = parseInt((a.passengers||'0').replace(/[^0-9]/g,''))||0;
+    const pb = parseInt((b.passengers||'0').replace(/[^0-9]/g,''))||0;
+    return pb - pa;
+  });
   return arr;
 }
 
