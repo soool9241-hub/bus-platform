@@ -519,6 +519,28 @@
             </select>
           </div>
         </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>이동 유형 *</label>
+            <div style="display:flex;gap:12px;margin-top:6px">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:600">
+                <input type="radio" name="trip_type" value="편도" id="oneway" checked style="width:18px;height:18px;accent-color:#ff6b35">
+                🚌 편도
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:600">
+                <input type="radio" name="trip_type" value="왕복" id="roundtrip" style="width:18px;height:18px;accent-color:#ff6b35" onchange="toggleReturn(this)">
+                🔄 왕복
+              </label>
+            </div>
+          </div>
+          <div class="form-group" id="return_time_group" style="display:none">
+            <label for="return_date">귀환 날짜/시간</label>
+            <div style="display:flex;gap:8px">
+              <input type="date" id="return_date" style="flex:1">
+              <input type="time" id="return_time" style="flex:1">
+            </div>
+          </div>
+        </div>
         <div class="form-group">
           <label for="purpose">이동 목적 *</label>
           <select id="purpose" required>
@@ -847,6 +869,13 @@
   }
 
   // ── Submit Quote ──
+  function toggleReturn(el) {
+    const group = document.getElementById('return_time_group');
+    const oneway = document.getElementById('oneway');
+    group.style.display = el.checked ? 'block' : 'none';
+    if(!el.checked) oneway.checked = true;
+  }
+
   async function submitQuote() {
     const manager_name = document.getElementById('manager_name').value.trim();
     const contact = document.getElementById('contact').value.trim();
@@ -857,6 +886,9 @@
     const date = document.getElementById('date').value;
     const passengers = document.getElementById('passengers').value;
     const purpose = document.getElementById('purpose').value;
+    const trip_type = document.querySelector('input[name="trip_type"]:checked')?.value || '편도';
+    const return_date = document.getElementById('return_date')?.value || null;
+    const return_time_val = document.getElementById('return_time')?.value || null;
 
     if (!manager_name || !contact || !departure || !destination || !passengers || !purpose) {
       alert('필수 항목을 모두 입력해주세요.');
