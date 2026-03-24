@@ -490,7 +490,7 @@
 </div>
 
 <!-- APP -->
-<div id="app">
+<div id="app" style="display:none">
   <!-- Header -->
   <header class="header">
     <div class="header-logo">
@@ -843,14 +843,24 @@ const PASSWORD = '9241';
 
 // ===== LOGIN =====
 function login() {
-  const pw = document.getElementById('pw-input').value;
-  if (pw === PASSWORD) {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    initApp();
-  } else {
-    document.getElementById('login-error').textContent = '비밀번호가 올바르지 않습니다.';
-    document.getElementById('pw-input').value = '';
+  try {
+    const pwEl = document.getElementById('pw-input');
+    const errEl = document.getElementById('login-error');
+    if (!pwEl) { alert('입력창을 찾을 수 없습니다'); return; }
+    const pw = pwEl.value.trim();
+    if (pw === PASSWORD) {
+      const ls = document.getElementById('login-screen');
+      const app = document.getElementById('app');
+      if (ls) ls.style.display = 'none';
+      if (app) { app.style.display = 'block'; }
+      initApp();
+    } else {
+      if (errEl) errEl.textContent = '비밀번호가 올바르지 않습니다.';
+      pwEl.value = '';
+      pwEl.focus();
+    }
+  } catch(e) {
+    alert('로그인 오류: ' + e.message);
   }
 }
 
