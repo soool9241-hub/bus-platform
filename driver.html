@@ -1087,20 +1087,17 @@ async function acceptCall(id, btn) {
     // Update status to 처리중
     await sbFetch(`bus_quote_requests?id=eq.${id}`, 'PATCH', { status: '처리중' });
 
-    // Create booking
+    // Create booking (실제 bus_bookings 컬럼에 맞게)
     const booking = {
-      quote_request_id: id,
-      driver_id: driver.id,
-      status: '배차완료',
-      created_at: new Date().toISOString(),
-      departure: call.departure || call.from_location,
-      destination: call.destination || call.to_location,
-      travel_date: call.travel_date || call.date,
-      departure_time: call.departure_time || call.time,
-      passenger_count: call.passenger_count || call.people_count,
-      purpose: call.purpose || call.trip_purpose,
-      customer_phone: call.phone || call.customer_phone || call.contact,
-      customer_name: call.name || call.customer_name,
+      driver_id:    driver.id,
+      departure:    call.departure || null,
+      destination:  call.destination || null,
+      pickup_date:  call.date || new Date().toISOString().split('T')[0],
+      pickup_time:  call.departure_time || null,
+      passengers:   parseInt(call.passengers) || 1,
+      purpose:      call.purpose || null,
+      status:       '배차완료',
+      memo:         `견적요청 #${id} | 연락처: ${call.contact||'-'}`,
     };
 
     await sbFetch('bus_bookings', 'POST', booking);
