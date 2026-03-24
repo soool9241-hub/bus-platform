@@ -692,31 +692,100 @@
 
 <!-- Driver Modal -->
 <div class="modal-overlay" id="driver-modal">
-  <div class="modal">
+  <div class="modal" style="max-width:560px;max-height:85vh;overflow-y:auto">
     <div class="modal-title">🚌 기사 등록</div>
-    <div class="form-group">
-      <label class="form-label">이름 *</label>
-      <input type="text" id="d-name" class="form-input" placeholder="홍길동">
-    </div>
+    
+    <!-- 기본 정보 -->
+    <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin:0 0 10px">기본 정보</div>
     <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">이름 *</label>
+        <input type="text" id="d-name" class="form-input" placeholder="홍길동">
+      </div>
       <div class="form-group">
         <label class="form-label">연락처 *</label>
         <input type="tel" id="d-phone" class="form-input" placeholder="010-0000-0000">
       </div>
+    </div>
+    <div class="form-row">
       <div class="form-group">
-        <label class="form-label">버스 종류</label>
-        <select id="d-bus-type" class="form-input">
-          <option value="소형(15인)">소형 (15인)</option>
-          <option value="중형(25인)">중형 (25인)</option>
-          <option value="대형(45인)">대형 (45인)</option>
-          <option value="리무진">리무진</option>
-        </select>
+        <label class="form-label">이메일</label>
+        <input type="email" id="d-email" class="form-input" placeholder="example@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">업체명</label>
+        <input type="text" id="d-company" class="form-input" placeholder="○○운수">
       </div>
     </div>
     <div class="form-group">
-      <label class="form-label">차량번호</label>
-      <input type="text" id="d-plate" class="form-input" placeholder="전북 12가 3456">
+      <label class="form-label">사업자번호</label>
+      <input type="text" id="d-biz" class="form-input" placeholder="000-00-00000">
     </div>
+
+    <!-- 차량 정보 -->
+    <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin:16px 0 10px">차량 정보</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">버스 종류</label>
+        <select id="d-bus-type" class="form-input">
+          <option value="">선택</option>
+          <option value="15인승 미니버스">15인승 미니버스</option>
+          <option value="25인승 중형버스">25인승 중형버스</option>
+          <option value="45인승 대형버스">45인승 대형버스</option>
+          <option value="우등버스">우등버스</option>
+          <option value="리무진버스">리무진버스</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">정원 (명)</label>
+        <input type="number" id="d-capacity" class="form-input" placeholder="45" min="1">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">차량번호</label>
+        <input type="text" id="d-bus-number" class="form-input" placeholder="전북 12가 3456">
+      </div>
+      <div class="form-group">
+        <label class="form-label">차량 연식</label>
+        <input type="number" id="d-bus-year" class="form-input" placeholder="2020" min="2000" max="2030">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">면허 종류</label>
+      <select id="d-license" class="form-input">
+        <option value="">선택</option>
+        <option value="1종대형">1종 대형</option>
+        <option value="버스운전자격증">버스운전자격증</option>
+        <option value="1종대형+버스자격증">1종대형 + 버스자격증</option>
+      </select>
+    </div>
+
+    <!-- 운행 정보 -->
+    <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin:16px 0 10px">운행 정보</div>
+    <div class="form-group">
+      <label class="form-label">차고지 위치 *</label>
+      <input type="text" id="d-garage" class="form-input" placeholder="전주시 ○○구">
+    </div>
+    <div class="form-group">
+      <label class="form-label">운행 가능 지역</label>
+      <input type="text" id="d-regions" class="form-input" placeholder="전북, 전남, 충청 (쉼표로 구분)">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">km당 단가 (원)</label>
+        <input type="number" id="d-price-km" class="form-input" placeholder="1500">
+      </div>
+      <div class="form-group">
+        <label class="form-label">최소 요금 (원)</label>
+        <input type="number" id="d-min-price" class="form-input" placeholder="300000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">메모/특이사항</label>
+      <textarea id="d-memo" class="form-input" rows="2" placeholder="특이사항 입력..." style="resize:vertical"></textarea>
+    </div>
+
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeDriverModal()">취소</button>
       <button class="btn-orange" style="flex:2;min-height:44px;border-radius:10px;font-size:14px;font-weight:700;" onclick="saveDriver()">등록하기</button>
@@ -1244,22 +1313,40 @@ async function saveDriver() {
   const name = document.getElementById('d-name').value.trim();
   const phone = document.getElementById('d-phone').value.trim();
   if (!name || !phone) { showToast('이름과 연락처는 필수입니다'); return; }
+  const garage = document.getElementById('d-garage').value.trim();
+  if (!garage) { showToast('차고지 위치를 입력해주세요'); return; }
   try {
     const { error } = await sb.from('bus_drivers').insert({
       name,
       phone,
-      bus_type: document.getElementById('d-bus-type').value,
-      plate: document.getElementById('d-plate').value.trim(),
-      is_active: true,
-      rating: 5.0
+      email:          document.getElementById('d-email').value.trim() || null,
+      company_name:   document.getElementById('d-company').value.trim() || null,
+      biz_number:     document.getElementById('d-biz').value.trim() || null,
+      bus_type:       document.getElementById('d-bus-type').value || null,
+      capacity:       parseInt(document.getElementById('d-capacity').value) || null,
+      bus_number:     document.getElementById('d-bus-number').value.trim() || null,
+      bus_year:       parseInt(document.getElementById('d-bus-year').value) || null,
+      license_number: document.getElementById('d-license').value || null,
+      base_location:  garage,
+      service_regions:document.getElementById('d-regions').value.trim() || null,
+      price_per_km:   parseInt(document.getElementById('d-price-km').value) || null,
+      min_price:      parseInt(document.getElementById('d-min-price').value) || null,
+      memo:           document.getElementById('d-memo').value.trim() || null,
+      status:         '활성',
     });
     if (error) throw error;
     closeDriverModal();
-    ['d-name','d-phone','d-plate'].forEach(id => document.getElementById(id).value = '');
+    // 폼 초기화
+    ['d-name','d-phone','d-email','d-company','d-biz','d-capacity','d-bus-number','d-bus-year','d-garage','d-regions','d-price-km','d-min-price','d-memo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
     showToast('기사 등록 완료 ✓');
     loadDrivers();
-    loadStats();
-  } catch (e) {
+  } catch(e) {
+    showToast('등록 실패: ' + e.message);
+  }
+} catch (e) {
     showToast('오류: ' + (e.message || '등록 실패'));
   }
 }
