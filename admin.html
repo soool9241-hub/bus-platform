@@ -1,1031 +1,1275 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>버스콜 전북 — 관리자 대시보드</title>
-<style>
-  :root {
-    --bg: #0a0a1a;
-    --bg2: #0f0f2a;
-    --bg3: #1a1a3a;
-    --card: #141430;
-    --border: #2a2a4a;
-    --navy: #1e3a8a;
-    --navy2: #2563eb;
-    --orange: #f97316;
-    --orange2: #fb923c;
-    --text: #e2e8f0;
-    --text2: #94a3b8;
-    --success: #22c55e;
-    --warning: #eab308;
-    --danger: #ef4444;
-    --purple: #a855f7;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>버스콜 전북 - 관리자</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f8fafc;
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      color: #1e293b;
+      min-height: 100vh;
+    }
 
-  /* LOGIN */
-  #loginScreen {
-    position: fixed; inset: 0; background: var(--bg);
-    display: flex; align-items: center; justify-content: center; z-index: 9999;
-  }
-  .login-box {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 48px; width: 100%; max-width: 400px;
-    box-shadow: 0 0 60px rgba(37,99,235,0.2);
-  }
-  .login-box h1 { font-size: 1.6rem; margin-bottom: 8px; }
-  .login-box h1 span { color: var(--orange); }
-  .login-box p { color: var(--text2); margin-bottom: 32px; font-size: 0.9rem; }
-  .login-box input {
-    width: 100%; padding: 14px 16px; background: var(--bg3);
-    border: 1px solid var(--border); border-radius: 10px;
-    color: var(--text); font-size: 1rem; margin-bottom: 16px;
-    transition: border 0.2s;
-  }
-  .login-box input:focus { outline: none; border-color: var(--navy2); }
-  .login-box button {
-    width: 100%; padding: 14px; background: linear-gradient(135deg, var(--navy2), var(--orange));
-    border: none; border-radius: 10px; color: white; font-size: 1rem;
-    font-weight: 600; cursor: pointer; transition: opacity 0.2s;
-  }
-  .login-box button:hover { opacity: 0.9; }
-  .login-err { color: var(--danger); font-size: 0.85rem; margin-top: 8px; display: none; }
+    /* ===== LOGIN ===== */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .login-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      border: 1px solid #e2e8f0;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    .login-logo { font-size: 40px; margin-bottom: 8px; }
+    .login-title { font-size: 22px; font-weight: 700; color: #1a3a6b; margin-bottom: 4px; }
+    .login-sub { color: #64748b; font-size: 13px; margin-bottom: 28px; }
+    .login-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .login-input:focus { border-color: #1a3a6b; }
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      background: #1a3a6b;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .login-btn:hover { background: #14305a; }
+    .login-error { color: #dc2626; font-size: 13px; margin-top: 10px; }
 
-  /* MAIN */
-  #mainApp { display: none; }
-  header {
-    background: var(--bg2); border-bottom: 1px solid var(--border);
-    padding: 0 24px; height: 60px; display: flex; align-items: center;
-    justify-content: space-between; position: sticky; top: 0; z-index: 100;
-  }
-  .logo { font-size: 1.2rem; font-weight: 700; }
-  .logo span { color: var(--orange); }
-  .header-right { display: flex; align-items: center; gap: 16px; }
-  .refresh-info { font-size: 0.78rem; color: var(--text2); }
-  .badge-live {
-    background: var(--success); color: white; font-size: 0.7rem;
-    padding: 3px 10px; border-radius: 20px; font-weight: 600;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
-  .logout-btn {
-    background: transparent; border: 1px solid var(--border);
-    color: var(--text2); padding: 6px 14px; border-radius: 8px;
-    cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
-  }
-  .logout-btn:hover { border-color: var(--orange); color: var(--orange); }
+    /* ===== MAIN APP ===== */
+    #app { display: none; }
 
-  .container { max-width: 1600px; margin: 0 auto; padding: 24px; }
+    /* ===== HEADER ===== */
+    .header {
+      background: white;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-logo { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: #1a3a6b; }
+    .header-logo span { font-size: 22px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-time { font-size: 12px; color: #64748b; font-weight: 500; }
+    .btn-refresh {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #475569;
+      transition: background 0.2s;
+      min-height: 36px;
+    }
+    .btn-refresh:hover { background: #e2e8f0; }
+    .btn-logout {
+      background: #fef2f2;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #dc2626;
+      min-height: 36px;
+    }
 
-  /* STATS */
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px;
-  }
-  @media(max-width:900px){ .stats-grid{ grid-template-columns: repeat(2,1fr); } }
-  @media(max-width:500px){ .stats-grid{ grid-template-columns: 1fr; } }
-  .stat-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 20px 24px;
-    display: flex; flex-direction: column; gap: 8px;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
-  .stat-label { font-size: 0.82rem; color: var(--text2); font-weight: 500; }
-  .stat-value { font-size: 2rem; font-weight: 700; }
-  .stat-sub { font-size: 0.78rem; color: var(--text2); }
-  .stat-card.orange .stat-value { color: var(--orange); }
-  .stat-card.blue .stat-value { color: var(--navy2); }
-  .stat-card.green .stat-value { color: var(--success); }
-  .stat-card.purple .stat-value { color: var(--purple); }
-  .stat-icon { font-size: 1.4rem; margin-bottom: 4px; }
+    /* ===== MAIN CONTAINER ===== */
+    .main { padding: 20px 16px; max-width: 1200px; margin: 0 auto; }
 
-  /* TABS */
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; }
-  .tab-btn {
-    padding: 10px 20px; background: transparent; border: none;
-    color: var(--text2); cursor: pointer; font-size: 0.9rem; font-weight: 500;
-    border-bottom: 2px solid transparent; transition: all 0.2s;
-    white-space: nowrap;
-  }
-  .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { color: var(--orange); border-bottom-color: var(--orange); }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+    /* ===== STAT CARDS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+      padding: 16px;
+    }
+    .stat-icon { font-size: 24px; margin-bottom: 6px; }
+    .stat-value { font-size: 26px; font-weight: 800; margin-bottom: 2px; }
+    .stat-label { font-size: 12px; color: #64748b; }
+    .stat-blue .stat-value { color: #1d4ed8; }
+    .stat-green .stat-value { color: #16a34a; }
+    .stat-orange .stat-value { color: #ff6b35; }
+    .stat-purple .stat-value { color: #7c3aed; }
 
-  /* TABLE */
-  .table-wrap {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; overflow: hidden;
-  }
-  .table-header {
-    padding: 16px 20px; display: flex; justify-content: space-between;
-    align-items: center; border-bottom: 1px solid var(--border);
-  }
-  .table-title { font-size: 0.95rem; font-weight: 600; }
-  .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  th { padding: 12px 14px; text-align: left; color: var(--text2); font-weight: 600; background: var(--bg3); border-bottom: 1px solid var(--border); white-space: nowrap; }
-  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: rgba(255,255,255,0.02); }
+    /* ===== TABS ===== */
+    .tab-nav {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+      overflow-x: auto;
+      white-space: nowrap;
+      display: flex;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 14px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      min-height: 48px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tab-btn.active {
+      color: #1a3a6b;
+      border-bottom-color: #1a3a6b;
+      font-weight: 700;
+    }
+    .tab-btn:hover:not(.active) { color: #334155; }
 
-  /* STATUS BADGES */
-  .status-badge {
-    display: inline-block; padding: 3px 10px; border-radius: 20px;
-    font-size: 0.75rem; font-weight: 600; white-space: nowrap;
-  }
-  .s-접수 { background: rgba(37,99,235,0.2); color: #93c5fd; }
-  .s-처리중 { background: rgba(234,179,8,0.2); color: #fde047; }
-  .s-완료 { background: rgba(34,197,94,0.2); color: #86efac; }
-  .s-취소 { background: rgba(239,68,68,0.2); color: #fca5a5; }
-  .s-견적접수 { background: rgba(37,99,235,0.15); color: #93c5fd; }
-  .s-예약확정 { background: rgba(168,85,247,0.2); color: #d8b4fe; }
-  .s-배차완료 { background: rgba(234,179,8,0.2); color: #fde047; }
-  .s-운행중 { background: rgba(249,115,22,0.2); color: #fdba74; }
-  .s-운행완료 { background: rgba(34,197,94,0.2); color: #86efac; }
-  .s-활성 { background: rgba(34,197,94,0.2); color: #86efac; }
-  .s-휴식 { background: rgba(100,116,139,0.2); color: #94a3b8; }
+    /* ===== TAB CONTENT ===== */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
 
-  /* BUTTONS */
-  .btn {
-    padding: 6px 12px; border-radius: 8px; border: none;
-    cursor: pointer; font-size: 0.8rem; font-weight: 600;
-    transition: all 0.2s; white-space: nowrap;
-  }
-  .btn-primary { background: var(--navy2); color: white; }
-  .btn-primary:hover { background: #3b82f6; }
-  .btn-orange { background: var(--orange); color: white; }
-  .btn-orange:hover { background: var(--orange2); }
-  .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
-  .btn-danger:hover { background: var(--danger); color: white; }
-  .btn-success { background: var(--success); color: white; }
-  .btn-sm { padding: 4px 10px; font-size: 0.75rem; }
-  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
-  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+    /* ===== CARD ===== */
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: #1e293b; }
 
-  /* SELECT */
-  .status-select {
-    background: var(--bg3); border: 1px solid var(--border);
-    color: var(--text); border-radius: 6px; padding: 4px 8px;
-    font-size: 0.8rem; cursor: pointer;
-  }
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      background: #1a3a6b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #14305a; }
+    .btn-orange {
+      background: #ff6b35;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background 0.2s;
+    }
+    .btn-orange:hover { background: #e55c28; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      min-height: 30px;
+      border-radius: 6px;
+    }
 
-  /* DRIVER CARDS */
-  .driver-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-  .driver-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 20px; transition: all 0.2s;
-  }
-  .driver-card:hover { border-color: var(--navy2); box-shadow: 0 4px 20px rgba(37,99,235,0.15); }
-  .driver-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
-  .driver-detail { font-size: 0.82rem; color: var(--text2); margin-bottom: 4px; }
-  .driver-stats { display: flex; gap: 16px; margin: 12px 0; }
-  .driver-stat { text-align: center; }
-  .driver-stat-val { font-size: 1.2rem; font-weight: 700; color: var(--orange); }
-  .driver-stat-lbl { font-size: 0.72rem; color: var(--text2); }
-  .driver-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .stars { color: var(--warning); font-size: 0.9rem; }
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-blue { background: #eff6ff; color: #1d4ed8; }
+    .badge-green { background: #f0fdf4; color: #16a34a; }
+    .badge-yellow { background: #fefce8; color: #ca8a04; }
+    .badge-red { background: #fef2f2; color: #dc2626; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+    .badge-orange { background: #fff7ed; color: #ea580c; }
+    .badge-purple { background: #faf5ff; color: #7c3aed; }
 
-  /* MODAL */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-    display: none; align-items: center; justify-content: center; z-index: 1000;
-    backdrop-filter: blur(4px);
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; width: 100%; max-width: 600px;
-    max-height: 90vh; overflow-y: auto; padding: 28px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    margin: 20px;
-  }
-  .modal h2 { font-size: 1.2rem; margin-bottom: 20px; color: var(--orange); }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media(max-width:500px){ .form-grid{grid-template-columns:1fr;} }
-  .form-group { display: flex; flex-direction: column; gap: 6px; }
-  .form-group.full { grid-column: 1 / -1; }
-  .form-group label { font-size: 0.82rem; color: var(--text2); font-weight: 500; }
-  .form-group input, .form-group select, .form-group textarea {
-    background: var(--bg3); border: 1px solid var(--border);
-    color: var(--text); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem;
-    transition: border 0.2s;
-  }
-  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-    outline: none; border-color: var(--navy2);
-  }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f8fafc; }
+    th {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
 
-  /* TOGGLE */
-  .toggle-wrap { display: flex; align-items: center; gap: 8px; }
-  .toggle {
-    position: relative; display: inline-block; width: 42px; height: 22px; cursor: pointer;
-  }
-  .toggle input { opacity: 0; width: 0; height: 0; }
-  .toggle-slider {
-    position: absolute; inset: 0; background: var(--border);
-    border-radius: 22px; transition: 0.3s;
-  }
-  .toggle-slider::before {
-    content: ''; position: absolute; width: 16px; height: 16px;
-    left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s;
-  }
-  .toggle input:checked + .toggle-slider { background: var(--success); }
-  .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+    /* ===== STATUS SELECT ===== */
+    .status-select {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      outline: none;
+      background: white;
+      min-height: 30px;
+    }
 
-  /* REVIEWS */
-  .review-list { display: flex; flex-direction: column; gap: 12px; }
-  .review-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 16px 20px;
-  }
-  .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .review-content { color: var(--text2); font-size: 0.88rem; line-height: 1.6; }
+    /* ===== MOBILE CARD LIST ===== */
+    .mobile-card-list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .m-card {
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+    }
+    .m-card-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .m-card-label { font-size: 11px; color: #94a3b8; margin-bottom: 2px; }
+    .m-card-value { font-size: 13px; font-weight: 500; }
+    .m-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 
-  /* CHART */
-  .chart-section {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 20px 24px; margin-bottom: 20px;
-  }
-  .chart-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 16px; color: var(--text2); }
-  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 180px; }
-  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
-  .bar {
-    width: 100%; border-radius: 6px 6px 0 0;
-    background: linear-gradient(180deg, var(--orange), var(--navy2));
-    transition: height 0.5s ease; min-height: 4px;
-  }
-  .bar-label { font-size: 0.7rem; color: var(--text2); white-space: nowrap; }
-  .bar-value { font-size: 0.72rem; color: var(--orange); font-weight: 600; }
-  .pie-chart-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media(max-width:700px){ .pie-chart-wrap{grid-template-columns:1fr;} }
-  .donut-chart { position: relative; width: 140px; height: 140px; margin: 0 auto; }
-  .donut-chart svg { transform: rotate(-90deg); }
-  .donut-center {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-  }
-  .donut-val { font-size: 1.4rem; font-weight: 700; color: var(--orange); }
-  .donut-lbl { font-size: 0.7rem; color: var(--text2); }
-  .legend { margin-top: 12px; }
-  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; margin-bottom: 6px; }
-  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    /* ===== DRIVER CARDS ===== */
+    .driver-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .driver-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 960px) {
+      .driver-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .driver-card {
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      padding: 16px;
+    }
+    .driver-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .driver-name { font-size: 15px; font-weight: 700; color: #1e293b; }
+    .driver-info { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .driver-stats { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .rating { color: #f59e0b; font-weight: 700; font-size: 13px; }
 
-  /* TOAST */
-  .toast {
-    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px 20px; font-size: 0.88rem;
-    transform: translateY(80px); opacity: 0; transition: all 0.3s;
-    max-width: 320px;
-  }
-  .toast.show { transform: translateY(0); opacity: 1; }
-  .toast.success { border-left: 4px solid var(--success); }
-  .toast.error { border-left: 4px solid var(--danger); }
+    /* ===== TOGGLE ===== */
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #cbd5e1;
+      border-radius: 24px;
+      transition: 0.3s;
+    }
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px; width: 18px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .toggle input:checked + .toggle-slider { background: #1a3a6b; }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(20px); }
 
-  /* LOADING */
-  .loading { text-align: center; padding: 40px; color: var(--text2); }
-  .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--orange); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
-  @keyframes spin { to{transform:rotate(360deg)} }
+    /* ===== REVIEW ===== */
+    .review-avg {
+      text-align: center;
+      padding: 24px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .review-avg-num { font-size: 52px; font-weight: 800; color: #1a3a6b; line-height: 1; }
+    .review-avg-stars { font-size: 28px; margin: 6px 0; }
+    .review-avg-sub { font-size: 13px; color: #64748b; }
+    .review-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .review-item:last-child { border-bottom: none; }
+    .review-stars { color: #f59e0b; font-size: 14px; }
+    .review-text { font-size: 13px; color: #334155; margin-top: 4px; line-height: 1.6; }
+    .review-meta { font-size: 11px; color: #94a3b8; margin-top: 6px; }
 
-  /* VIP */
-  .vip-badge { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; font-weight: 700; }
+    /* ===== STATS TAB ===== */
+    .stats-section { padding: 20px; }
+    .stats-num { font-size: 48px; font-weight: 800; color: #1a3a6b; }
+    .stats-sub { font-size: 13px; color: #64748b; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+    .bar-bg { background: #e2e8f0; border-radius: 8px; height: 10px; margin-bottom: 12px; }
+    .bar-fill { height: 10px; border-radius: 8px; background: #1a3a6b; transition: width 0.5s; }
 
-  /* EMPTY */
-  .empty { text-align: center; padding: 60px 20px; color: var(--text2); }
-  .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-overlay { align-items: center; }
+    }
+    .modal {
+      background: white;
+      border-radius: 20px 20px 0 0;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 640px) {
+      .modal { border-radius: 20px; }
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: #1a3a6b; margin-bottom: 20px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; display: block; }
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+      min-height: 44px;
+    }
+    .form-input:focus { border-color: #1a3a6b; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-cancel {
+      flex: 1;
+      background: #f1f5f9;
+      color: #475569;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
 
-  /* avg rating */
-  .avg-rating-box {
-    background: linear-gradient(135deg, var(--navy), var(--bg3));
-    border: 1px solid var(--border); border-radius: 12px;
-    padding: 20px 28px; display: inline-flex; align-items: center; gap: 16px;
-    margin-bottom: 20px;
-  }
-  .avg-num { font-size: 2.5rem; font-weight: 800; color: var(--warning); }
-  .avg-stars { font-size: 1.2rem; }
-  .avg-lbl { font-size: 0.82rem; color: var(--text2); }
-</style>
+    /* ===== LOADING ===== */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #1a3a6b;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== EMPTY ===== */
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: #94a3b8;
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 999;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== RESPONSIVE TABLE HIDE ===== */
+    @media (max-width: 639px) {
+      .desktop-table { display: none; }
+      .mobile-cards { display: block; }
+    }
+    @media (min-width: 640px) {
+      .desktop-table { display: block; }
+      .mobile-cards { display: none; }
+    }
+
+    .section-divider { height: 1px; background: #f1f5f9; margin: 0 20px; }
+  </style>
 </head>
 <body>
 
 <!-- LOGIN -->
-<div id="loginScreen">
-  <div class="login-box">
-    <h1>🚌 버스콜 <span>전북</span></h1>
-    <p>관리자 전용 대시보드</p>
-    <input type="password" id="pwInput" placeholder="비밀번호를 입력하세요" onkeydown="if(event.key==='Enter')doLogin()">
-    <button onclick="doLogin()">로그인</button>
-    <p class="login-err" id="loginErr">❌ 비밀번호가 틀렸습니다</p>
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🚌</div>
+    <div class="login-title">버스콜 전북</div>
+    <div class="login-sub">관리자 전용 페이지</div>
+    <input type="password" id="pw-input" class="login-input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')login()">
+    <button class="login-btn" onclick="login()">로그인</button>
+    <div id="login-error" class="login-error"></div>
   </div>
 </div>
 
-<!-- MAIN -->
-<div id="mainApp">
-<header>
-  <div class="logo">🚌 버스콜 <span>전북</span> Admin</div>
-  <div class="header-right">
-    <span class="badge-live">● LIVE</span>
-    <span class="refresh-info" id="lastRefresh">마지막 갱신: —</span>
-    <button class="logout-btn" onclick="doLogout()">로그아웃</button>
-  </div>
-</header>
+<!-- APP -->
+<div id="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">
+      <span>🚌</span> 버스콜 전북
+    </div>
+    <div class="header-right">
+      <span class="header-time" id="header-time"></span>
+      <button class="btn-refresh" onclick="refreshAll()">🔄 새로고침</button>
+      <button class="btn-logout" onclick="logout()">로그아웃</button>
+    </div>
+  </header>
 
-<div class="container">
-  <!-- STATS -->
-  <div class="stats-grid">
-    <div class="stat-card orange">
-      <div class="stat-icon">📋</div>
-      <div class="stat-label">오늘 견적 요청</div>
-      <div class="stat-value" id="statQuotes">—</div>
-      <div class="stat-sub">건</div>
-    </div>
-    <div class="stat-card blue">
-      <div class="stat-icon">📅</div>
-      <div class="stat-label">총 예약 수</div>
-      <div class="stat-value" id="statBookings">—</div>
-      <div class="stat-sub">건</div>
-    </div>
-    <div class="stat-card green">
-      <div class="stat-icon">🚌</div>
-      <div class="stat-label">등록 기사 수</div>
-      <div class="stat-value" id="statDrivers">—</div>
-      <div class="stat-sub">명</div>
-    </div>
-    <div class="stat-card purple">
-      <div class="stat-icon">👥</div>
-      <div class="stat-label">총 고객 수</div>
-      <div class="stat-value" id="statCustomers">—</div>
-      <div class="stat-sub">명</div>
-    </div>
-  </div>
-
-  <!-- TABS -->
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('quotes',this)">📋 견적 요청</button>
-    <button class="tab-btn" onclick="switchTab('bookings',this)">📅 예약 관리</button>
-    <button class="tab-btn" onclick="switchTab('drivers',this)">🚌 기사 관리</button>
-    <button class="tab-btn" onclick="switchTab('customers',this)">👥 고객 관리</button>
-    <button class="tab-btn" onclick="switchTab('reviews',this)">⭐ 후기</button>
-    <button class="tab-btn" onclick="switchTab('stats',this)">📊 통계</button>
-  </div>
-
-  <!-- TAB 1: QUOTES -->
-  <div id="tab-quotes" class="tab-panel active">
-    <div class="table-wrap">
-      <div class="table-header">
-        <div class="table-title">견적 요청 목록</div>
+  <div class="main">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value" id="stat-quotes">-</div>
+        <div class="stat-label">오늘 견적 요청</div>
       </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>접수시간</th><th>담당자</th><th>연락처</th><th>출발지</th>
-              <th>도착지</th><th>날짜</th><th>출발시간</th><th>인원</th>
-              <th>목적</th><th>상태</th><th>액션</th>
-            </tr>
-          </thead>
-          <tbody id="quotesBody">
-            <tr><td colspan="11"><div class="loading"><div class="spinner"></div>불러오는 중...</div></td></tr>
-          </tbody>
-        </table>
+      <div class="stat-card stat-green">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value" id="stat-bookings">-</div>
+        <div class="stat-label">총 예약 수</div>
+      </div>
+      <div class="stat-card stat-orange">
+        <div class="stat-icon">🚌</div>
+        <div class="stat-value" id="stat-drivers">-</div>
+        <div class="stat-label">등록 기사 수</div>
+      </div>
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value" id="stat-customers">-</div>
+        <div class="stat-label">총 고객 수</div>
       </div>
     </div>
-  </div>
 
-  <!-- TAB 2: BOOKINGS -->
-  <div id="tab-bookings" class="tab-panel">
-    <div class="table-wrap">
-      <div class="table-header">
-        <div class="table-title">예약 관리</div>
-        <button class="btn btn-orange" onclick="openModal('bookingModal')">+ 신규 예약</button>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>예약번호</th><th>출발지</th><th>도착지</th><th>날짜</th>
-              <th>인원</th><th>금액</th><th>상태</th><th>기사</th><th>액션</th>
-            </tr>
-          </thead>
-          <tbody id="bookingsBody">
-            <tr><td colspan="9"><div class="loading"><div class="spinner"></div>불러오는 중...</div></td></tr>
-          </tbody>
-        </table>
-      </div>
+    <!-- Tab Nav -->
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('quotes', this)">📋 견적요청</button>
+      <button class="tab-btn" onclick="switchTab('bookings', this)">📅 예약관리</button>
+      <button class="tab-btn" onclick="switchTab('drivers', this)">🚌 기사관리</button>
+      <button class="tab-btn" onclick="switchTab('customers', this)">👥 고객관리</button>
+      <button class="tab-btn" onclick="switchTab('reviews', this)">⭐ 후기</button>
+      <button class="tab-btn" onclick="switchTab('stats', this)">📊 통계</button>
     </div>
-  </div>
 
-  <!-- TAB 3: DRIVERS -->
-  <div id="tab-drivers" class="tab-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-      <div style="font-size:0.95rem;font-weight:600;">기사 목록</div>
-      <button class="btn btn-orange" onclick="openModal('driverModal')">+ 신규 기사 등록</button>
+    <!-- Tab: Quotes -->
+    <div id="tab-quotes" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">견적 요청 목록</span>
+          <button class="btn-primary btn-sm" onclick="loadQuotes()">🔄 새로고침</button>
+        </div>
+        <!-- Desktop -->
+        <div class="desktop-table">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>접수시간</th>
+                  <th>담당자</th>
+                  <th>연락처</th>
+                  <th>출발→도착</th>
+                  <th>날짜/시간</th>
+                  <th>인원</th>
+                  <th>목적</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody id="quotes-tbody">
+                <tr><td colspan="8" class="loading"><div class="spinner"></div>불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Mobile -->
+        <div class="mobile-cards" id="quotes-mobile">
+          <div class="loading"><div class="spinner"></div>불러오는 중...</div>
+        </div>
+      </div>
     </div>
-    <div class="driver-grid" id="driversGrid">
-      <div class="loading"><div class="spinner"></div>불러오는 중...</div>
-    </div>
-  </div>
 
-  <!-- TAB 4: CUSTOMERS -->
-  <div id="tab-customers" class="tab-panel">
-    <div class="table-wrap">
-      <div class="table-header">
-        <div class="table-title">고객 목록</div>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>이름</th><th>연락처</th><th>소속</th><th>유형</th>
-              <th>예약횟수</th><th>VIP</th><th>메모</th><th>액션</th>
-            </tr>
-          </thead>
-          <tbody id="customersBody">
-            <tr><td colspan="8"><div class="loading"><div class="spinner"></div>불러오는 중...</div></td></tr>
-          </tbody>
-        </table>
+    <!-- Tab: Bookings -->
+    <div id="tab-bookings" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">예약 관리</span>
+          <button class="btn-orange" onclick="openBookingModal()">＋ 새 예약</button>
+        </div>
+        <div class="desktop-table">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>예약번호</th>
+                  <th>출발지→목적지</th>
+                  <th>날짜</th>
+                  <th>인원</th>
+                  <th>금액</th>
+                  <th>상태</th>
+                  <th>변경</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody">
+                <tr><td colspan="7" class="loading"><div class="spinner"></div>불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mobile-cards" id="bookings-mobile">
+          <div class="loading"><div class="spinner"></div>불러오는 중...</div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- TAB 5: REVIEWS -->
-  <div id="tab-reviews" class="tab-panel">
-    <div id="avgRatingWrap"></div>
-    <div class="review-list" id="reviewList">
-      <div class="loading"><div class="spinner"></div>불러오는 중...</div>
+    <!-- Tab: Drivers -->
+    <div id="tab-drivers" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">기사 관리</span>
+          <button class="btn-orange" onclick="openDriverModal()">＋ 기사 등록</button>
+        </div>
+        <div id="drivers-grid" class="driver-grid">
+          <div class="loading"><div class="spinner"></div>불러오는 중...</div>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <!-- TAB 6: STATS -->
-  <div id="tab-stats" class="tab-panel">
-    <div class="chart-section">
-      <div class="chart-title">📈 이번 달 견적 요청 추이</div>
-      <div class="bar-chart" id="monthlyChart"></div>
-    </div>
-    <div class="pie-chart-wrap">
-      <div class="chart-section">
-        <div class="chart-title">🎯 이동 목적별 비율</div>
-        <div id="purposeChart"></div>
+    <!-- Tab: Customers -->
+    <div id="tab-customers" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">고객 관리</span>
+          <span id="customer-count-badge" class="badge badge-blue">총 0명</span>
+        </div>
+        <div class="desktop-table">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>이름</th>
+                  <th>연락처</th>
+                  <th>소속</th>
+                  <th>유형</th>
+                  <th>예약횟수</th>
+                  <th>VIP</th>
+                </tr>
+              </thead>
+              <tbody id="customers-tbody">
+                <tr><td colspan="6" class="loading"><div class="spinner"></div>불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mobile-cards" id="customers-mobile">
+          <div class="loading"><div class="spinner"></div>불러오는 중...</div>
+        </div>
       </div>
-      <div class="chart-section">
-        <div class="chart-title">👥 인원 구간별 분포</div>
-        <div id="passengerChart"></div>
-      </div>
     </div>
-  </div>
-</div><!-- /container -->
-</div><!-- /mainApp -->
 
-<!-- MODALS -->
-<!-- Booking Modal -->
-<div class="modal-overlay" id="bookingModal">
-  <div class="modal">
-    <h2>📅 신규 예약 추가</h2>
-    <div class="form-grid">
-      <div class="form-group"><label>출발지</label><input id="bk_from" placeholder="출발지"></div>
-      <div class="form-group"><label>도착지</label><input id="bk_to" placeholder="도착지"></div>
-      <div class="form-group"><label>날짜</label><input type="date" id="bk_date"></div>
-      <div class="form-group"><label>출발시간</label><input type="time" id="bk_time"></div>
-      <div class="form-group"><label>인원</label><input type="number" id="bk_passengers" placeholder="명"></div>
-      <div class="form-group"><label>금액</label><input type="number" id="bk_amount" placeholder="원"></div>
-      <div class="form-group"><label>담당자명</label><input id="bk_name" placeholder="담당자"></div>
-      <div class="form-group"><label>연락처</label><input id="bk_phone" placeholder="010-0000-0000"></div>
-      <div class="form-group"><label>상태</label>
-        <select id="bk_status">
-          <option>견적접수</option><option>예약확정</option><option>배차완료</option>
-          <option>운행중</option><option>완료</option><option>취소</option>
-        </select>
+    <!-- Tab: Reviews -->
+    <div id="tab-reviews" class="tab-content">
+      <div class="card">
+        <div class="review-avg">
+          <div class="review-avg-num" id="avg-rating">-</div>
+          <div class="review-avg-stars" id="avg-stars">-</div>
+          <div class="review-avg-sub" id="avg-count">후기 집계 중...</div>
+        </div>
+        <div id="reviews-list">
+          <div class="loading"><div class="spinner"></div>불러오는 중...</div>
+        </div>
       </div>
-      <div class="form-group"><label>목적</label><input id="bk_purpose" placeholder="관광/행사/통근..."></div>
     </div>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" onclick="closeModal('bookingModal')">취소</button>
-      <button class="btn btn-orange" onclick="addBooking()">예약 추가</button>
+
+    <!-- Tab: Stats -->
+    <div id="tab-stats" class="tab-content">
+      <div class="card">
+        <div class="stats-section">
+          <div style="margin-bottom:24px;">
+            <div style="font-size:13px;color:#64748b;margin-bottom:6px;">이번 달 견적 요청</div>
+            <div class="stats-num" id="monthly-quotes">-</div>
+            <div class="stats-sub">건</div>
+          </div>
+          <div style="margin-bottom:24px;">
+            <div style="font-size:14px;font-weight:700;color:#1e293b;margin-bottom:14px;">📍 이동 목적별 분포</div>
+            <div id="purpose-bars"><div class="loading" style="padding:20px;">집계 중...</div></div>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#1e293b;margin-bottom:14px;">👥 인원 구간별 분포</div>
+            <div id="people-bars"><div class="loading" style="padding:20px;">집계 중...</div></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- Driver Modal -->
-<div class="modal-overlay" id="driverModal">
+<div class="modal-overlay" id="driver-modal">
   <div class="modal">
-    <h2>🚌 신규 기사 등록</h2>
-    <div class="form-grid">
-      <div class="form-group"><label>이름</label><input id="dr_name" placeholder="기사명"></div>
-      <div class="form-group"><label>연락처</label><input id="dr_phone" placeholder="010-0000-0000"></div>
-      <div class="form-group"><label>버스 종류</label>
-        <select id="dr_bustype">
-          <option>25인승</option><option>45인승</option><option>우등</option><option>리무진</option>
+    <div class="modal-title">🚌 기사 등록</div>
+    <div class="form-group">
+      <label class="form-label">이름 *</label>
+      <input type="text" id="d-name" class="form-input" placeholder="홍길동">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">연락처 *</label>
+        <input type="tel" id="d-phone" class="form-input" placeholder="010-0000-0000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">버스 종류</label>
+        <select id="d-bus-type" class="form-input">
+          <option value="소형(15인)">소형 (15인)</option>
+          <option value="중형(25인)">중형 (25인)</option>
+          <option value="대형(45인)">대형 (45인)</option>
+          <option value="리무진">리무진</option>
         </select>
       </div>
-      <div class="form-group"><label>차고지</label><input id="dr_garage" placeholder="차고지 위치"></div>
-      <div class="form-group"><label>차량번호</label><input id="dr_carnum" placeholder="12가 3456"></div>
-      <div class="form-group"><label>차량연식</label><input type="number" id="dr_caryear" placeholder="2020"></div>
-      <div class="form-group"><label>면허종류</label><input id="dr_license_type" placeholder="1종 대형"></div>
-      <div class="form-group"><label>면허번호</label><input id="dr_license_num" placeholder="면허번호"></div>
-      <div class="form-group"><label>업체명</label><input id="dr_company" placeholder="소속 업체"></div>
-      <div class="form-group"><label>km당 단가</label><input type="number" id="dr_rate" placeholder="원/km"></div>
-      <div class="form-group full"><label>특이사항</label><textarea id="dr_notes" rows="2" placeholder="특이사항"></textarea></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">차량번호</label>
+      <input type="text" id="d-plate" class="form-input" placeholder="전북 12가 3456">
     </div>
     <div class="modal-actions">
-      <button class="btn btn-ghost" onclick="closeModal('driverModal')">취소</button>
-      <button class="btn btn-orange" onclick="addDriver()">기사 등록</button>
+      <button class="btn-cancel" onclick="closeDriverModal()">취소</button>
+      <button class="btn-orange" style="flex:2;min-height:44px;border-radius:10px;font-size:14px;font-weight:700;" onclick="saveDriver()">등록하기</button>
     </div>
   </div>
 </div>
 
-<!-- Memo Modal -->
-<div class="modal-overlay" id="memoModal">
-  <div class="modal" style="max-width:400px">
-    <h2>📝 메모 수정</h2>
-    <input type="hidden" id="memoCustomerId">
-    <div class="form-group" style="margin-bottom:16px;">
-      <label>메모</label>
-      <textarea id="memoText" rows="4" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;width:100%;font-size:0.9rem;"></textarea>
+<!-- Booking Modal -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <div class="modal-title">📅 새 예약 등록</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">출발지 *</label>
+        <input type="text" id="b-from" class="form-input" placeholder="전주시">
+      </div>
+      <div class="form-group">
+        <label class="form-label">목적지 *</label>
+        <input type="text" id="b-to" class="form-input" placeholder="서울">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">날짜 *</label>
+        <input type="date" id="b-date" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">인원 *</label>
+        <input type="number" id="b-people" class="form-input" placeholder="20" min="1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">금액 (원)</label>
+      <input type="number" id="b-price" class="form-input" placeholder="500000">
+    </div>
+    <div class="form-group">
+      <label class="form-label">고객명</label>
+      <input type="text" id="b-customer" class="form-input" placeholder="홍길동">
     </div>
     <div class="modal-actions">
-      <button class="btn btn-ghost" onclick="closeModal('memoModal')">취소</button>
-      <button class="btn btn-orange" onclick="saveMemo()">저장</button>
+      <button class="btn-cancel" onclick="closeBookingModal()">취소</button>
+      <button class="btn-primary" style="flex:2;min-height:44px;border-radius:10px;font-size:14px;font-weight:700;" onclick="saveBooking()">등록하기</button>
     </div>
   </div>
 </div>
 
+<!-- Toast -->
 <div class="toast" id="toast"></div>
 
 <script>
 const SUPABASE_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
-const PW = 'dalpaengi2024';
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const PASSWORD = 'dalpaengi2024';
 
-// AUTH
-function doLogin(){
-  const v = document.getElementById('pwInput').value;
-  if(v===PW){
-    document.getElementById('loginScreen').style.display='none';
-    document.getElementById('mainApp').style.display='block';
-    sessionStorage.setItem('admin_auth','1');
-    loadAll();
-    startAutoRefresh();
+// ===== LOGIN =====
+function login() {
+  const pw = document.getElementById('pw-input').value;
+  if (pw === PASSWORD) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    initApp();
   } else {
-    document.getElementById('loginErr').style.display='block';
+    document.getElementById('login-error').textContent = '비밀번호가 올바르지 않습니다.';
+    document.getElementById('pw-input').value = '';
   }
 }
-function doLogout(){
-  sessionStorage.removeItem('admin_auth');
-  location.reload();
-}
-if(sessionStorage.getItem('admin_auth')==='1'){
-  document.getElementById('loginScreen').style.display='none';
-  document.getElementById('mainApp').style.display='block';
-  loadAll();
-  startAutoRefresh();
+
+function logout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('login-error').textContent = '';
 }
 
-// API
-async function api(table, params=''){
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, {
-    headers:{
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`,
-      'Prefer': 'return=representation',
-      'Content-Type': 'application/json'
-    }
-  });
-  if(!r.ok) throw new Error(await r.text());
-  return r.json();
-}
-async function apiPost(table, data){
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-    method:'POST',
-    headers:{
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=representation'
-    },
-    body: JSON.stringify(data)
-  });
-  if(!r.ok) throw new Error(await r.text());
-  return r.json();
-}
-async function apiPatch(table, id, data){
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
-    method:'PATCH',
-    headers:{
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=representation'
-    },
-    body: JSON.stringify(data)
-  });
-  if(!r.ok) throw new Error(await r.text());
-  return r.json();
-}
-async function apiDelete(table, id){
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
-    method:'DELETE',
-    headers:{
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`
-    }
-  });
-  if(!r.ok) throw new Error(await r.text());
+// ===== INIT =====
+function initApp() {
+  updateClock();
+  setInterval(updateClock, 1000);
+  loadStats();
+  loadQuotes();
 }
 
-// TABS
-function switchTab(name, btn){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('tab-'+name).classList.add('active');
-}
-
-// TOAST
-function showToast(msg, type='success'){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = `toast ${type} show`;
-  setTimeout(()=>t.className='toast',3000);
-}
-
-// MODAL
-function openModal(id){ document.getElementById(id).classList.add('open'); }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-document.querySelectorAll('.modal-overlay').forEach(m=>{
-  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
-});
-
-// LOAD ALL
-async function loadAll(){
-  updateRefreshTime();
-  await Promise.allSettled([loadStats(), loadQuotes(), loadBookings(), loadDrivers(), loadCustomers(), loadReviews(), loadStats2()]);
-}
-
-function updateRefreshTime(){
+function updateClock() {
   const now = new Date();
-  document.getElementById('lastRefresh').textContent = `마지막 갱신: ${now.toLocaleTimeString('ko-KR')}`;
+  const str = now.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  document.getElementById('header-time').textContent = str;
 }
 
-function startAutoRefresh(){
-  setInterval(loadAll, 30000);
+function refreshAll() {
+  loadStats();
+  const activeTab = document.querySelector('.tab-content.active').id.replace('tab-', '');
+  loadTabData(activeTab);
+  showToast('새로고침 완료 ✓');
 }
 
-// STATS
-async function loadStats(){
+// ===== TABS =====
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  loadTabData(name);
+}
+
+function loadTabData(name) {
+  if (name === 'quotes') loadQuotes();
+  else if (name === 'bookings') loadBookings();
+  else if (name === 'drivers') loadDrivers();
+  else if (name === 'customers') loadCustomers();
+  else if (name === 'reviews') loadReviews();
+  else if (name === 'stats') loadStatsTab();
+}
+
+// ===== STATS =====
+async function loadStats() {
+  const today = new Date().toISOString().split('T')[0];
   try {
-    const today = new Date().toISOString().slice(0,10);
-    const [quotes, bookings, drivers, customers] = await Promise.allSettled([
-      api('bus_quote_requests', `created_at=gte.${today}T00:00:00&select=id`),
-      api('bus_bookings', 'select=id'),
-      api('bus_drivers', 'select=id'),
-      api('bus_customers', 'select=id')
+    const [q, b, d, c] = await Promise.all([
+      sb.from('bus_quote_requests').select('id', { count: 'exact' }).gte('created_at', today),
+      sb.from('bus_bookings').select('id', { count: 'exact' }),
+      sb.from('bus_drivers').select('id', { count: 'exact' }),
+      sb.from('bus_customers').select('id', { count: 'exact' })
     ]);
-    document.getElementById('statQuotes').textContent = quotes.value?.length ?? '—';
-    document.getElementById('statBookings').textContent = bookings.value?.length ?? '—';
-    document.getElementById('statDrivers').textContent = drivers.value?.length ?? '—';
-    document.getElementById('statCustomers').textContent = customers.value?.length ?? '—';
-  } catch(e){ console.error(e); }
+    document.getElementById('stat-quotes').textContent = q.count ?? 0;
+    document.getElementById('stat-bookings').textContent = b.count ?? 0;
+    document.getElementById('stat-drivers').textContent = d.count ?? 0;
+    document.getElementById('stat-customers').textContent = c.count ?? 0;
+  } catch (e) {
+    console.error('stats error', e);
+  }
 }
 
-// QUOTES
-async function loadQuotes(){
+// ===== QUOTES =====
+async function loadQuotes() {
+  setLoading('quotes-tbody', 8);
+  setMobileLoading('quotes-mobile');
   try {
-    const data = await api('bus_quote_requests', 'order=created_at.desc&limit=200');
-    const tbody = document.getElementById('quotesBody');
-    if(!data.length){ tbody.innerHTML='<tr><td colspan="11"><div class="empty"><div class="empty-icon">📋</div>견적 요청이 없습니다</div></td></tr>'; return; }
-    tbody.innerHTML = data.map(q=>`
-      <tr>
-        <td>${fmtDt(q.created_at)}</td>
-        <td>${q.name||q.contact_name||'—'}</td>
-        <td>${q.phone||q.contact_phone||'—'}</td>
-        <td>${q.departure||q.from_location||'—'}</td>
-        <td>${q.destination||q.to_location||'—'}</td>
-        <td>${q.travel_date||q.date||'—'}</td>
-        <td>${q.departure_time||q.time||'—'}</td>
-        <td>${q.passengers||q.headcount||'—'}명</td>
-        <td>${q.purpose||'—'}</td>
-        <td>
-          <select class="status-select" onchange="updateQuoteStatus(${q.id},this.value)">
-            ${['접수','처리중','완료','취소'].map(s=>`<option${(q.status||'접수')===s?' selected':''}>${s}</option>`).join('')}
-          </select>
-        </td>
-        <td style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-success btn-sm" onclick="convertToBooking(${q.id})">예약전환</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteQuote(${q.id})">삭제</button>
-        </td>
-      </tr>
-    `).join('');
-  } catch(e){ console.error('quotes',e); }
+    const { data, error } = await sb.from('bus_quote_requests').select('*').order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    renderQuotesTable(data || []);
+    renderQuotesMobile(data || []);
+  } catch (e) {
+    setError('quotes-tbody', 8, '데이터를 불러오지 못했습니다');
+    document.getElementById('quotes-mobile').innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div>데이터를 불러오지 못했습니다</div>';
+  }
 }
 
-async function updateQuoteStatus(id, status){
-  try { await apiPatch('bus_quote_requests', id, {status}); showToast('상태 변경 완료'); } catch(e){ showToast('오류: '+e.message,'error'); }
+function renderQuotesTable(rows) {
+  const tbody = document.getElementById('quotes-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty"><div class="empty-icon">📋</div>견적 요청이 없습니다</td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${fmtDate(r.created_at)}</td>
+      <td>${r.name || '-'}</td>
+      <td>${r.phone || '-'}</td>
+      <td style="white-space:nowrap">${r.departure || '-'} → ${r.destination || '-'}</td>
+      <td>${fmtDate(r.travel_date || r.date)}</td>
+      <td>${r.passengers || r.people || '-'}명</td>
+      <td>${r.purpose || '-'}</td>
+      <td>
+        <select class="status-select" onchange="updateStatus('bus_quote_requests', ${r.id}, this.value)">
+          ${statusOptions(r.status || '접수')}
+        </select>
+      </td>
+    </tr>
+  `).join('');
 }
 
-async function deleteQuote(id){
-  if(!confirm('정말 삭제하시겠습니까?')) return;
-  try { await apiDelete('bus_quote_requests', id); showToast('삭제 완료'); loadQuotes(); loadStats(); } catch(e){ showToast('오류: '+e.message,'error'); }
-}
-
-async function convertToBooking(id){
-  try {
-    const quotes = await api('bus_quote_requests', `id=eq.${id}`);
-    const q = quotes[0];
-    if(!q) return;
-    await apiPost('bus_bookings', {
-      departure: q.departure||q.from_location,
-      destination: q.destination||q.to_location,
-      travel_date: q.travel_date||q.date,
-      departure_time: q.departure_time||q.time,
-      passengers: q.passengers||q.headcount,
-      purpose: q.purpose,
-      contact_name: q.name||q.contact_name,
-      contact_phone: q.phone||q.contact_phone,
-      status: '예약확정',
-      quote_id: id
-    });
-    await apiPatch('bus_quote_requests', id, {status:'완료'});
-    showToast('예약으로 전환 완료 ✅');
-    loadQuotes(); loadBookings(); loadStats();
-  } catch(e){ showToast('오류: '+e.message,'error'); }
-}
-
-// BOOKINGS
-async function loadBookings(){
-  try {
-    const data = await api('bus_bookings', 'order=created_at.desc&limit=200');
-    const tbody = document.getElementById('bookingsBody');
-    if(!data.length){ tbody.innerHTML='<tr><td colspan="9"><div class="empty"><div class="empty-icon">📅</div>예약이 없습니다</div></td></tr>'; return; }
-    tbody.innerHTML = data.map(b=>`
-      <tr>
-        <td style="font-weight:600;color:var(--orange)">#${b.id}</td>
-        <td>${b.departure||b.from_location||'—'}</td>
-        <td>${b.destination||b.to_location||'—'}</td>
-        <td>${b.travel_date||b.date||'—'}</td>
-        <td>${b.passengers||'—'}명</td>
-        <td>${b.amount?b.amount.toLocaleString()+'원':'—'}</td>
-        <td>
-          <select class="status-select" onchange="updateBookingStatus(${b.id},this.value)">
-            ${['견적접수','예약확정','배차완료','운행중','완료','취소'].map(s=>`<option${(b.status||'견적접수')===s?' selected':''}>${s}</option>`).join('')}
-          </select>
-        </td>
-        <td>${b.driver_name||'미배차'}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="deleteBooking(${b.id})">삭제</button></td>
-      </tr>
-    `).join('');
-  } catch(e){ console.error('bookings',e); }
-}
-
-async function updateBookingStatus(id, status){
-  try { await apiPatch('bus_bookings', id, {status}); showToast('상태 변경 완료'); } catch(e){ showToast('오류','error'); }
-}
-
-async function deleteBooking(id){
-  if(!confirm('삭제하시겠습니까?')) return;
-  try { await apiDelete('bus_bookings', id); showToast('삭제 완료'); loadBookings(); loadStats(); } catch(e){ showToast('오류','error'); }
-}
-
-async function addBooking(){
-  const data = {
-    departure: v('bk_from'), destination: v('bk_to'),
-    travel_date: v('bk_date'), departure_time: v('bk_time'),
-    passengers: parseInt(v('bk_passengers'))||null,
-    amount: parseInt(v('bk_amount'))||null,
-    contact_name: v('bk_name'), contact_phone: v('bk_phone'),
-    status: v('bk_status'), purpose: v('bk_purpose')
-  };
-  try {
-    await apiPost('bus_bookings', data);
-    showToast('예약 추가 완료 ✅');
-    closeModal('bookingModal');
-    loadBookings(); loadStats();
-  } catch(e){ showToast('오류: '+e.message,'error'); }
-}
-
-// DRIVERS
-async function loadDrivers(){
-  try {
-    const data = await api('bus_drivers', 'order=created_at.desc');
-    const grid = document.getElementById('driversGrid');
-    if(!data.length){ grid.innerHTML='<div class="empty"><div class="empty-icon">🚌</div>등록된 기사가 없습니다</div>'; return; }
-    grid.innerHTML = data.map(d=>`
-      <div class="driver-card">
-        <div class="driver-name">${d.name||'—'}</div>
-        <div class="driver-detail">📞 ${d.phone||d.contact_phone||'—'}</div>
-        <div class="driver-detail">🚌 ${d.bus_type||d.vehicle_type||'—'} | 🏠 ${d.garage||d.garage_location||'—'}</div>
-        <div class="driver-detail">🚗 ${d.car_number||'—'} (${d.car_year||'—'}년식)</div>
-        <div class="driver-detail">🏢 ${d.company||'—'}</div>
-        <div class="driver-stats">
-          <div class="driver-stat">
-            <div class="driver-stat-val">${(d.rating||0).toFixed(1)}</div>
-            <div class="driver-stat-lbl">평점</div>
-          </div>
-          <div class="driver-stat">
-            <div class="driver-stat-val">${d.trip_count||0}</div>
-            <div class="driver-stat-lbl">운행횟수</div>
-          </div>
-        </div>
-        <span class="status-badge s-${d.status||'활성'}">${d.status||'활성'}</span>
-        <div class="driver-actions">
-          <label class="toggle" title="활성/휴식">
-            <input type="checkbox" ${(d.status||'활성')==='활성'?'checked':''} onchange="toggleDriver(${d.id},this.checked)">
-            <span class="toggle-slider"></span>
-          </label>
-          <span style="font-size:0.78rem;color:var(--text2)">${(d.status||'활성')==='활성'?'활성':'휴식'}</span>
-          <button class="btn btn-danger btn-sm" onclick="deleteDriver(${d.id})">삭제</button>
-        </div>
-      </div>
-    `).join('');
-  } catch(e){ console.error('drivers',e); }
-}
-
-async function toggleDriver(id, isActive){
-  try {
-    await apiPatch('bus_drivers', id, {status: isActive?'활성':'휴식'});
-    showToast(isActive?'활성으로 변경':'휴식으로 변경');
-    loadDrivers(); loadStats();
-  } catch(e){ showToast('오류','error'); }
-}
-
-async function deleteDriver(id){
-  if(!confirm('기사를 삭제하시겠습니까?')) return;
-  try { await apiDelete('bus_drivers', id); showToast('삭제 완료'); loadDrivers(); loadStats(); } catch(e){ showToast('오류','error'); }
-}
-
-async function addDriver(){
-  const data = {
-    name: v('dr_name'), phone: v('dr_phone'),
-    bus_type: v('dr_bustype'), garage: v('dr_garage'),
-    car_number: v('dr_carnum'), car_year: parseInt(v('dr_caryear'))||null,
-    license_type: v('dr_license_type'), license_number: v('dr_license_num'),
-    company: v('dr_company'), rate_per_km: parseInt(v('dr_rate'))||null,
-    notes: v('dr_notes'), status: '활성', rating: 0, trip_count: 0
-  };
-  try {
-    await apiPost('bus_drivers', data);
-    showToast('기사 등록 완료 ✅');
-    closeModal('driverModal');
-    loadDrivers(); loadStats();
-  } catch(e){ showToast('오류: '+e.message,'error'); }
-}
-
-// CUSTOMERS
-async function loadCustomers(){
-  try {
-    const data = await api('bus_customers', 'order=created_at.desc&limit=200');
-    const tbody = document.getElementById('customersBody');
-    if(!data.length){ tbody.innerHTML='<tr><td colspan="8"><div class="empty"><div class="empty-icon">👥</div>등록된 고객이 없습니다</div></td></tr>'; return; }
-    tbody.innerHTML = data.map(c=>`
-      <tr>
-        <td>${c.name||'—'}</td>
-        <td>${c.phone||c.contact_phone||'—'}</td>
-        <td>${c.organization||c.company||'—'}</td>
-        <td>${c.customer_type||c.type||'일반'}</td>
-        <td>${c.booking_count||0}회</td>
-        <td>${c.is_vip?'<span class="vip-badge">VIP</span>':'—'}</td>
-        <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.memo||c.notes||'—'}</td>
-        <td style="display:flex;gap:6px">
-          <button class="btn btn-sm ${c.is_vip?'btn-ghost':'btn-orange'}" onclick="toggleVip(${c.id},${!c.is_vip})">${c.is_vip?'VIP해제':'VIP설정'}</button>
-          <button class="btn btn-ghost btn-sm" onclick="openMemo(${c.id},'${(c.memo||c.notes||'').replace(/'/g,"\\'")}')">메모</button>
-        </td>
-      </tr>
-    `).join('');
-  } catch(e){ console.error('customers',e); }
-}
-
-async function toggleVip(id, val){
-  try { await apiPatch('bus_customers', id, {is_vip: val}); showToast(val?'VIP 설정':'VIP 해제'); loadCustomers(); } catch(e){ showToast('오류','error'); }
-}
-
-function openMemo(id, memo){
-  document.getElementById('memoCustomerId').value = id;
-  document.getElementById('memoText').value = memo;
-  openModal('memoModal');
-}
-
-async function saveMemo(){
-  const id = document.getElementById('memoCustomerId').value;
-  const memo = document.getElementById('memoText').value;
-  try { await apiPatch('bus_customers', id, {memo}); showToast('메모 저장 완료'); closeModal('memoModal'); loadCustomers(); } catch(e){ showToast('오류','error'); }
-}
-
-// REVIEWS
-async function loadReviews(){
-  try {
-    const data = await api('bus_reviews', 'order=created_at.desc&limit=100');
-    const wrap = document.getElementById('avgRatingWrap');
-    const list = document.getElementById('reviewList');
-    if(!data.length){
-      wrap.innerHTML='';
-      list.innerHTML='<div class="empty"><div class="empty-icon">⭐</div>후기가 없습니다</div>';
-      return;
-    }
-    const avg = data.reduce((s,r)=>s+(r.rating||0),0)/data.length;
-    const stars = '★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg));
-    wrap.innerHTML=`
-      <div class="avg-rating-box">
-        <div class="avg-num">${avg.toFixed(1)}</div>
+function renderQuotesMobile(rows) {
+  const el = document.getElementById('quotes-mobile');
+  if (!rows.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div>견적 요청이 없습니다</div>'; return; }
+  el.innerHTML = '<div class="mobile-card-list">' + rows.map(r => `
+    <div class="m-card">
+      <div class="m-card-row">
         <div>
-          <div class="avg-stars" style="color:var(--warning)">${stars}</div>
-          <div class="avg-lbl">평균 별점 (총 ${data.length}개 후기)</div>
+          <div style="font-size:14px;font-weight:700;">${r.name || '-'}</div>
+          <div style="font-size:12px;color:#64748b;">${r.phone || '-'}</div>
         </div>
-      </div>`;
-    list.innerHTML = data.map(r=>`
-      <div class="review-card">
-        <div class="review-top">
-          <div>
-            <span style="color:var(--warning)">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}</span>
-            <span style="margin-left:8px;font-weight:600">${r.reviewer_name||r.name||'익명'}</span>
-          </div>
-          <span style="font-size:0.78rem;color:var(--text2)">${fmtDt(r.created_at)}</span>
-        </div>
-        <div class="review-content">${r.content||r.comment||''}</div>
+        <span class="badge ${statusClass(r.status || '접수')}">${r.status || '접수'}</span>
       </div>
-    `).join('');
-  } catch(e){ console.error('reviews',e); }
+      <div style="font-size:13px;color:#334155;margin-bottom:6px;">📍 ${r.departure || '-'} → ${r.destination || '-'}</div>
+      <div class="m-card-grid">
+        <div><div class="m-card-label">날짜</div><div class="m-card-value">${fmtDate(r.travel_date || r.date) || '-'}</div></div>
+        <div><div class="m-card-label">인원</div><div class="m-card-value">${r.passengers || r.people || '-'}명</div></div>
+        <div><div class="m-card-label">목적</div><div class="m-card-value">${r.purpose || '-'}</div></div>
+        <div><div class="m-card-label">접수</div><div class="m-card-value" style="font-size:11px;">${fmtDate(r.created_at)}</div></div>
+      </div>
+      <div style="margin-top:10px;">
+        <select class="status-select" style="width:100%;" onchange="updateStatus('bus_quote_requests', ${r.id}, this.value)">
+          ${statusOptions(r.status || '접수')}
+        </select>
+      </div>
+    </div>
+  `).join('') + '</div>';
 }
 
-// STATS TAB
-async function loadStats2(){
+// ===== BOOKINGS =====
+async function loadBookings() {
+  setLoading('bookings-tbody', 7);
+  setMobileLoading('bookings-mobile');
+  try {
+    const { data, error } = await sb.from('bus_bookings').select('*').order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    renderBookingsTable(data || []);
+    renderBookingsMobile(data || []);
+  } catch (e) {
+    setError('bookings-tbody', 7, '데이터를 불러오지 못했습니다');
+  }
+}
+
+function renderBookingsTable(rows) {
+  const tbody = document.getElementById('bookings-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty"><div class="empty-icon">📅</div>예약이 없습니다</td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><span style="font-weight:600;color:#1a3a6b;">#${r.id}</span></td>
+      <td style="white-space:nowrap">${r.departure || r.from_location || '-'} → ${r.destination || r.to_location || '-'}</td>
+      <td>${fmtDate(r.travel_date || r.date) || '-'}</td>
+      <td>${r.passengers || r.people || '-'}명</td>
+      <td>${r.price ? Number(r.price).toLocaleString() + '원' : '-'}</td>
+      <td><span class="badge ${statusClass(r.status || '확정')}">${r.status || '확정'}</span></td>
+      <td>
+        <select class="status-select" onchange="updateStatus('bus_bookings', ${r.id}, this.value)">
+          ${bookingStatusOptions(r.status || '확정')}
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderBookingsMobile(rows) {
+  const el = document.getElementById('bookings-mobile');
+  if (!rows.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📅</div>예약이 없습니다</div>'; return; }
+  el.innerHTML = '<div class="mobile-card-list">' + rows.map(r => `
+    <div class="m-card">
+      <div class="m-card-row">
+        <div style="font-size:14px;font-weight:700;">예약 #${r.id}</div>
+        <span class="badge ${statusClass(r.status || '확정')}">${r.status || '확정'}</span>
+      </div>
+      <div style="font-size:13px;color:#334155;margin-bottom:6px;">📍 ${r.departure || r.from_location || '-'} → ${r.destination || r.to_location || '-'}</div>
+      <div class="m-card-grid">
+        <div><div class="m-card-label">날짜</div><div class="m-card-value">${fmtDate(r.travel_date || r.date) || '-'}</div></div>
+        <div><div class="m-card-label">인원</div><div class="m-card-value">${r.passengers || r.people || '-'}명</div></div>
+        <div><div class="m-card-label">금액</div><div class="m-card-value">${r.price ? Number(r.price).toLocaleString() + '원' : '-'}</div></div>
+      </div>
+      <div style="margin-top:10px;">
+        <select class="status-select" style="width:100%;" onchange="updateStatus('bus_bookings', ${r.id}, this.value)">
+          ${bookingStatusOptions(r.status || '확정')}
+        </select>
+      </div>
+    </div>
+  `).join('') + '</div>';
+}
+
+// ===== DRIVERS =====
+async function loadDrivers() {
+  const grid = document.getElementById('drivers-grid');
+  grid.innerHTML = '<div class="loading"><div class="spinner"></div>불러오는 중...</div>';
+  try {
+    const { data, error } = await sb.from('bus_drivers').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    renderDrivers(data || []);
+  } catch (e) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div>데이터를 불러오지 못했습니다</div>';
+  }
+}
+
+function renderDrivers(rows) {
+  const grid = document.getElementById('drivers-grid');
+  if (!rows.length) { grid.innerHTML = '<div class="empty"><div class="empty-icon">🚌</div>등록된 기사가 없습니다</div>'; return; }
+  grid.innerHTML = rows.map(r => `
+    <div class="driver-card">
+      <div class="driver-card-top">
+        <div>
+          <div class="driver-name">🙋 ${r.name || '-'}</div>
+          <div class="driver-info">${r.phone || '-'}</div>
+        </div>
+        <label class="toggle" title="${r.is_active ? '활성' : '휴식'}">
+          <input type="checkbox" ${r.is_active ? 'checked' : ''} onchange="toggleDriver(${r.id}, this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="driver-stats">
+        <span class="badge badge-gray">🚌 ${r.bus_type || '-'}</span>
+        <span class="rating">⭐ ${r.rating ? Number(r.rating).toFixed(1) : '-'}</span>
+        <span class="badge ${r.is_active ? 'badge-green' : 'badge-yellow'}">${r.is_active ? '활성' : '휴식'}</span>
+      </div>
+      ${r.plate ? `<div style="font-size:12px;color:#64748b;margin-top:8px;">🚗 ${r.plate}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function toggleDriver(id, val) {
+  await sb.from('bus_drivers').update({ is_active: val }).eq('id', id);
+  showToast(val ? '활성으로 변경됨' : '휴식으로 변경됨');
+}
+
+// ===== CUSTOMERS =====
+async function loadCustomers() {
+  setLoading('customers-tbody', 6);
+  setMobileLoading('customers-mobile');
+  try {
+    const { data, error } = await sb.from('bus_customers').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    document.getElementById('customer-count-badge').textContent = `총 ${(data || []).length}명`;
+    renderCustomersTable(data || []);
+    renderCustomersMobile(data || []);
+  } catch (e) {
+    setError('customers-tbody', 6, '데이터를 불러오지 못했습니다');
+  }
+}
+
+function renderCustomersTable(rows) {
+  const tbody = document.getElementById('customers-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty"><div class="empty-icon">👥</div>고객이 없습니다</td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.name || '-'}</strong></td>
+      <td>${r.phone || '-'}</td>
+      <td>${r.organization || r.company || '-'}</td>
+      <td>${r.customer_type || r.type || '-'}</td>
+      <td>${r.booking_count || r.bookings_count || 0}회</td>
+      <td>
+        <label class="toggle">
+          <input type="checkbox" ${r.is_vip ? 'checked' : ''} onchange="toggleVip(${r.id}, this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderCustomersMobile(rows) {
+  const el = document.getElementById('customers-mobile');
+  if (!rows.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">👥</div>고객이 없습니다</div>'; return; }
+  el.innerHTML = '<div class="mobile-card-list">' + rows.map(r => `
+    <div class="m-card">
+      <div class="m-card-row">
+        <div>
+          <div style="font-size:14px;font-weight:700;">${r.name || '-'} ${r.is_vip ? '⭐' : ''}</div>
+          <div style="font-size:12px;color:#64748b;">${r.phone || '-'}</div>
+        </div>
+        <label class="toggle" title="VIP">
+          <input type="checkbox" ${r.is_vip ? 'checked' : ''} onchange="toggleVip(${r.id}, this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="m-card-grid">
+        <div><div class="m-card-label">소속</div><div class="m-card-value">${r.organization || r.company || '-'}</div></div>
+        <div><div class="m-card-label">유형</div><div class="m-card-value">${r.customer_type || r.type || '-'}</div></div>
+        <div><div class="m-card-label">예약횟수</div><div class="m-card-value">${r.booking_count || 0}회</div></div>
+      </div>
+    </div>
+  `).join('') + '</div>';
+}
+
+async function toggleVip(id, val) {
+  await sb.from('bus_customers').update({ is_vip: val }).eq('id', id);
+  showToast(val ? '⭐ VIP로 설정됨' : 'VIP 해제됨');
+}
+
+// ===== REVIEWS =====
+async function loadReviews() {
+  const list = document.getElementById('reviews-list');
+  list.innerHTML = '<div class="loading"><div class="spinner"></div>불러오는 중...</div>';
+  try {
+    const { data, error } = await sb.from('bus_reviews').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    renderReviews(data || []);
+  } catch (e) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div>데이터를 불러오지 못했습니다</div>';
+  }
+}
+
+function renderReviews(rows) {
+  if (!rows.length) {
+    document.getElementById('avg-rating').textContent = '-';
+    document.getElementById('avg-stars').textContent = '-';
+    document.getElementById('avg-count').textContent = '후기가 없습니다';
+    document.getElementById('reviews-list').innerHTML = '<div class="empty"><div class="empty-icon">⭐</div>후기가 없습니다</div>';
+    return;
+  }
+  const avg = rows.reduce((a, r) => a + (r.rating || 0), 0) / rows.length;
+  document.getElementById('avg-rating').textContent = avg.toFixed(1);
+  document.getElementById('avg-stars').textContent = '⭐'.repeat(Math.round(avg));
+  document.getElementById('avg-count').textContent = `총 ${rows.length}개 후기`;
+  document.getElementById('reviews-list').innerHTML = rows.map(r => `
+    <div class="review-item">
+      <div class="review-stars">${'⭐'.repeat(r.rating || 0)}${'☆'.repeat(5 - (r.rating || 0))}</div>
+      <div class="review-text">${r.content || r.comment || r.review || '-'}</div>
+      <div class="review-meta">${r.reviewer_name || r.customer_name || '익명'} · ${fmtDate(r.created_at)}</div>
+    </div>
+  `).join('');
+}
+
+// ===== STATS TAB =====
+async function loadStatsTab() {
   try {
     const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth()+1).padStart(2,'0');
-    const start = `${year}-${month}-01T00:00:00`;
-    const data = await api('bus_quote_requests', `created_at=gte.${start}&select=created_at,purpose,passengers,headcount&limit=1000`);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    const { data: qdata, count: qcount } = await sb.from('bus_quote_requests').select('purpose, passengers, people', { count: 'exact' }).gte('created_at', monthStart);
+    document.getElementById('monthly-quotes').textContent = qcount || 0;
 
-    // Monthly daily chart
-    const days = new Date(year, now.getMonth()+1, 0).getDate();
-    const dayCounts = Array(days).fill(0);
-    data.forEach(d=>{
-      const day = new Date(d.created_at).getDate()-1;
-      if(day>=0&&day<days) dayCounts[day]++;
+    const purposeMap = {};
+    const peopleMap = { '1~10명': 0, '11~20명': 0, '21~30명': 0, '31~45명': 0, '46명+': 0 };
+    (qdata || []).forEach(r => {
+      const p = r.purpose || '기타';
+      purposeMap[p] = (purposeMap[p] || 0) + 1;
+      const n = r.passengers || r.people || 0;
+      if (n <= 10) peopleMap['1~10명']++;
+      else if (n <= 20) peopleMap['11~20명']++;
+      else if (n <= 30) peopleMap['21~30명']++;
+      else if (n <= 45) peopleMap['31~45명']++;
+      else peopleMap['46명+']++;
     });
-    const maxC = Math.max(...dayCounts,1);
-    const chartEl = document.getElementById('monthlyChart');
-    chartEl.innerHTML = dayCounts.map((c,i)=>`
-      <div class="bar-col">
-        <div class="bar-value">${c||''}</div>
-        <div class="bar" style="height:${Math.max((c/maxC)*140,c>0?8:2)}px"></div>
-        <div class="bar-label">${i+1}일</div>
-      </div>
+
+    const maxP = Math.max(...Object.values(purposeMap), 1);
+    document.getElementById('purpose-bars').innerHTML = Object.entries(purposeMap).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `
+      <div class="bar-label"><span>${k}</span><span>${v}건</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(v/maxP*100)}%"></div></div>
+    `).join('') || '<div style="color:#94a3b8;font-size:13px;">데이터 없음</div>';
+
+    const maxN = Math.max(...Object.values(peopleMap), 1);
+    document.getElementById('people-bars').innerHTML = Object.entries(peopleMap).map(([k,v]) => `
+      <div class="bar-label"><span>${k}</span><span>${v}건</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(v/maxN*100)}%;background:#ff6b35;"></div></div>
     `).join('');
+  } catch(e) {
+    document.getElementById('monthly-quotes').textContent = '오류';
+  }
+}
 
-    // Purpose pie
-    const purposes = {};
-    data.forEach(d=>{ const p=d.purpose||'기타'; purposes[p]=(purposes[p]||0)+1; });
-    renderSimplePie('purposeChart', purposes, data.length);
+// ===== STATUS UPDATE =====
+async function updateStatus(table, id, status) {
+  try {
+    const { error } = await sb.from(table).update({ status }).eq('id', id);
+    if (error) throw error;
+    showToast('상태 변경 완료 ✓');
+    loadStats();
+  } catch (e) {
+    showToast('오류: 상태 변경 실패');
+  }
+}
 
-    // Passengers distribution
-    const ranges = {'~20명':0,'21~30명':0,'31~45명':0,'46명~':0};
-    data.forEach(d=>{
-      const n=parseInt(d.passengers||d.headcount||0);
-      if(n<=20) ranges['~20명']++;
-      else if(n<=30) ranges['21~30명']++;
-      else if(n<=45) ranges['31~45명']++;
-      else ranges['46명~']++;
+// ===== DRIVER MODAL =====
+function openDriverModal() { document.getElementById('driver-modal').classList.add('open'); }
+function closeDriverModal() { document.getElementById('driver-modal').classList.remove('open'); }
+
+async function saveDriver() {
+  const name = document.getElementById('d-name').value.trim();
+  const phone = document.getElementById('d-phone').value.trim();
+  if (!name || !phone) { showToast('이름과 연락처는 필수입니다'); return; }
+  try {
+    const { error } = await sb.from('bus_drivers').insert({
+      name,
+      phone,
+      bus_type: document.getElementById('d-bus-type').value,
+      plate: document.getElementById('d-plate').value.trim(),
+      is_active: true,
+      rating: 5.0
     });
-    renderSimplePie('passengerChart', ranges, data.length);
-
-  } catch(e){ console.error('stats',e); }
+    if (error) throw error;
+    closeDriverModal();
+    ['d-name','d-phone','d-plate'].forEach(id => document.getElementById(id).value = '');
+    showToast('기사 등록 완료 ✓');
+    loadDrivers();
+    loadStats();
+  } catch (e) {
+    showToast('오류: ' + (e.message || '등록 실패'));
+  }
 }
 
-function renderSimplePie(elId, counts, total){
-  const el = document.getElementById(elId);
-  const colors = ['#f97316','#2563eb','#22c55e','#a855f7','#eab308','#ef4444','#06b6d4'];
-  const entries = Object.entries(counts).filter(([,v])=>v>0);
-  if(!entries.length){ el.innerHTML='<div class="empty" style="padding:20px">데이터 없음</div>'; return; }
+// ===== BOOKING MODAL =====
+function openBookingModal() { document.getElementById('booking-modal').classList.add('open'); }
+function closeBookingModal() { document.getElementById('booking-modal').classList.remove('open'); }
 
-  let legend = '<div class="legend">';
-  entries.forEach(([k,v],i)=>{
-    const pct = total>0?Math.round(v/total*100):0;
-    legend+=`<div class="legend-item"><div class="legend-dot" style="background:${colors[i%colors.length]}"></div><span>${k}</span><span style="margin-left:auto;font-weight:600;color:${colors[i%colors.length]}">${v}건 (${pct}%)</span></div>`;
+async function saveBooking() {
+  const from = document.getElementById('b-from').value.trim();
+  const to = document.getElementById('b-to').value.trim();
+  const date = document.getElementById('b-date').value;
+  const people = document.getElementById('b-people').value;
+  if (!from || !to || !date || !people) { showToast('필수 항목을 모두 입력하세요'); return; }
+  try {
+    const { error } = await sb.from('bus_bookings').insert({
+      departure: from,
+      destination: to,
+      travel_date: date,
+      passengers: parseInt(people),
+      price: document.getElementById('b-price').value || null,
+      customer_name: document.getElementById('b-customer').value.trim(),
+      status: '확정'
+    });
+    if (error) throw error;
+    closeBookingModal();
+    ['b-from','b-to','b-date','b-people','b-price','b-customer'].forEach(id => document.getElementById(id).value = '');
+    showToast('예약 등록 완료 ✓');
+    loadBookings();
+    loadStats();
+  } catch (e) {
+    showToast('오류: ' + (e.message || '등록 실패'));
+  }
+}
+
+// ===== HELPERS =====
+function fmtDate(str) {
+  if (!str) return '-';
+  const d = new Date(str);
+  if (isNaN(d)) return str;
+  return d.toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function statusClass(s) {
+  const m = { '접수':'badge-blue','처리중':'badge-yellow','완료':'badge-green','취소':'badge-red','확정':'badge-blue','진행중':'badge-yellow','완료됨':'badge-green','취소됨':'badge-red' };
+  return m[s] || 'badge-gray';
+}
+
+function statusOptions(cur) {
+  const opts = ['접수','처리중','완료','취소'];
+  return opts.map(o => `<option value="${o}" ${o===cur?'selected':''}>${o}</option>`).join('');
+}
+
+function bookingStatusOptions(cur) {
+  const opts = ['확정','진행중','완료','취소'];
+  return opts.map(o => `<option value="${o}" ${o===cur?'selected':''}>${o}</option>`).join('');
+}
+
+function setLoading(tbodyId, cols) {
+  document.getElementById(tbodyId).innerHTML = `<tr><td colspan="${cols}" class="loading"><div class="spinner"></div>불러오는 중...</td></tr>`;
+}
+
+function setMobileLoading(id) {
+  document.getElementById(id).innerHTML = '<div class="loading"><div class="spinner"></div>불러오는 중...</div>';
+}
+
+function setError(tbodyId, cols, msg) {
+  document.getElementById(tbodyId).innerHTML = `<tr><td colspan="${cols}" class="empty"><div class="empty-icon">⚠️</div>${msg}</td></tr>`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
   });
-  legend+='</div>';
-
-  // Simple bar-style
-  const bars = entries.map(([k,v],i)=>{
-    const pct = total>0?Math.round(v/total*100):0;
-    return `<div style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px"><span>${k}</span><span style="color:${colors[i%colors.length]}">${pct}%</span></div>
-      <div style="background:var(--bg3);border-radius:4px;height:8px;overflow:hidden">
-        <div style="background:${colors[i%colors.length]};height:100%;width:${pct}%;border-radius:4px;transition:width 0.5s"></div>
-      </div>
-    </div>`;
-  }).join('');
-  el.innerHTML = bars + legend;
-}
-
-// UTILS
-function fmtDt(s){
-  if(!s) return '—';
-  const d = new Date(s);
-  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-}
-function v(id){ return document.getElementById(id).value; }
+});
 </script>
 </body>
 </html>
