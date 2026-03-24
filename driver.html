@@ -1454,6 +1454,10 @@ function doLogout() {
 function startApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appShell').style.display = 'flex';
+  // 무조건 OFF 상태로 주문(홈) 탭 시작
+  isOnline = false;
+  callOn = false;
+  switchTab('calls'); // 주문 탭으로
   updateSettings();
   updatePerfBar();
   loadContract();
