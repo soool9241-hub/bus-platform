@@ -302,7 +302,7 @@ async function loadBids() {
     const bidRows = qBids.map(b => `
       <div class="bid-item ${b.status==='낙찰'?'won':''}">
         <div>
-          <div style="font-weight:700;cursor:pointer;color:#1a3a6b" onclick="showDriverDetail(${b.driver_id})">${b.driver_name||'-'} <span style="font-size:.8rem;color:#888">${b.driver_phone||''}</span></div>
+          <div style="font-weight:700;cursor:pointer;color:#1a3a6b" onclick="showDriverDetail('${b.driver_id||b.driver_id}','${b.id}','${q.id}')">${b.driver_name||'-'} <span style="font-size:.8rem;color:#888">${b.driver_phone||''}</span></div>
           <div style="font-size:.82rem;color:#666;margin-top:3px">${b.bus_type||'-'} · ${b.capacity||'-'}인승 · ${b.message||''}</div>
         </div>
         <div style="text-align:right">
@@ -355,29 +355,213 @@ async function autoMatch(quoteId, e) {
   await winBid(bids[0].id, quoteId);
 }
 
-async function showDriverDetail(driverId) {
-  if (!driverId) return;
-  const data = await api('bus_drivers', `id=eq.${driverId}`);
-  if (!Array.isArray(data)||!data.length) { toast('기사 정보 없음'); return; }
-  const d = data[0];
+async function showDriverDetail(driverId, bidId, quoteId) {
+  if (!driverId) { toast('기사 정보 없음'); return; }
+  
+  // 데이터 병렬 로드
+  const [driverArr, bidArr, reviewArr] = await Promise.all([
+    api('bus_drivers', `id=eq.${driverId}`),
+    bidId ? api('bus_bids', `id=eq.${bidId}`) : Promise.resolve([]),
+    api('bus_reviews', `driver_id=eq.${driverId}&order=created_at.desc&limit=5`)
+  ]);
+  
+  const d = Array.isArray(driverArr) && driverArr.length ? driverArr[0] : null;
+  const bid = Array.isArray(bidArr) && bidArr.length ? bidArr[0] : null;
+  const reviews = Array.isArray(reviewArr) ? reviewArr : [];
+  
+  if (!d) { toast('기사 정보를 찾을 수 없습니다'); return; }
+  
+  // 매칭 스코어 계산
+  let score = 0, scoreDetail = [];
+  if (bid && quoteId) {
+    const qArr = await api('bus_quote_requests', `id=eq.${quoteId}`);
+    const q = Array.isArray(qArr) && qArr.length ? qArr[0] : null;
+    if (q) {
+      // 가격 경쟁력 (30점)
+      if (q.budget_max && bid.bid_price) {
+        const ratio = Math.max(0, 1 - bid.bid_price / q.budget_max);
+        const pScore = Math.min(30, Math.round(ratio * 40));
+        score += pScore;
+        scoreDetail.push({label:'가격 경쟁력', score:pScore, max:30, desc:`${(bid.bid_price/10000).toFixed(0)}만원 / 예산 ${(q.budget_max/10000).toFixed(0)}만원`});
+      } else {
+        score += 15;
+        scoreDetail.push({label:'가격 경쟁력', score:15, max:30, desc:'예산 미입력'});
+      }
+      // 버스 등급 (25점)
+      const busGrade = {'리무진버스':25,'우등버스':22,'우등버스 (28인)':20,'대형버스(45인승)':15,'대형버스':15,'중형버스(25인승)':10,'중형버스':10,'소형버스(15인승)':5,'소형버스':5};
+      const bScore = busGrade[bid.bus_type] || 10;
+      score += bScore;
+      scoreDetail.push({label:'버스 등급', score:bScore, max:25, desc:bid.bus_type||'-'});
+      // 평점 (25점)
+      const rScore = Math.round((d.rating||4.5) * 5);
+      score += rScore;
+      scoreDetail.push({label:'기사 평점', score:rScore, max:25, desc:`⭐ ${d.rating||'4.5'}`});
+      // 경력 (10점)
+      const eScore = Math.min(10, Math.floor((d.total_trips||0)/5));
+      score += eScore;
+      scoreDetail.push({label:'운행 경력', score:eScore, max:10, desc:`${d.total_trips||0}회 완료`});
+      // 응답 속도 (10점)
+      const hrs = (Date.now() - new Date(bid.created_at)) / 3600000;
+      const sScore = Math.max(0, Math.round(10 - hrs));
+      score += sScore;
+      scoreDetail.push({label:'응답 속도', score:sScore, max:10, desc:`${hrs.toFixed(1)}시간 전 입찰`});
+    }
+  }
+  
+  const scoreColor = score >= 80 ? '#16a34a' : score >= 60 ? '#d97706' : '#dc2626';
+  const scoreBarColor = score >= 80 ? '#22c55e' : score >= 60 ? '#f59e0b' : '#ef4444';
+  
+  // 별점 렌더
+  function stars(n) {
+    const full = Math.floor(n||0);
+    return '⭐'.repeat(full) + (n%1>=0.5?'✨':'') + '☆'.repeat(5-Math.ceil(n||0));
+  }
+  
   showModal(`
-    <div class="modal-title"><button class="modal-close" onclick="closeModal()">×</button>기사 상세정보</div>
-    <div class="detail-grid">
-      <div class="detail-item"><div class="detail-label">이름</div><div class="detail-val">${d.name||'-'}</div></div>
-      <div class="detail-item"><div class="detail-label">연락처</div><div class="detail-val">${d.phone||'-'}</div></div>
-      <div class="detail-item"><div class="detail-label">버스종류</div><div class="detail-val">${d.bus_type||'-'}</div></div>
-      <div class="detail-item"><div class="detail-label">정원</div><div class="detail-val">${d.capacity||'-'}인승</div></div>
-      <div class="detail-item"><div class="detail-label">차량번호</div><div class="detail-val">${d.bus_number||'-'}</div></div>
-      <div class="detail-item"><div class="detail-label">거점</div><div class="detail-val">${d.base_location||'-'}</div></div>
-      <div class="detail-item"><div class="detail-label">평점</div><div class="detail-val">${d.rating||'-'} ⭐</div></div>
-      <div class="detail-item"><div class="detail-label">총 운행</div><div class="detail-val">${d.total_trips||0}회</div></div>
-      <div class="detail-item"><div class="detail-label">상태</div><div class="detail-val">${statusBadge(d.status)}</div></div>
-      <div class="detail-item"><div class="detail-label">회사명</div><div class="detail-val">${d.company_name||'-'}</div></div>
+    <div class="modal-title">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      🚌 기사 상세 정보
     </div>
-    ${d.memo?`<div style="margin-top:10px;padding:10px;background:#f8fafc;border-radius:8px;font-size:.85rem">${d.memo}</div>`:''}
-    <div style="margin-top:18px;text-align:right"><button class="btn btn-gray" onclick="closeModal()">닫기</button></div>
+    
+    <!-- 간략/상세 모드 토글 -->
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button id="modeSimple" onclick="switchDetailMode('simple')" 
+        style="padding:6px 16px;border-radius:8px;border:2px solid #1a3a6b;background:#1a3a6b;color:white;font-size:12px;font-weight:700;cursor:pointer">📋 간략보기</button>
+      <button id="modeDetail" onclick="switchDetailMode('detail')" 
+        style="padding:6px 16px;border-radius:8px;border:2px solid #e2e8f0;background:white;color:#64748b;font-size:12px;font-weight:700;cursor:pointer">🔍 상세보기</button>
+    </div>
+    
+    <!-- 간략 보기 -->
+    <div id="viewSimple">
+      <!-- 기사 기본 -->
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px;background:#f8fafc;border-radius:12px">
+        <div style="width:52px;height:52px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:22px">🙋</div>
+        <div style="flex:1">
+          <div style="font-size:17px;font-weight:800;color:#1e293b">${d.name||'-'}</div>
+          <div style="font-size:13px;color:#64748b">${d.company_name||'개인'} · ${d.bus_type||'-'}</div>
+          <div style="font-size:12px;color:#94a3b8">${d.phone||'-'}</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:22px;font-weight:900;color:${scoreColor}">${score}점</div>
+          <div style="font-size:10px;color:#94a3b8">매칭 스코어</div>
+        </div>
+      </div>
+      
+      <!-- 매칭 스코어 바 -->
+      ${scoreDetail.length ? `
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;text-transform:uppercase">매칭 점수 분석</div>
+        ${scoreDetail.map(s=>`
+          <div style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+              <span style="color:#475569">${s.label}</span>
+              <span style="font-weight:700;color:#1e293b">${s.score}/${s.max}점 <span style="color:#94a3b8;font-weight:400">${s.desc}</span></span>
+            </div>
+            <div style="height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${Math.round(s.score/s.max*100)}%;background:${scoreBarColor};border-radius:3px;transition:width .5s"></div>
+            </div>
+          </div>
+        `).join('')}
+        <div style="display:flex;justify-content:space-between;padding:8px 12px;background:${scoreColor}15;border-radius:8px;margin-top:8px">
+          <span style="font-weight:700;color:${scoreColor}">총 매칭 스코어</span>
+          <span style="font-size:18px;font-weight:900;color:${scoreColor}">${score}점</span>
+        </div>
+      </div>` : ''}
+      
+      <!-- 핵심 정보 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+        <div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;text-align:center">
+          <div style="font-size:10px;color:#94a3b8">평점</div>
+          <div style="font-size:16px;font-weight:800">⭐ ${d.rating||'5.0'}</div>
+        </div>
+        <div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;text-align:center">
+          <div style="font-size:10px;color:#94a3b8">완료 운행</div>
+          <div style="font-size:16px;font-weight:800">${d.total_trips||0}회</div>
+        </div>
+        <div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;text-align:center">
+          <div style="font-size:10px;color:#94a3b8">버스/정원</div>
+          <div style="font-size:13px;font-weight:700">${d.bus_type||'-'} / ${d.capacity||'-'}인</div>
+        </div>
+        <div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;text-align:center">
+          <div style="font-size:10px;color:#94a3b8">상태</div>
+          <div style="font-size:13px;font-weight:700">${d.status||'-'}</div>
+        </div>
+      </div>
+      
+      ${bid ? `
+      <!-- 입찰 정보 -->
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:16px">
+        <div style="font-size:11px;color:#d97706;font-weight:700;margin-bottom:8px">💰 이번 입찰</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:20px;font-weight:900;color:#FFB800">${bid.bid_price?(bid.bid_price/10000).toFixed(0)+'만원':'-'}</div>
+            <div style="font-size:12px;color:#92400e">${bid.bus_type||'-'} · ${bid.capacity||'-'}인승</div>
+          </div>
+          <div style="text-align:right;font-size:12px;color:#92400e">${bid.message||''}</div>
+        </div>
+      </div>` : ''}
+    </div>
+    
+    <!-- 상세 보기 (초기 숨김) -->
+    <div id="viewDetail" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        ${[
+          ['이름', d.name],['연락처', d.phone],['이메일', d.email],
+          ['업체명', d.company_name],['사업자번호', d.biz_number],
+          ['버스종류', d.bus_type],['정원', d.capacity+'인'],
+          ['차량번호', d.bus_number],['면허', d.license_number],
+          ['차고지', d.base_location],['운행지역', d.service_regions],
+          ['km단가', d.price_per_km?d.price_per_km.toLocaleString()+'원':'-'],
+          ['최소요금', d.min_price?d.min_price.toLocaleString()+'원':'-'],
+          ['평점', '⭐ '+(d.rating||'5.0')],['완료운행', (d.total_trips||0)+'회'],
+          ['상태', d.status]
+        ].map(([l,v])=>`
+          <div style="padding:8px;background:#f8fafc;border-radius:8px">
+            <div style="font-size:10px;color:#94a3b8">${l}</div>
+            <div style="font-size:13px;font-weight:600;color:#1e293b">${v||'-'}</div>
+          </div>`).join('')}
+      </div>
+      ${d.memo?`<div style="padding:10px;background:#fffbeb;border-radius:8px;font-size:12px;color:#92400e;margin-bottom:12px">📝 ${d.memo}</div>`:''}
+      
+      <!-- 후기 -->
+      <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;text-transform:uppercase">후기 (${reviews.length}건)</div>
+      ${reviews.length ? reviews.map(r=>`
+        <div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="color:#f59e0b">${'⭐'.repeat(r.rating||5)}</span>
+            <span style="font-size:11px;color:#94a3b8">${r.created_at?r.created_at.slice(0,10):''}</span>
+          </div>
+          <div style="font-size:13px;color:#475569">${r.content||''}</div>
+        </div>`).join('') 
+      : '<div style="text-align:center;color:#94a3b8;padding:16px;font-size:13px">후기 없음</div>'}
+    </div>
+    
+    <!-- 하단 버튼 -->
+    <div style="display:flex;gap:8px;margin-top:16px">
+      ${bid && quoteId && bid.status !== '낙찰' ? `
+      <button onclick="winBid('${bid.id}','${quoteId}');closeModal();" 
+        style="flex:1;padding:13px;background:#FFB800;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;color:#1a3a6b">
+        🏆 낙찰 선택
+      </button>` : ''}
+      <button onclick="closeModal()" 
+        style="flex:1;padding:13px;background:#f1f5f9;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;color:#64748b">
+        닫기
+      </button>
+    </div>
   `);
 }
+
+function switchDetailMode(mode) {
+  document.getElementById('viewSimple').style.display = mode==='simple'?'block':'none';
+  document.getElementById('viewDetail').style.display = mode==='detail'?'block':'none';
+  document.getElementById('modeSimple').style.background = mode==='simple'?'#1a3a6b':'white';
+  document.getElementById('modeSimple').style.color = mode==='simple'?'white':'#64748b';
+  document.getElementById('modeSimple').style.borderColor = mode==='simple'?'#1a3a6b':'#e2e8f0';
+  document.getElementById('modeDetail').style.background = mode==='detail'?'#1a3a6b':'white';
+  document.getElementById('modeDetail').style.color = mode==='detail'?'white':'#64748b';
+  document.getElementById('modeDetail').style.borderColor = mode==='detail'?'#1a3a6b':'#e2e8f0';
+}
+
 
 // ==================== 탭2: 예약관리 ====================
 async function loadBookings() {
