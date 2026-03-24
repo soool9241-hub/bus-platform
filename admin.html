@@ -1041,7 +1041,9 @@ async function loadDrivers() {
     return `
     <div class="driver-card">
       <div class="driver-header" onclick="toggleDriver(${d.id})" style="cursor:pointer">
-        <div class="driver-avatar">${(d.name||'?')[0]}</div>
+        <div class="driver-avatar" style="overflow:hidden;border-radius:50%">
+          ${d.profile_image ? `<img src="${d.profile_image}" style="width:100%;height:100%;object-fit:cover">` : `<span style="font-size:18px">${(d.name||'?')[0]}</span>`}
+        </div>
         <div class="driver-info">
           <div class="driver-name">${d.name||'-'} <span style="font-size:.75rem;color:${statusColor};font-weight:700">${d.status||''}</span></div>
           <div class="driver-sub">${d.bus_type||'-'} · ${d.capacity||'-'}인승 · ${d.base_location||'-'} · ⭐${d.rating||0} · ${d.total_trips||0}회</div>
@@ -1063,6 +1065,10 @@ async function loadDrivers() {
         </div>
       </div>
       <div class="driver-detail" id="driver-${d.id}">
+        ${d.profile_image ? `
+        <div style="text-align:center;margin-bottom:16px">
+          <img src="${d.profile_image}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.1)">
+        </div>` : ''}
         <div class="detail-grid">
           <div class="detail-item"><div class="detail-label">연락처</div><div class="detail-val">${d.phone||'-'}</div></div>
           <div class="detail-item"><div class="detail-label">이메일</div><div class="detail-val">${d.email||'-'}</div></div>
@@ -1102,9 +1108,34 @@ function toggleDriver(id) {
 }
 
 
+
+function previewPhoto(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  if (file.size > 2 * 1024 * 1024) { toast('이미지가 2MB를 초과합니다'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const prev = document.getElementById('previewWrap');
+    if (prev) prev.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+  };
+  reader.readAsDataURL(file);
+}
+
 async function submitAddDriver() {
   const g = id => document.getElementById(id)?.value?.trim();
   if (!g('dm_name')||!g('dm_phone')) { toast('이름과 연락처는 필수입니다'); return; }
+  
+  // 이미지 base64 처리
+  let profileImage = null;
+  const photoInput = document.getElementById('dm_photo');
+  if (photoInput && photoInput.files && photoInput.files[0]) {
+    profileImage = await new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.readAsDataURL(photoInput.files[0]);
+    });
+  }
+  
   const body = {
     name: g('dm_name'), phone: g('dm_phone'),
     email: g('dm_email')||null, company_name: g('dm_company')||null,
@@ -1112,7 +1143,8 @@ async function submitAddDriver() {
     capacity: g('dm_capacity') ? Number(g('dm_capacity')) : null,
     bus_number: g('dm_busnum')||null, base_location: g('dm_base')||null,
     license_number: g('dm_license')||null, biz_number: g('dm_biz')||null,
-    memo: g('dm_memo')||null, status: '심사중'
+    memo: g('dm_memo')||null, status: '심사중',
+    profile_image: profileImage
   };
   const ok = await api('bus_drivers','','POST', body);
   if (ok) { closeModal(); toast('✅ 기사 등록 완료 (심사 대기)'); loadDrivers(); }
@@ -1152,6 +1184,16 @@ async function deleteDriver(id) {
 function addDriverModal() {
   showModal(`
     <div class="modal-title"><button class="modal-close" onclick="closeModal()">×</button>기사 등록</div>
+    <!-- 프로필 사진 -->
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding:14px;background:#f8fafc;border-radius:10px">
+      <div id="previewWrap" style="width:72px;height:72px;border-radius:50%;background:#e2e8f0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">🙋</div>
+      <div>
+        <label class="form-label" style="margin-bottom:6px;display:block">프로필 사진</label>
+        <input type="file" id="dm_photo" accept="image/*" onchange="previewPhoto(this)" 
+          style="font-size:12px;color:#64748b">
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px">JPG/PNG, 최대 2MB</div>
+      </div>
+    </div>
     <div class="form-row-2">
       <div class="form-row"><label class="form-label">이름 *</label><input class="form-input" id="dm_name" placeholder="홍길동"></div>
       <div class="form-row"><label class="form-label">연락처 *</label><input class="form-input" id="dm_phone" placeholder="010-0000-0000"></div>
