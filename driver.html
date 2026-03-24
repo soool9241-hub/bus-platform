@@ -1185,10 +1185,19 @@ function renderNewCalls(calls) {
   el.innerHTML = calls.map((c, i) => `
     <div class="call-card ${i === 0 ? 'new-call-highlight' : ''}" id="card-${c.id}" style="animation-delay:${i*0.05}s">
       
-      <!-- 출발 → 도착 -->
+      <!-- 출발 → 도착 + 편도/왕복 뱃지 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:800;
+          background:${(c.trip_type||'편도')==='왕복'?'rgba(255,100,100,0.25)':'rgba(255,184,0,0.2)'};
+          color:${(c.trip_type||'편도')==='왕복'?'#ff8080':'#FFB800'};
+          border:1px solid ${(c.trip_type||'편도')==='왕복'?'rgba(255,100,100,0.4)':'rgba(255,184,0,0.4)'}">
+          ${(c.trip_type||'편도')==='왕복'?'🔄 왕복':'🚌 편도'}
+        </span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.3)">${c.passengers||'-'}</span>
+      </div>
       <div class="call-route">
-        <span>🚌 ${escHtml(c.departure || '출발지')}</span>
-        <span class="route-arrow">→</span>
+        <span>📍 ${escHtml(c.departure || '출발지')}</span>
+        <span class="route-arrow">${(c.trip_type||'편도')==='왕복'?'⇄':'→'}</span>
         <span>${escHtml(c.destination || '도착지')}</span>
       </div>
       
