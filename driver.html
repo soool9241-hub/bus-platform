@@ -1361,15 +1361,17 @@ function renderProgress(bookings) {
         <span class="status-badge status-${escHtml(b.status)}">${escHtml(b.status)}</span>
       </div>
       <div class="call-meta">
-        <div class="meta-item"><span class="emoji">📅</span><span class="val">${formatDate(b.travel_date)}</span></div>
-        <div class="meta-item"><span class="emoji">🕐</span><span class="val">${escHtml(b.departure_time || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">👥</span><span class="val">${b.passenger_count || '-'}명</span></div>
-        <div class="meta-item"><span class="emoji">👤</span><span class="val">${escHtml(b.customer_name || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">📅</span><span class="val">${b.pickup_date || formatDate(b.travel_date) || '-'}</span></div>
+        <div class="meta-item"><span class="emoji">👥</span><span class="val">${b.passengers || b.passenger_count || '-'}명</span></div>
+        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(b.purpose || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">🚌</span><span class="val">${escHtml(b.bus_type || '-')}</span></div>
       </div>
-      <div class="call-phone">
-        <span>📞</span>
-        <span class="phone-num">${escHtml(b.customer_phone || '-')}</span>
+      <!-- 고객 정보 (memo에서 파싱) -->
+      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);border-radius:10px;padding:10px;margin:10px 0;font-size:13px">
+        <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:6px">고객 정보</div>
+        ${b.memo ? `<div style="color:rgba(255,255,255,0.8)">${escHtml(b.memo)}</div>` : '<div style="color:rgba(255,255,255,0.4)">정보 없음</div>'}
       </div>
+      ${b.total_amount ? `<div style="font-size:14px;font-weight:700;color:#FFB800;margin-bottom:8px">💰 ${Number(b.total_amount).toLocaleString()}원</div>` : ''}
       ${nextStatus ? `<button class="btn-status-change" style="background:${nextStatus==='완료'?'#FFB800':'rgba(26,58,107,0.6)'};color:${nextStatus==='완료'?'#1a3a6b':'white'};font-size:15px;font-weight:800;padding:14px;" onclick="changeStatus('${b.id}', '${nextStatus}')">
         ${nextStatus==='배차완료'?'✅ 배차 완료':nextStatus==='운행예정'?'🚌 운행 예정 확인':nextStatus==='완료'?'🏁 운행 완료':'➡️ '+nextStatus}
       </button>` : ''}
