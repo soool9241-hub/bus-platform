@@ -931,6 +931,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 let driver = null;
 let isOnline = false;
+let skippedCalls = new Map(); // id → 다시표시시간
 let pollTimer = null;
 let knownCallIds = new Set();
 let audioCtx = null;
@@ -1131,7 +1132,14 @@ async function loadNewCalls(isPoll = false) {
     }
 
     knownCallIds = ids;
-    renderNewCalls(data || []);
+    // 건너뜀 처리: 30분 지난 건 다시 표시
+    const now = Date.now();
+    for (const [sid, until] of skippedCalls.entries()) {
+      if (now > until) skippedCalls.delete(sid);
+    }
+    // 건너뜀 중인 콜 제외
+    const filtered = (data || []).filter(d => !skippedCalls.has(d.id));
+    renderNewCalls(filtered);
   } catch(e) {
     document.getElementById('offlineBanner').classList.add('show');
   }
@@ -1198,8 +1206,11 @@ function skipCard(id) {
   if (card) {
     card.style.transform = 'translateX(-120%)';
     card.style.opacity = '0';
-    setTimeout(() => card.remove(), 300);
+    setTimeout(() => { if(card.parentNode) card.remove(); }, 300);
   }
+  // 30분 후 다시 표시 (skippedCalls에서 제거)
+  skippedCalls.set(id, Date.now() + 30 * 60 * 1000);
+  showToast('⏭ 30분 후 다시 표시됩니다');
 }
 
 async function acceptCall(id, btn) {
