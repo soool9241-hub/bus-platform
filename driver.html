@@ -1383,6 +1383,7 @@ async function sbPatch(table, q, data) {
 
 // ========== STATE ==========
 let driver = null;
+let currentSessionId = null; // 현재 콜 세션 ID
 let allCalls = [];
 let myBids = [];
 let currentCall = null;
