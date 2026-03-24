@@ -914,11 +914,20 @@
 <div class="popup-overlay" id="popupOverlay" style="display:none;" onclick="closePopup(event)">
   <div class="popup-card" onclick="event.stopPropagation()">
     <div class="popup-icon">🎉</div>
-    <div class="popup-title">콜 수락!</div>
-    <div class="popup-msg">고객에게 연락하세요</div>
+    <div class="popup-title">콜 수락 완료!</div>
+    <div class="popup-msg">고객에게 연락해 주세요</div>
     <div class="popup-phone" id="popupPhone"></div>
-    <a class="btn-popup-call" id="popupCallBtn" href="#">📞 전화 연결</a>
-    <button class="btn-popup-ok" onclick="closePopup()">✕ 닫기</button>
+    <div id="popupCustomerName" style="font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:20px"></div>
+    <div style="display:flex;gap:12px;width:100%">
+      <a class="btn-popup-call" id="popupCallBtn" href="#" 
+        style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:#FFB800;color:#1a3a6b;border-radius:12px;font-size:16px;font-weight:800;text-decoration:none;border:none;">
+        📞 전화 연결
+      </a>
+      <button onclick="closePopup()" 
+        style="flex:1;padding:16px;background:rgba(255,255,255,0.1);color:white;border:2px solid rgba(255,255,255,0.3);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer">
+        ✅ 확인
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1310,6 +1319,11 @@ async function acceptCall(id, btn) {
     // 5. 성공 팝업
     const phone = call.contact || '연락처 없음';
     document.getElementById('popupPhone').textContent = phone;
+    document.getElementById('popupCustomerName').textContent = call.manager_name ? '👤 ' + call.manager_name : '';
+    // 전화 연결 href 설정
+    const callBtn = document.getElementById('popupCallBtn');
+    const cleanPhone = phone.replace(/-/g, '');
+    callBtn.href = 'tel:' + cleanPhone;
     document.getElementById('popupOverlay').style.display = 'flex';
     if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
 
