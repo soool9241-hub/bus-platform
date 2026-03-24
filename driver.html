@@ -34,6 +34,9 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
   }
 
   /* ============ LOGIN ============ */
@@ -106,6 +109,8 @@
     width: 100%;
     outline: none;
     transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   .input-group input:focus {
@@ -117,13 +122,18 @@
     color: #000;
     border: none;
     border-radius: 14px;
-    padding: 16px;
+    padding: 0 16px;
+    height: 52px;
     font-size: 18px;
     font-weight: 800;
     width: 100%;
     cursor: pointer;
     transition: all 0.15s;
-    active-color: var(--yellow2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .btn-primary:active {
@@ -137,6 +147,7 @@
     flex-direction: column;
     height: 100vh;
     height: -webkit-fill-available;
+    overflow-x: hidden;
   }
 
   /* Header */
@@ -200,8 +211,8 @@
   }
 
   .onoff-btn {
-    width: 110px;
-    height: 110px;
+    width: 130px;
+    height: 130px;
     border-radius: 50%;
     border: 4px solid #333;
     background: var(--bg3);
@@ -215,6 +226,19 @@
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
     position: relative;
     overflow: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+  }
+
+  .onoff-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  }
+
+  .onoff-btn.active:active {
+    transform: scale(0.93);
+    box-shadow: 0 2px 15px rgba(255,184,0,0.3);
   }
 
   .onoff-btn::before {
@@ -236,13 +260,13 @@
   .onoff-btn.active .onoff-label { color: var(--yellow); }
 
   .onoff-icon {
-    font-size: 32px;
+    font-size: 38px;
     color: #555;
     transition: color 0.3s;
   }
 
   .onoff-label {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: #555;
     letter-spacing: 1px;
@@ -270,14 +294,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px 8px;
+    padding: 12px 8px;
+    min-height: 56px;
     cursor: pointer;
     transition: all 0.2s;
     position: relative;
     gap: 4px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .tab-item:active { background: rgba(255,184,0,0.05); }
+  .tab-item:active { background: rgba(255,184,0,0.08); }
 
   .tab-item.active::after {
     content: '';
@@ -290,10 +317,10 @@
     border-radius: 3px 3px 0 0;
   }
 
-  .tab-icon { font-size: 20px; }
+  .tab-icon { font-size: 22px; }
 
   .tab-label {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text2);
     font-weight: 600;
   }
@@ -321,8 +348,10 @@
   .tab-content {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    touch-action: pan-y;
   }
 
   .tab-panel {
@@ -349,6 +378,8 @@
     overflow: hidden;
     transform: translateX(0);
     transition: transform 0.3s ease, opacity 0.3s ease;
+    width: 100%;
+    max-width: 100%;
   }
 
   .call-card.new-call {
@@ -376,15 +407,17 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 19px;
+    font-weight: 800;
     color: var(--text);
     flex-wrap: wrap;
+    line-height: 1.4;
   }
 
   .route-arrow {
     color: var(--yellow);
-    font-size: 16px;
+    font-size: 18px;
+    font-weight: 900;
   }
 
   .call-meta {
@@ -397,15 +430,16 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text2);
   }
 
-  .meta-item .emoji { font-size: 15px; }
+  .meta-item .emoji { font-size: 16px; }
 
   .meta-item .val {
     color: var(--text);
     font-weight: 600;
+    font-size: 15px;
   }
 
   .call-phone {
@@ -437,8 +471,9 @@
     color: #000;
     border: none;
     border-radius: 12px;
-    padding: 15px;
-    font-size: 17px;
+    padding: 0 15px;
+    height: 52px;
+    font-size: 18px;
     font-weight: 800;
     cursor: pointer;
     transition: all 0.15s;
@@ -446,6 +481,8 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .btn-accept:active { transform: scale(0.96); background: var(--yellow2); }
@@ -455,11 +492,17 @@
     color: var(--text2);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 15px 18px;
+    padding: 0 18px;
+    height: 52px;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .btn-skip:active { transform: scale(0.96); }
@@ -501,12 +544,18 @@
     color: var(--text);
     border: 1px solid var(--yellow);
     border-radius: 10px;
-    padding: 12px 16px;
-    font-size: 14px;
+    padding: 0 16px;
+    height: 52px;
+    font-size: 16px;
     font-weight: 700;
     cursor: pointer;
     width: 100%;
     transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .btn-status-change:active { transform: scale(0.97); background: rgba(26,58,107,0.8); }
@@ -598,19 +647,48 @@
   .popup-icon { font-size: 60px; }
   .popup-title { font-size: 24px; font-weight: 800; color: var(--yellow); }
   .popup-msg { font-size: 16px; color: var(--text); line-height: 1.5; }
-  .popup-phone { font-size: 22px; font-weight: 700; color: var(--green); letter-spacing: 1px; }
+  .popup-phone { font-size: 24px; font-weight: 800; color: var(--green); letter-spacing: 2px; }
 
-  .btn-popup-ok {
-    background: var(--yellow);
+  .btn-popup-call {
+    background: var(--green);
     color: #000;
     border: none;
     border-radius: 12px;
-    padding: 14px 32px;
-    font-size: 17px;
+    padding: 0 24px;
+    height: 56px;
+    font-size: 18px;
     font-weight: 800;
     cursor: pointer;
     width: 100%;
     transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-popup-call:active { transform: scale(0.96); opacity: 0.85; }
+
+  .btn-popup-ok {
+    background: var(--card);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0 32px;
+    height: 48px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .btn-popup-ok:active { transform: scale(0.96); }
@@ -805,7 +883,8 @@
     <div class="popup-title">콜 수락!</div>
     <div class="popup-msg">고객에게 연락하세요</div>
     <div class="popup-phone" id="popupPhone"></div>
-    <button class="btn-popup-ok" onclick="closePopup()">확인</button>
+    <a class="btn-popup-call" id="popupCallBtn" href="#">📞 전화 연결</a>
+    <button class="btn-popup-ok" onclick="closePopup()">✕ 닫기</button>
   </div>
 </div>
 
@@ -971,6 +1050,7 @@ function toggleOnline() {
     statusText.textContent = '콜 받기 중';
     onoffText.textContent = '🟢 새 콜을 기다리는 중...';
     showToast('🟢 콜 받기 ON! 새 콜을 기다립니다.');
+    loadNewCalls(false); // 즉시 콜 목록 로드
   } else {
     btn.classList.remove('active');
     label.textContent = 'OFF';
@@ -1106,6 +1186,8 @@ async function acceptCall(id, btn) {
     // Show popup
     const phone = call.phone || call.customer_phone || call.contact || '연락처 없음';
     document.getElementById('popupPhone').textContent = phone;
+    const callBtn = document.getElementById('popupCallBtn');
+    callBtn.href = phone !== '연락처 없음' ? 'tel:' + phone.replace(/-/g, '') : '#';
     document.getElementById('popupOverlay').style.display = 'flex';
 
     // Vibrate
