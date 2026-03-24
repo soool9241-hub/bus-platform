@@ -1407,13 +1407,7 @@ document.getElementById('loginPhone').addEventListener('input', function() {
 document.getElementById('loginPhone').addEventListener('keydown', function(e) {
   if (e.key === 'Enter') doLogin();
 });
-document.getElementById('loginPhone').addEventListener('input', function() {
-  let v = this.value.replace(/\D/g,'');
-  if (v.length > 11) v = v.slice(0,11);
-  if (v.length >= 8) this.value = v.replace(/(\d{3})(\d{4})(\d{0,4})/, '$1-$2-$3').replace(/-$/, '');
-  else if (v.length >= 4) this.value = v.replace(/(\d{3})(\d{0,4})/, '$1-$2').replace(/-$/, '');
-  else this.value = v;
-});
+
 
 async function doLogin() {
   const errEl = document.getElementById('loginError');
