@@ -10,15 +10,18 @@
     :root {
       --navy: #1a3a6b;
       --navy-light: #2a4f8f;
-      --orange: #ff6b35;
-      --orange-light: #ff8a5b;
-      --bg: #f5f7fa;
+      --yellow: #FFB800;
+      --yellow-light: #ffd04d;
+      --yellow-bg: #fffbec;
+      --bg: #ffffff;
+      --section-bg: #f8fafc;
       --white: #ffffff;
       --gray: #6b7280;
       --gray-light: #e5e7eb;
       --text: #1f2937;
       --radius: 12px;
-      --shadow: 0 4px 24px rgba(26,58,107,0.10);
+      --shadow: 0 2px 16px rgba(26,58,107,0.10);
+      --card-border: 1px solid #e5e7eb;
     }
 
     body {
@@ -32,49 +35,126 @@
 
     /* ── Header ── */
     header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-      color: #fff;
-      text-align: center;
-      padding: 36px 20px 28px;
+      background: var(--white);
+      border-bottom: 2px solid var(--gray-light);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    header .badge {
-      display: inline-block;
-      background: var(--orange);
-      color: #fff;
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--navy);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+    }
+    .logo-text span { color: var(--yellow); }
+    .header-badge {
+      background: var(--yellow);
+      color: var(--navy);
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 4px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 14px;
-    }
-    header h1 {
-      font-size: clamp(22px, 5vw, 32px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-    header p {
-      font-size: clamp(14px, 3vw, 17px);
-      opacity: 0.85;
-      font-weight: 400;
+      letter-spacing: 0.02em;
     }
 
-    /* ── Main container ── */
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #fffbec 0%, #fff9e0 50%, #fffef5 100%);
+      border-bottom: 1px solid #ffe9a0;
+      text-align: center;
+      padding: 52px 20px 44px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yellow);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 16px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 5vw, 36px);
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--yellow);
+      background: linear-gradient(135deg, #FFB800, #ff9500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: clamp(14px, 3vw, 17px);
+      color: var(--navy);
+      opacity: 0.7;
+      font-weight: 400;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    .hero-stat {
+      text-align: center;
+    }
+    .hero-stat .num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+    }
+    .hero-stat .num span { color: var(--yellow); }
+    .hero-stat .desc {
+      font-size: 12px;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+
+    /* ── Main ── */
     main {
       flex: 1;
       max-width: 600px;
       width: 100%;
-      margin: 32px auto 48px;
+      margin: 36px auto 60px;
       padding: 0 16px;
     }
 
     /* ── Step bar ── */
     .step-bar {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       margin-bottom: 28px;
-      gap: 0;
     }
     .step-item {
       flex: 1;
@@ -96,17 +176,14 @@
     }
     .step-item.done:not(:last-child)::after,
     .step-item.active:not(:last-child)::after {
-      background: var(--orange);
+      background: var(--yellow);
     }
     .step-circle {
-      width: 36px;
-      height: 36px;
+      width: 36px; height: 36px;
       border-radius: 50%;
       border: 3px solid var(--gray-light);
       background: var(--white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       font-size: 13px;
       font-weight: 700;
       color: var(--gray);
@@ -115,20 +192,18 @@
       transition: all 0.35s cubic-bezier(.4,0,.2,1);
     }
     .step-item.active .step-circle {
-      border-color: var(--orange);
-      background: var(--orange);
-      color: #fff;
-      box-shadow: 0 0 0 5px rgba(255,107,53,0.18);
+      border-color: var(--yellow);
+      background: var(--yellow);
+      color: var(--navy);
+      box-shadow: 0 0 0 5px rgba(255,184,0,0.2);
       transform: scale(1.12);
     }
     .step-item.done .step-circle {
-      border-color: var(--orange);
-      background: var(--orange);
-      color: #fff;
+      border-color: var(--yellow);
+      background: var(--yellow);
+      color: var(--navy);
     }
-    .step-item.done .step-circle::after {
-      content: '✓';
-    }
+    .step-item.done .step-circle::after { content: '✓'; font-weight: 800; }
     .step-item.done .step-circle span { display: none; }
     .step-label {
       margin-top: 7px;
@@ -138,13 +213,14 @@
       white-space: nowrap;
       transition: color 0.3s;
     }
-    .step-item.active .step-label { color: var(--orange); }
+    .step-item.active .step-label { color: var(--navy); font-weight: 700; }
     .step-item.done .step-label { color: var(--navy); }
 
     /* ── Card ── */
     .card {
       background: var(--white);
       border-radius: var(--radius);
+      border: var(--card-border);
       box-shadow: var(--shadow);
       padding: 32px 28px;
     }
@@ -167,17 +243,18 @@
       margin-bottom: 22px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
     .panel-title .icon {
-      width: 32px; height: 32px;
-      background: rgba(255,107,53,0.12);
+      width: 34px; height: 34px;
+      background: var(--yellow-bg);
+      border: 1px solid #ffe9a0;
       border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
       font-size: 16px;
     }
 
-    /* ── Form fields ── */
+    /* ── Fields ── */
     .field { margin-bottom: 18px; }
     .field label {
       display: block;
@@ -186,10 +263,7 @@
       color: var(--navy);
       margin-bottom: 6px;
     }
-    .field label .req {
-      color: var(--orange);
-      margin-left: 2px;
-    }
+    .field label .req { color: var(--yellow); margin-left: 2px; }
     .field input[type="text"],
     .field input[type="tel"],
     .field input[type="email"],
@@ -202,7 +276,7 @@
       padding: 11px 14px;
       font-size: 14px;
       color: var(--text);
-      background: #fafafa;
+      background: var(--section-bg);
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
       font-family: inherit;
@@ -210,13 +284,13 @@
     .field input:focus,
     .field select:focus,
     .field textarea:focus {
-      border-color: var(--orange);
-      box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
-      background: #fff;
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(255,184,0,0.15);
+      background: var(--white);
     }
     .field textarea { resize: vertical; min-height: 80px; }
 
-    /* Checkbox group */
+    /* Checkbox */
     .checkbox-group {
       display: flex;
       flex-wrap: wrap;
@@ -225,12 +299,12 @@
     .checkbox-group label {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 14px;
       font-weight: 500;
       color: var(--text);
       cursor: pointer;
-      background: #f5f7fa;
+      background: var(--section-bg);
       border: 1.5px solid var(--gray-light);
       border-radius: 8px;
       padding: 8px 14px;
@@ -238,13 +312,11 @@
       user-select: none;
     }
     .checkbox-group input[type="checkbox"] { display: none; }
-    .checkbox-group input[type="checkbox"]:checked + span {
-      color: var(--orange);
-      font-weight: 700;
-    }
     .checkbox-group label:has(input:checked) {
-      border-color: var(--orange);
-      background: rgba(255,107,53,0.07);
+      border-color: var(--yellow);
+      background: var(--yellow-bg);
+      color: var(--navy);
+      font-weight: 700;
     }
     .checkbox-group label .check-icon {
       width: 16px; height: 16px;
@@ -256,12 +328,13 @@
       font-size: 10px;
     }
     .checkbox-group label:has(input:checked) .check-icon {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: #fff;
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--navy);
+      font-weight: 800;
     }
 
-    /* Radio group */
+    /* Radio */
     .radio-group {
       display: flex;
       flex-wrap: wrap;
@@ -275,7 +348,7 @@
       font-weight: 500;
       color: var(--text);
       cursor: pointer;
-      background: #f5f7fa;
+      background: var(--section-bg);
       border: 1.5px solid var(--gray-light);
       border-radius: 8px;
       padding: 8px 14px;
@@ -307,16 +380,17 @@
       font-family: inherit;
     }
     .btn-prev {
-      background: var(--gray-light);
+      background: var(--section-bg);
       color: var(--gray);
+      border: 1.5px solid var(--gray-light);
     }
-    .btn-prev:hover { background: #d1d5db; }
+    .btn-prev:hover { background: var(--gray-light); }
     .btn-next {
-      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(255,107,53,0.35);
+      background: var(--yellow);
+      color: var(--navy);
+      box-shadow: 0 4px 14px rgba(255,184,0,0.35);
     }
-    .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,107,53,0.45); }
+    .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,184,0,0.45); background: var(--yellow-light); }
     .btn-next:active { transform: translateY(0); }
     .btn-next:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
 
@@ -331,11 +405,11 @@
     .success-icon {
       width: 80px; height: 80px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%);
+      background: var(--yellow);
       display: flex; align-items: center; justify-content: center;
       font-size: 36px;
       margin: 0 auto 20px;
-      box-shadow: 0 8px 24px rgba(255,107,53,0.35);
+      box-shadow: 0 8px 24px rgba(255,184,0,0.4);
       animation: pop 0.5s cubic-bezier(.4,0,.2,1) 0.1s both;
     }
     @keyframes pop {
@@ -352,36 +426,25 @@
     .success-panel p {
       font-size: 15px;
       color: var(--gray);
-      line-height: 1.6;
+      line-height: 1.7;
     }
-    .success-panel .highlight {
-      color: var(--orange);
-      font-weight: 700;
-    }
+    .success-panel .highlight { color: var(--navy); font-weight: 700; }
 
-    /* ── Error msg ── */
-    .err-msg {
-      color: #e53e3e;
-      font-size: 12px;
-      margin-top: 4px;
-      display: none;
-    }
+    /* ── Error ── */
+    .err-msg { color: #e53e3e; font-size: 12px; margin-top: 4px; display: none; }
     .field.error input,
     .field.error select,
-    .field.error textarea {
-      border-color: #e53e3e;
-    }
+    .field.error textarea { border-color: #e53e3e; }
     .field.error .err-msg { display: block; }
 
-    /* ── Hint row ── */
     .hint { font-size: 12px; color: var(--gray); margin-top: 5px; }
 
-    /* ── Loading spinner ── */
+    /* ── Spinner ── */
     .spinner {
       display: inline-block;
       width: 18px; height: 18px;
-      border: 3px solid rgba(255,255,255,0.4);
-      border-top-color: #fff;
+      border: 3px solid rgba(26,58,107,0.2);
+      border-top-color: var(--navy);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
       vertical-align: middle;
@@ -392,11 +455,35 @@
 </head>
 <body>
 
+<!-- Header -->
 <header>
-  <div class="badge">🚌 파트너 모집 중</div>
-  <h1>버스콜 전북 파트너 등록</h1>
-  <p>지금 등록하고 매달 추가 수익을!</p>
+  <a class="logo" href="index.html">
+    <div class="logo-icon">🚌</div>
+    <div class="logo-text">버스콜<span>전북</span></div>
+  </a>
+  <div class="header-badge">🤝 파트너 모집 중</div>
 </header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">🚌 지금 바로 시작하세요</div>
+  <h1>전북 최대 버스 플랫폼<br /><em>파트너로 합류하세요</em></h1>
+  <p>등록하고 매달 안정적인 추가 수익을 만드세요</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num">1<span>일</span></div>
+      <div class="desc">등록 후 연락</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">0<span>원</span></div>
+      <div class="desc">가입비 없음</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">24<span>시간</span></div>
+      <div class="desc">배차 요청 대기</div>
+    </div>
+  </div>
+</section>
 
 <main>
   <!-- Step bar -->
@@ -421,8 +508,7 @@
     <!-- Step 1 -->
     <div class="step-panel active" id="panel1">
       <div class="panel-title">
-        <div class="icon">👤</div>
-        기본 정보 입력
+        <div class="icon">👤</div>기본 정보 입력
       </div>
 
       <div class="field" id="f-name">
@@ -461,8 +547,7 @@
     <!-- Step 2 -->
     <div class="step-panel" id="panel2">
       <div class="panel-title">
-        <div class="icon">🚌</div>
-        차량 정보 입력
+        <div class="icon">🚌</div>차량 정보 입력
       </div>
 
       <div class="field">
@@ -507,8 +592,7 @@
     <!-- Step 3 -->
     <div class="step-panel" id="panel3">
       <div class="panel-title">
-        <div class="icon">🗺️</div>
-        운행 정보 입력
+        <div class="icon">🗺️</div>운행 정보 입력
       </div>
 
       <div class="field" id="f-garage">
@@ -584,17 +668,14 @@
   function getChecked(groupId) {
     return [...document.querySelectorAll(`#${groupId} input[type="checkbox"]:checked`)].map(c => c.value);
   }
-
   function getRadio(name) {
     const el = document.querySelector(`input[name="${name}"]:checked`);
     return el ? el.value : null;
   }
-
   function clearError(fieldId) {
     const f = document.getElementById(fieldId);
     if (f) f.classList.remove('error');
   }
-
   function setError(fieldId) {
     const f = document.getElementById(fieldId);
     if (f) f.classList.add('error');
@@ -631,23 +712,23 @@
     btn.innerHTML = '<span class="spinner"></span>등록 중...';
 
     const payload = {
-      name:         document.getElementById('name').value.trim(),
-      phone:        document.getElementById('phone').value.trim(),
-      email:        document.getElementById('email').value.trim() || null,
-      company:      document.getElementById('company').value.trim() || null,
-      biz_number:   document.getElementById('bizno').value.trim() || null,
-      bus_types:    getChecked('busTypes'),
-      bus_count:    parseInt(document.getElementById('busCount').value) || null,
-      plate_number: document.getElementById('plateNumber').value.trim() || null,
-      bus_year:     parseInt(document.getElementById('busYear').value) || null,
-      license_type: getRadio('license'),
+      name:            document.getElementById('name').value.trim(),
+      phone:           document.getElementById('phone').value.trim(),
+      email:           document.getElementById('email').value.trim() || null,
+      company:         document.getElementById('company').value.trim() || null,
+      biz_number:      document.getElementById('bizno').value.trim() || null,
+      bus_types:       getChecked('busTypes'),
+      bus_count:       parseInt(document.getElementById('busCount').value) || null,
+      plate_number:    document.getElementById('plateNumber').value.trim() || null,
+      bus_year:        parseInt(document.getElementById('busYear').value) || null,
+      license_type:    getRadio('license'),
       garage_location: document.getElementById('garage').value.trim(),
       service_regions: getChecked('regions'),
-      price_per_km: parseInt(document.getElementById('pricePerKm').value) || null,
-      min_fare:     parseInt(document.getElementById('minFare').value) || null,
-      notes:        document.getElementById('notes').value.trim() || null,
-      status:       'pending',
-      created_at:   new Date().toISOString(),
+      price_per_km:    parseInt(document.getElementById('pricePerKm').value) || null,
+      min_fare:        parseInt(document.getElementById('minFare').value) || null,
+      notes:           document.getElementById('notes').value.trim() || null,
+      status:          'pending',
+      created_at:      new Date().toISOString(),
     };
 
     try {
@@ -667,7 +748,6 @@
         throw new Error(err.message || `HTTP ${res.status}`);
       }
 
-      // Show success
       [1,2,3].forEach(i => {
         document.getElementById('panel' + i).classList.remove('active');
         const si = document.getElementById('si' + i);
@@ -685,7 +765,6 @@
     }
   }
 
-  // Auto-format phone
   document.getElementById('phone').addEventListener('input', function() {
     let v = this.value.replace(/\D/g, '');
     if (v.length <= 3) this.value = v;
@@ -693,7 +772,6 @@
     else this.value = v.slice(0,3) + '-' + v.slice(3,7) + '-' + v.slice(7,11);
   });
 
-  // Auto-format biz number
   document.getElementById('bizno').addEventListener('input', function() {
     let v = this.value.replace(/\D/g, '');
     if (v.length <= 3) this.value = v;
