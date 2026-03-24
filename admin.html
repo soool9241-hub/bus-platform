@@ -483,8 +483,19 @@
     <div class="login-logo">🚌</div>
     <div class="login-title">버스콜 전북</div>
     <div class="login-sub">관리자 전용 페이지</div>
-    <input type="password" id="pw-input" class="login-input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')login()">
-    <button class="login-btn" onclick="login()">로그인</button>
+    <input type="password" id="pw-input" class="login-input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter'){var pw=this.value.trim();var err=document.getElementById('login-error');if(pw==='9241'){document.getElementById('login-screen').style.display='none';document.getElementById('app').style.display='block';if(typeof initApp==='function')initApp();}else{if(err)err.textContent='비밀번호가 올바르지 않습니다.';this.value='';}}" >
+    <button class="login-btn" onclick="(function(){
+    var pw=document.getElementById('pw-input').value.trim();
+    var err=document.getElementById('login-error');
+    if(pw==='9241'){
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('app').style.display='block';
+      if(typeof initApp==='function')initApp();
+    }else{
+      if(err)err.textContent='비밀번호가 올바르지 않습니다.';
+      document.getElementById('pw-input').value='';
+    }
+  })()">로그인</button>
     <div id="login-error" class="login-error"></div>
   </div>
 </div>
