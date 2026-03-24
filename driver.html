@@ -445,16 +445,17 @@
   .call-phone {
     background: var(--bg3);
     border-radius: 10px;
-    padding: 10px 14px;
+    padding: 12px 14px;
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 14px;
     color: var(--text);
+    min-height: 48px;
   }
 
   .call-phone .phone-num {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 700;
     color: var(--yellow);
     letter-spacing: 1px;
@@ -784,7 +785,40 @@
   }
 
   .offline-banner.show { display: block; }
-</style>
+
+  /* 📱 모바일 최적화 */
+  * { -webkit-tap-highlight-color: transparent; }
+  body { overflow-x: hidden; }
+  
+  /* 콜 카드 버튼 크게 */
+  .call-actions { display: flex; gap: 12px; }
+  .call-actions button { min-height: 52px !important; font-size: 16px !important; flex: 1; border-radius: 12px; font-weight: 800; }
+  
+  /* 탭 터치 영역 */
+  .tab-btn { min-height: 52px !important; padding: 12px 8px !important; }
+  
+  /* 폰 번호 크게 */
+  .call-phone, .popup-phone { font-size: 24px !important; font-weight: 900; letter-spacing: 1px; }
+  
+  /* ON/OFF 버튼 */
+  #onoffBtn { min-width: 140px !important; min-height: 140px !important; }
+  
+  /* 입력창 */
+  input { font-size: 16px !important; min-height: 48px; }
+  
+  /* 팝업 버튼 */
+  .popup-actions button { min-height: 52px !important; font-size: 16px !important; }
+  
+  /* 콜 카드 패딩 */
+  .call-card { padding: 18px !important; }
+  .call-route { font-size: 18px !important; font-weight: 900; }
+  
+  @media (max-width: 480px) {
+    .call-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .header-info { display: none; }
+  }
+
+  </style>
 </head>
 <body>
 
@@ -821,7 +855,7 @@
         <span id="statusText">오프라인</span>
       </div>
     </div>
-    <button onclick="logout()" style="background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;padding:8px;">로그아웃</button>
+    <button onclick="logout()" style="background:none;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:14px;cursor:pointer;padding:10px 14px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">로그아웃</button>
   </div>
 
   <!-- ON/OFF Button -->
