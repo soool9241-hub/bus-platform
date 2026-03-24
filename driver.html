@@ -1432,19 +1432,16 @@ async function doLogin() {
       document.getElementById('loginError').textContent = '심사 중입니다. 승인 후 로그인 가능합니다.';
       return;
     }
-    if (d.status === '비활성화') {
-      document.getElementById('loginError').textContent = '⛔ 아직 승인되지 않은 계정입니다. 관리자 승인 후 로그인 가능합니다.';
+    // 로그인 차단 상태만 확인
+    const blockedStatuses = ['비활성화', '반려'];
+    if (blockedStatuses.includes(d.status)) {
+      const msg = d.status === '비활성화' 
+        ? '⛔ 아직 승인되지 않은 계정입니다. 관리자 승인 후 이용 가능합니다.'
+        : '❌ 반려된 계정입니다. 관리자에게 문의하세요.';
+      document.getElementById('loginError').textContent = msg;
       return;
     }
-    if (d.status === '반려') {
-      document.getElementById('loginError').textContent = '❌ 반려된 계정입니다. 관리자에게 문의하세요.';
-      return;
-    }
-    if (d.status === '심사중') {
-      document.getElementById('loginError').textContent = '⏳ 심사 중입니다. 승인 후 로그인 가능합니다.';
-      return;
-    }
-    // 활성화, 콜대기, 휴무 → 로그인 가능
+    // 활성/활성화/콜대기/휴무/휴식 → 모두 로그인 가능
     driver = d;
     startApp();
   } catch(err) {
