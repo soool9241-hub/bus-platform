@@ -1092,6 +1092,7 @@ function toggleOnline() {
     statusText.textContent = '오프라인';
     onoffText.textContent = '탭해서 콜 받기 시작';
     showToast('⚫ 오프라인 전환됨');
+    renderNewCalls([]); // OFF하면 즉시 콜 목록 비우기
   }
 }
 
@@ -1136,6 +1137,17 @@ async function loadNewCalls(isPoll = false) {
 function renderNewCalls(calls) {
   const el = document.getElementById('newCallList');
   const badge = document.getElementById('newCallBadge');
+
+  // OFF 상태면 콜 숨기기
+  if (!isOnline) {
+    badge.style.display = 'none';
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">⚫</div>
+      <div class="empty-title">오프라인 상태</div>
+      <div class="empty-sub">콜 받기를 ON으로 켜주세요</div>
+    </div>`;
+    return;
+  }
 
   if (calls.length === 0) {
     badge.style.display = 'none';
