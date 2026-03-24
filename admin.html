@@ -1059,62 +1059,84 @@ function renderDrivers(rows) {
   const grid = document.getElementById('drivers-grid');
   if (!rows.length) { grid.innerHTML = '<div class="empty"><div class="empty-icon">🚌</div>등록된 기사가 없습니다</div>'; return; }
   grid.innerHTML = rows.map(r => `
-    <div class="driver-card" style="border:1px solid #e2e8f0;border-radius:14px;padding:20px;background:white;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
-      <!-- 상단: 이름 + 상태 토글 -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
-        <div>
-          <div style="font-size:17px;font-weight:800;color:#1e293b">🙋 ${r.name || '-'}</div>
-          <div style="font-size:13px;color:#64748b;margin-top:2px">${r.company_name || '개인'}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
-          <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700;background:${r.status==='활성'?'#dcfce7':'#fef9c3'};color:${r.status==='활성'?'#16a34a':'#ca8a04'}">${r.status||'활성'}</span>
-          <button onclick="toggleDriverStatus('${r.id}','${r.status}')" style="font-size:11px;padding:4px 10px;border-radius:8px;border:1px solid #e2e8f0;background:white;cursor:pointer;color:#475569">
-            ${r.status==='활성'?'⏸ 휴식으로':'▶ 활성으로'}
-          </button>
-        </div>
-      </div>
+    <div class="driver-card" style="border:1px solid #e2e8f0;border-radius:14px;background:white;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow:hidden">
       
-      <!-- 연락처 -->
-      <div style="background:#f8fafc;border-radius:10px;padding:12px;margin-bottom:12px">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
-          <div><span style="color:#94a3b8">📞</span> <strong>${r.phone||'-'}</strong></div>
-          <div><span style="color:#94a3b8">📧</span> ${r.email||'-'}</div>
+      <!-- 기본 요약 (항상 표시) -->
+      <div style="padding:16px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleDriverDetail('d-${r.id}')">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:40px;height:40px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:18px">🙋</div>
+          <div>
+            <div style="font-size:15px;font-weight:800;color:#1e293b">${r.name||'-'}</div>
+            <div style="font-size:12px;color:#64748b">${r.phone||'-'} · ${r.bus_type||'버스종류 미입력'}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:${r.status==='활성'?'#dcfce7':'#fef9c3'};color:${r.status==='활성'?'#16a34a':'#ca8a04'}">${r.status||'활성'}</span>
+          <span style="font-size:12px;color:#94a3b8" id="arrow-${r.id}">▼</span>
         </div>
       </div>
 
-      <!-- 차량 정보 -->
-      <div style="margin-bottom:12px">
-        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:6px">차량 정보</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px">
-          <div>🚌 <strong>${r.bus_type||'-'}</strong></div>
-          <div>👥 정원 <strong>${r.capacity||'-'}명</strong></div>
-          <div>🔢 <strong>${r.bus_number||'-'}</strong></div>
-          <div>📅 <strong>${r.bus_year||'-'}년식</strong></div>
-          <div>📋 면허 <strong>${r.license_number||'-'}</strong></div>
-          <div>🏢 <strong>${r.biz_number||'-'}</strong></div>
+      <!-- 상세 정보 (펼치면 표시) -->
+      <div id="d-${r.id}" style="display:none;border-top:1px solid #f1f5f9;padding:16px 18px;background:#fafafa">
+        
+        <!-- 연락처 -->
+        <div style="background:white;border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid #f1f5f9">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px">연락처</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px">
+            <div>📞 <strong>${r.phone||'-'}</strong></div>
+            <div>📧 ${r.email||'-'}</div>
+            <div>🏢 ${r.company_name||'-'}</div>
+            <div>📋 ${r.biz_number||'-'}</div>
+          </div>
         </div>
-      </div>
 
-      <!-- 운행 정보 -->
-      <div style="margin-bottom:12px">
-        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:6px">운행 정보</div>
-        <div style="font-size:13px;display:flex;flex-direction:column;gap:4px">
-          <div>📍 차고지: <strong>${r.base_location||'-'}</strong></div>
-          <div>🗺️ 운행지역: <strong>${r.service_regions||'-'}</strong></div>
-          <div>💰 km당: <strong>${r.price_per_km?r.price_per_km.toLocaleString()+'원':'-'}</strong> / 최소: <strong>${r.min_price?r.min_price.toLocaleString()+'원':'-'}</strong></div>
+        <!-- 차량 정보 -->
+        <div style="background:white;border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid #f1f5f9">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px">차량 정보</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px">
+            <div>🚌 <strong>${r.bus_type||'-'}</strong></div>
+            <div>👥 정원 <strong>${r.capacity||'-'}명</strong></div>
+            <div>🔢 <strong>${r.bus_number||'-'}</strong></div>
+            <div>📅 <strong>${r.bus_year||'-'}년식</strong></div>
+            <div>📋 면허 <strong>${r.license_number||'-'}</strong></div>
+          </div>
         </div>
-      </div>
 
-      <!-- 메모 -->
-      ${r.memo ? `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px;font-size:12px;color:#92400e">📝 ${r.memo}</div>` : ''}
+        <!-- 운행 정보 -->
+        <div style="background:white;border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid #f1f5f9">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px">운행 정보</div>
+          <div style="font-size:13px;display:flex;flex-direction:column;gap:5px">
+            <div>📍 차고지: <strong>${r.base_location||'-'}</strong></div>
+            <div>🗺️ 운행지역: <strong>${r.service_regions||'-'}</strong></div>
+            <div>💰 km당 <strong>${r.price_per_km?r.price_per_km.toLocaleString()+'원':'-'}</strong> / 최소 <strong>${r.min_price?r.min_price.toLocaleString()+'원':'-'}</strong></div>
+          </div>
+        </div>
 
-      <!-- 평점 + 운행횟수 -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #f1f5f9">
-        <span style="font-size:13px">⭐ ${r.rating?Number(r.rating).toFixed(1):'-'} / 운행 ${r.total_trips||0}회</span>
-        <button onclick="deleteDriver('${r.id}')" style="font-size:11px;padding:4px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;cursor:pointer">🗑 삭제</button>
+        ${r.memo ? `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px;font-size:12px;color:#92400e;margin-bottom:12px">📝 ${r.memo}</div>` : ''}
+
+        <!-- 평점 + 액션 버튼 -->
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:#64748b">⭐ ${r.rating?Number(r.rating).toFixed(1):'-'} / 운행 ${r.total_trips||0}회</span>
+          <div style="display:flex;gap:8px">
+            <button onclick="toggleDriverStatus('${r.id}','${r.status}')" style="padding:6px 12px;border-radius:8px;border:1px solid #e2e8f0;background:white;cursor:pointer;font-size:12px;font-weight:600">
+              ${r.status==='활성'?'⏸ 휴식':'▶ 활성'}
+            </button>
+            <button onclick="deleteDriver('${r.id}')" style="padding:6px 12px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;cursor:pointer;font-size:12px">🗑 삭제</button>
+          </div>
+        </div>
       </div>
     </div>
   `).join('');
+}
+
+function toggleDriverDetail(id) {
+  const el = document.getElementById(id);
+  const driverId = id.replace('d-', '');
+  const arrow = document.getElementById('arrow-' + driverId);
+  if (!el) return;
+  const isOpen = el.style.display !== 'none';
+  el.style.display = isOpen ? 'none' : 'block';
+  if (arrow) arrow.textContent = isOpen ? '▼' : '▲';
 }
 
 async function toggleDriverStatus(id, current) {
