@@ -1193,68 +1193,71 @@ async function acceptCall(id, btn) {
   btn.textContent = '처리중...';
 
   try {
-    // 1. 먼저 현재 status 확인 (중복 수락 방지)
-    const calls = await sbFetch(`bus_quote_requests?id=eq.${id}&select=*`);
-    if (!calls || calls.length === 0) throw new Error('콜 정보를 찾을 수 없습니다');
+    // 1. 현재 콜 정보 가져오기
+    const res1 = await fetch(`${SUPABASE_URL}/rest/v1/bus_quote_requests?id=eq.${id}&select=*`, {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    });
+    const calls = await res1.json();
+    if (!calls || calls.length === 0) throw new Error('콜을 찾을 수 없습니다');
     const call = calls[0];
-    
-    // 이미 다른 기사가 수락했는지 확인
+
+    // 2. 이미 다른 기사가 수락했으면 중단
     if (call.status !== '접수') {
       showToast('⚠️ 이미 다른 기사가 수락한 콜입니다');
       skipCard(id);
-      btn.disabled = false;
-      btn.textContent = '✅ 수락하기';
-      return;
-    }
-
-    // 2. 즉시 status를 '처리중'으로 선점 (다른 기사가 못 가져가게)
-    await sbFetch(`bus_quote_requests?id=eq.${id}&status=eq.접수`, 'PATCH', { status: '처리중' });
-    
-    // 3. 선점 성공 확인 (내가 실제로 바꿨는지)
-    const verify = await sbFetch(`bus_quote_requests?id=eq.${id}&select=status`);
-    if (!verify || verify[0]?.status !== '처리중') {
-      showToast('⚠️ 다른 기사가 먼저 수락했습니다. 다음 콜을 기다려주세요.');
-      skipCard(id);
-      btn.disabled = false;
-      btn.textContent = '✅ 수락하기';
       loadNewCalls(false);
       return;
     }
 
-    // 예약 먼저 생성 (성공해야만 status 변경)
+    // 3. 예약 먼저 생성
     const booking = {
-      driver_id:    driver.id,
-      departure:    call.departure || null,
-      destination:  call.destination || null,
-      pickup_date:  call.date || new Date().toISOString().split('T')[0],
-      pickup_time:  call.departure_time || null,
-      passengers:   parseInt(call.passengers) || 1,
-      purpose:      call.purpose || null,
-      status:       '배차완료',
-      memo:         `견적요청ID:${id} | 연락처:${call.contact||'-'}`,
+      driver_id:   driver.id,
+      departure:   call.departure || null,
+      destination: call.destination || null,
+      pickup_date: call.date || new Date().toISOString().split('T')[0],
+      pickup_time: call.departure_time || null,
+      passengers:  parseInt(call.passengers) || 1,
+      purpose:     call.purpose || null,
+      status:      '배차완료',
+      memo:        `연락처:${call.contact||'-'} | 담당자:${call.manager_name||'-'}`,
     };
 
-    const bookingResult = await sbFetch('bus_bookings', 'POST', booking);
-    if (!bookingResult) throw new Error('예약 생성 실패');
+    const res2 = await fetch(`${SUPABASE_URL}/rest/v1/bus_bookings`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(booking)
+    });
+    if (!res2.ok) throw new Error('예약 생성 실패: ' + await res2.text());
 
-    // (status는 이미 위에서 처리중으로 변경됨)
+    // 4. 견적 상태 처리중으로 변경
+    await fetch(`${SUPABASE_URL}/rest/v1/bus_quote_requests?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ status: '처리중' })
+    });
 
-    // Show popup
-    const phone = call.phone || call.customer_phone || call.contact || '연락처 없음';
+    // 5. 성공 팝업
+    const phone = call.contact || '연락처 없음';
     document.getElementById('popupPhone').textContent = phone;
-    const callBtn = document.getElementById('popupCallBtn');
-    callBtn.href = phone !== '연락처 없음' ? 'tel:' + phone.replace(/-/g, '') : '#';
     document.getElementById('popupOverlay').style.display = 'flex';
-
-    // Vibrate
     if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
 
-    // Remove card
     skipCard(id);
     knownCallIds.delete(id);
     loadProgress();
 
   } catch(e) {
+    console.error('수락 오류:', e);
     btn.disabled = false;
     btn.textContent = '✅ 수락하기';
     showToast('❌ 오류: ' + e.message);
