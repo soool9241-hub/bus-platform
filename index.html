@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>버스대절 — 전국 단체버스 예약 플랫폼</title>
   <meta name="description" content="전국 버스 대절 견적을 3분 안에 받아보세요. 미니버스부터 우등버스까지, 최저가 비교 견적 서비스.">
   <meta property="og:title" content="버스대절 — 전국 단체버스 예약 플랫폼">
@@ -34,6 +34,8 @@
       color: var(--gray-800);
       background: var(--white);
       line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
 
     /* ── NAV ── */
@@ -408,6 +410,19 @@
     .fade-delay-2 { transition-delay: .2s; }
     .fade-delay-3 { transition-delay: .3s; }
 
+    /* ── TRIP TYPE ── */
+    .trip-type-row { display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+    .trip-label {
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; font-size: 15px; font-weight: 600;
+      min-height: 44px; padding: 4px 8px; border-radius: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .trip-label input[type="radio"] {
+      width: 18px; height: 18px; accent-color: var(--orange);
+      flex-shrink: 0; cursor: pointer;
+    }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       .hero-inner { grid-template-columns: 1fr; gap: 40px; }
@@ -421,17 +436,164 @@
       .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
     }
     @media (max-width: 600px) {
-      .form-row { grid-template-columns: 1fr; }
+      /* Nav */
       .nav-links { display: none; }
       .nav-links.open {
         display: flex; flex-direction: column;
         position: absolute; top: 64px; left: 0; right: 0;
         background: var(--navy-dark); padding: 16px;
-        gap: 4px;
+        gap: 4px; box-shadow: var(--shadow-lg);
+      }
+      .nav-links.open a {
+        padding: 12px 16px; font-size: 1rem;
+        min-height: 44px; display: flex; align-items: center;
       }
       .hamburger { display: flex; }
-      section { padding: 60px 20px; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-logo { font-size: 1.2rem; }
+
+      /* Sections */
+      section { padding: 56px 16px; }
+      #stats { padding: 40px 16px; }
+
+      /* Hero */
+      #hero { padding: 88px 16px 48px; }
+      .hero-text h1 { font-size: 1.8rem; }
+      .hero-text p { font-size: 1rem; }
+
+      /* Quote Card */
+      .quote-card { padding: 24px 18px; border-radius: 16px; }
+      .quote-card h2 { font-size: 1.15rem; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+
+      /* Inputs: 48px min height, 16px font (iOS zoom prevention) */
+      .form-group input,
+      .form-group select {
+        min-height: 48px;
+        font-size: 16px !important;
+        padding: 12px 14px;
+        -webkit-appearance: none;
+        appearance: none;
+        border-radius: 8px;
+      }
+      /* iOS date/time input fix */
+      .form-group input[type="date"],
+      .form-group input[type="time"] {
+        -webkit-appearance: none;
+        appearance: none;
+        min-height: 48px;
+        font-size: 16px !important;
+        color: var(--gray-800);
+        background: var(--white);
+        display: block;
+        width: 100%;
+      }
+
+      /* Submit button */
+      .submit-btn {
+        min-height: 52px;
+        font-size: 1.05rem;
+        border-radius: 10px;
+        padding: 14px;
+        touch-action: manipulation;
+      }
+
+      /* Radio buttons — bigger tap area */
+      .trip-type-row {
+        display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap;
+      }
+      .trip-label {
+        display: flex; align-items: center; gap: 8px;
+        cursor: pointer; font-size: 15px; font-weight: 600;
+        min-height: 44px; padding: 4px 8px;
+        border-radius: 8px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .trip-label input[type="radio"] {
+        width: 20px; height: 20px; min-height: unset;
+        accent-color: var(--orange);
+        flex-shrink: 0;
+      }
+
+      /* Return time group */
+      #return_time_group .return-time-inner {
+        display: flex; gap: 8px;
+      }
+      #return_time_group .return-time-inner input {
+        flex: 1;
+      }
+
+      /* Stats */
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .stat-num { font-size: 1.8rem; }
+
+      /* How it works */
+      .step-card { padding: 24px 20px; }
+      .step-num { width: 52px; height: 52px; font-size: 1.3rem; }
+
+      /* Bus cards */
+      .bus-card { padding: 24px 20px; }
+      .bus-icon { font-size: 2.5rem; }
+
+      /* Package */
+      .package-visual { aspect-ratio: 16/9; font-size: 4rem; }
+      .pkg-cta {
+        display: flex; justify-content: center;
+        padding: 16px 24px; font-size: 1rem;
+        min-height: 52px; width: 100%;
+      }
+      .pkg-feat { padding: 14px; }
+
+      /* Reviews */
+      .review-card { padding: 20px; }
+
+      /* CTA buttons */
+      .cta-buttons {
+        flex-direction: column; align-items: stretch;
+        gap: 12px; padding: 0 8px;
+      }
+      .btn-primary, .btn-kakao, .btn-tel {
+        min-height: 54px; font-size: 1rem;
+        justify-content: center;
+        border-radius: 12px;
+        padding: 14px 24px;
+        touch-action: manipulation;
+      }
+
+      /* FAQ */
+      .faq-q {
+        padding: 16px 18px;
+        font-size: 0.93rem;
+        min-height: 56px;
+      }
+      .faq-a-inner { padding: 0 18px 16px; }
+
+      /* Footer */
+      .footer-links a {
+        font-size: 0.9rem;
+        min-height: 44px; display: inline-flex; align-items: center;
+      }
+
+      /* Floating buttons */
+      .floating-cta { bottom: 16px; right: 16px; }
+      .float-btn {
+        width: 52px; height: 52px; font-size: 1.3rem;
+        touch-action: manipulation;
+      }
+
+      /* Success message */
+      .form-success {
+        padding: 32px 16px;
+      }
+      .form-success .success-icon { font-size: 3.5rem; }
+      .form-success h3 { font-size: 1.3rem; margin-bottom: 10px; }
+      .form-success p { font-size: 1rem; line-height: 1.7; }
+
+      /* Section headings */
+      .section-title { font-size: 1.5rem; }
+      .section-sub { font-size: 0.95rem; margin-bottom: 32px; }
     }
   </style>
 </head>
@@ -523,20 +685,20 @@
         <div class="form-row">
           <div class="form-group">
             <label>이동 유형 *</label>
-            <div style="display:flex;gap:12px;margin-top:6px">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:600">
-                <input type="radio" name="trip_type" value="편도" id="oneway" checked style="width:18px;height:18px;accent-color:#ff6b35">
+            <div class="trip-type-row">
+              <label class="trip-label">
+                <input type="radio" name="trip_type" value="편도" id="oneway" checked>
                 🚌 편도
               </label>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:600">
-                <input type="radio" name="trip_type" value="왕복" id="roundtrip" style="width:18px;height:18px;accent-color:#ff6b35" onchange="toggleReturn(this)">
+              <label class="trip-label">
+                <input type="radio" name="trip_type" value="왕복" id="roundtrip" onchange="toggleReturn(this)">
                 🔄 왕복
               </label>
             </div>
           </div>
           <div class="form-group" id="return_time_group" style="display:none">
             <label for="return_date">귀환 날짜/시간</label>
-            <div style="display:flex;gap:8px">
+            <div class="return-time-inner" style="display:flex;gap:8px">
               <input type="date" id="return_date" style="flex:1">
               <input type="time" id="return_time" style="flex:1">
             </div>

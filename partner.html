@@ -451,6 +451,99 @@
       margin-right: 6px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Mobile Optimization ── */
+    @media (max-width: 480px) {
+      /* Header */
+      header { padding: 0 14px; height: 56px; }
+      .logo-text { font-size: 16px; }
+      .header-badge { font-size: 11px; padding: 4px 10px; }
+
+      /* Hero */
+      .hero { padding: 32px 16px 28px; }
+      .hero-stats { gap: 20px; }
+      .hero-stat .num { font-size: 22px; }
+
+      /* Step bar - 아이콘 위주, 텍스트 최소화 */
+      .step-bar { margin-bottom: 20px; }
+      .step-circle { width: 32px; height: 32px; font-size: 12px; }
+      .step-item:not(:last-child)::after { top: 15px; }
+      .step-label { font-size: 9px; margin-top: 5px; }
+
+      /* Form fields - 48px 높이, 16px 폰트 (iOS 줌 방지) */
+      .field { margin-bottom: 14px; }
+      .field label { font-size: 12px; }
+      .field input[type="text"],
+      .field input[type="tel"],
+      .field input[type="email"],
+      .field input[type="number"],
+      .field select {
+        height: 48px;
+        font-size: 16px;
+        padding: 0 14px;
+      }
+      .field textarea {
+        font-size: 16px;
+        min-height: 80px;
+        padding: 12px 14px;
+      }
+
+      /* Checkbox group - 2열, 터치 영역 44px */
+      .checkbox-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .checkbox-group label {
+        min-height: 44px;
+        padding: 10px 12px;
+        font-size: 13px;
+        justify-content: flex-start;
+      }
+
+      /* Radio group - 2열 */
+      .radio-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .radio-group label {
+        min-height: 44px;
+        padding: 10px 12px;
+        font-size: 13px;
+        justify-content: center;
+      }
+
+      /* Buttons - 52px 높이, 전체 너비 */
+      .btn-row { margin-top: 20px; gap: 10px; }
+      .btn {
+        height: 52px;
+        font-size: 16px;
+        padding: 0;
+        border-radius: 12px;
+      }
+      .btn-prev { flex: 0 0 80px; }
+      .btn-next { flex: 1; }
+
+      /* Panel title */
+      .panel-title { font-size: 16px; margin-bottom: 18px; }
+
+      /* Success panel - 모바일 친화적 */
+      .success-panel { padding: 24px 8px 16px; }
+      .success-icon { width: 72px; height: 72px; font-size: 32px; margin-bottom: 18px; }
+      .success-panel h2 { font-size: 20px; margin-bottom: 12px; }
+      .success-panel p { font-size: 14px; line-height: 1.8; }
+      .success-actions {
+        margin-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .success-actions .btn { height: 52px; font-size: 16px; border-radius: 12px; }
+
+      /* Hint */
+      .hint { font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -642,6 +735,9 @@
         버스콜 전북 파트너로 신청해주셔서 감사합니다.<br />
         곧 추가 수익의 기회가 찾아올 거예요! 🚌
       </p>
+      <div class="success-actions">
+        <a href="index.html" class="btn btn-next" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">🏠 메인으로 돌아가기</a>
+      </div>
     </div>
 
   </div>
@@ -681,6 +777,16 @@
     if (f) f.classList.add('error');
   }
 
+  function scrollToTop() {
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      const y = mainEl.getBoundingClientRect().top + window.pageYOffset - 16;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
   function goNext(from) {
     if (from === 1) {
       let ok = true;
@@ -692,12 +798,12 @@
     } else if (from === 2) {
       setStep(3);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   }
 
   function goPrev(from) {
     setStep(from - 1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   }
 
   async function submitForm() {
@@ -758,7 +864,7 @@
       });
       document.getElementById('stepBar').style.display = 'none';
       document.getElementById('successPanel').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTop();
 
     } catch (e) {
       alert('등록 중 오류가 발생했습니다.\n' + e.message);
