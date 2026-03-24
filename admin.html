@@ -559,73 +559,52 @@ function escHtml(s) {
 // ======= TAB1: 견적요청 =======
 async function loadQuotes() {
   const el = document.getElementById('quotesList');
+  if (!el) { console.error('quotesList 없음'); return; }
   el.innerHTML = '<div class="loading"><div class="spinner"></div> 로딩 중...</div>';
-  try {
-    const data = await dbGet('bus_quote_requests', 'order=created_at.desc');
-    console.log('loadQuotes data:', data);
-    if (!data || data.error) {
-      el.innerHTML = `<div class="empty" style="color:red">DB 오류: ${JSON.stringify(data)}</div>`;
-      return;
-    }
-    if (!data.length) { el.innerHTML = '<div class="empty">견적요청이 없습니다.</div>'; return; }
-  el.innerHTML = `<div class="table-wrap"><table>
-    <thead><tr>
-      <th>접수시간</th><th>담당자</th><th>연락처</th><th>출발→도착</th>
-      <th>날짜</th><th>인원</th><th>목적</th><th>예산</th>
-      <th>마감</th><th>입찰수</th><th>상태</th><th>관리</th>
-    </tr></thead>
-    <tbody id="quotesBody"></tbody>
-  </table></div>`;
-  const tbody = document.getElementById('quotesBody');
+  
+  const url = `${SB}/rest/v1/bus_quote_requests?order=created_at.desc`;
+  const res = await fetch(url, {headers: {'apikey': KEY, 'Authorization': 'Bearer '+KEY}});
+  
+  if (!res.ok) {
+    el.innerHTML = `<div class="empty" style="color:red">HTTP ${res.status} 오류</div>`;
+    return;
+  }
+  
+  const data = await res.json();
+  console.log('견적요청:', data.length, '건');
+  
+  if (!data || !data.length) {
+    el.innerHTML = '<div class="empty">견적요청이 없습니다.</div>';
+    return;
+  }
+
+  let html = '<div class="table-wrap"><table><thead><tr><th>접수시간</th><th>담당자</th><th>연락처</th><th>출발→도착</th><th>날짜</th><th>인원</th><th>목적</th><th>예산</th><th>마감</th><th>상태</th><th>관리</th></tr></thead><tbody>';
+  
   data.forEach(q => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${formatDate(q.created_at)}</td>
+    const tripBadge = q.trip_type === '왕복'
+      ? `<span style="font-size:10px;padding:2px 7px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-weight:700">🔄 왕복</span>`
+      : `<span style="font-size:10px;padding:2px 7px;border-radius:10px;background:#fffbeb;color:#d97706;border:1px solid #fde68a;font-weight:700">🚌 편도</span>`;
+    
+    html += `<tr>
+      <td style="white-space:nowrap;font-size:12px">${formatDate(q.created_at)}</td>
       <td>${escHtml(q.manager_name||'-')}</td>
       <td>${escHtml(q.contact||'-')}</td>
-      <td><b>${escHtml(q.departure||'-')}</b> → <b>${escHtml(q.destination||'-')}</b></td>
-      <td>${formatDateOnly(q.date)}</td>
-      <td>${q.passengers||'-'}명</td>
+      <td><div>${tripBadge}</div><b>${escHtml(q.departure||'-')}</b> → <b>${escHtml(q.destination||'-')}</b></td>
+      <td style="white-space:nowrap">${q.date||'-'}</td>
+      <td>${escHtml(q.passengers||'-')}</td>
       <td>${escHtml(q.purpose||'-')}</td>
-      <td>${fmtMoney(q.budget_max)}</td>
-      <td>${countdownHtml(q.bid_deadline)}</td>
-      <td><span class="badge badge-입찰중">${q.bid_count||0}</span></td>
-      <td>
-        <select class="status-select" onchange="changeQuoteStatus('${q.id}', this.value)">
-          ${['접수','처리중','완료','취소'].map(s=>`<option ${q.status===s?'selected':''}>${s}</option>`).join('')}
-        </select>
-      </td>
-      <td>
-        <button class="btn btn-danger btn-sm" onclick="deleteQuote('${q.id}')">🗑</button>
-      </td>`;
-    tbody.appendChild(tr);
+      <td>${q.budget_max ? Math.round(q.budget_max/10000)+'만원' : '-'}</td>
+      <td style="white-space:nowrap">${countdownHtml(q.bid_deadline)}</td>
+      <td><select onchange="updateQuoteStatus('${q.id}',this.value)" style="border:1px solid #e2e8f0;border-radius:6px;padding:4px 8px;font-size:12px">
+        ${['접수','처리중','완료','취소'].map(s=>`<option value="${s}" ${q.status===s?'selected':''}>${s}</option>`).join('')}
+      </select></td>
+      <td><button onclick="deleteQuote('${q.id}')" class="btn btn-sm" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca">🗑</button></td>
+    </tr>`;
   });
-}
-async function changeQuoteStatus(id, status) {
-  const ok = await dbPatch('bus_quote_requests', `id=eq.${id}`, {status});
-  ok ? toast('상태 변경 완료', 'success') : toast('변경 실패', 'error');
-}
-async function deleteQuote(id) {
-  if (!confirm('삭제하시겠습니까?')) return;
-  const ok = await dbDelete('bus_quote_requests', `id=eq.${id}`);
-  ok ? (toast('삭제 완료', 'success'), loadQuotes()) : toast('삭제 실패', 'error');
-}
+  
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
 
-// ======= TAB2: 입찰 관리 =======
-function calcScore(bid, quote) {
-  let s = 0;
-  if (quote.budget_max && bid.bid_price) {
-    const ratio = 1 - (bid.bid_price / quote.budget_max);
-    s += Math.min(30, Math.max(0, ratio * 40));
-  } else s += 15;
-  const busGrade = {'리무진':25,'우등버스':22,'우등버스 (28인)':20,'대형버스':15,'중형버스':10,'소형버스':5};
-  s += busGrade[bid.bus_type] || 10;
-  s += 20;
-  s += Math.min(10, (bid.capacity||0)/5);
-  const hrs = (Date.now() - new Date(bid.created_at)) / 3600000;
-  s += Math.max(0, 10 - hrs);
-  return Math.round(s);
-}
 
 async function loadBids() {
   const el = document.getElementById('bidsList');
