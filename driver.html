@@ -633,11 +633,24 @@ async function doLogin() {
     const rows2 = rows.length ? rows : await sb.get('bus_drivers', `phone=eq.0${phone.slice(0)}&limit=1`);
     const found = (Array.isArray(rows) && rows.length) ? rows[0] : (Array.isArray(rows2) && rows2.length ? rows2[0] : null);
     if (!found) {
-      // 개발 편의: 미등록자는 임시 기사로 로그인
-      driver = { id: 'dev-'+phone, name: '테스트기사', phone: raw, bus_type: '대형버스45인승', license_no: 'TEST' };
-    } else {
-      driver = found;
+      errEl.textContent = '등록된 기사 정보가 없습니다. 파트너 등록을 먼저 해주세요.';
+      return;
     }
+    
+    // 상태 확인
+    if (found.status === '심사중') {
+      errEl.textContent = '⏳ 현재 심사 중입니다. 승인 후 로그인 가능합니다. (1~2일 소요)';
+      return;
+    }
+    if (found.status === '반려') {
+      errEl.textContent = '❌ 등록이 반려되었습니다. 관리자에게 문의해주세요.';
+      return;
+    }
+    if (found.status !== '활성') {
+      errEl.textContent = '⚠️ 계정이 비활성 상태입니다. 관리자에게 문의하세요.';
+      return;
+    }
+    driver = found;
     localStorage.setItem('busDriverInfo', JSON.stringify(driver));
     enterApp();
   } catch(e) {
