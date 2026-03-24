@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>버스콜 전북 - 관리자</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -838,7 +837,7 @@
 <script>
 const SUPABASE_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
-const { createClient } = supabase;
+const { createClient } = window.supabase || supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 const PASSWORD = '9241';
 
