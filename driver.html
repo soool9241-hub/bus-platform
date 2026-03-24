@@ -1175,22 +1175,43 @@ function renderNewCalls(calls) {
 
   el.innerHTML = calls.map((c, i) => `
     <div class="call-card ${i === 0 ? 'new-call-highlight' : ''}" id="card-${c.id}" style="animation-delay:${i*0.05}s">
+      
+      <!-- 출발 → 도착 -->
       <div class="call-route">
-        <span>🚌 ${escHtml(c.departure || c.from_location || '출발지')}</span>
+        <span>🚌 ${escHtml(c.departure || '출발지')}</span>
         <span class="route-arrow">→</span>
-        <span>${escHtml(c.destination || c.to_location || '도착지')}</span>
+        <span>${escHtml(c.destination || '도착지')}</span>
       </div>
+      
+      <!-- 기본 정보 -->
       <div class="call-meta">
-        <div class="meta-item"><span class="emoji">📅</span><span class="val">${formatDate(c.travel_date || c.date)}</span></div>
-        <div class="meta-item"><span class="emoji">🕐</span><span class="val">${escHtml(c.departure_time || c.time || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">👥</span><span class="val">${c.passenger_count || c.people_count || '-'}명</span></div>
-        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(c.purpose || c.trip_purpose || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">📅</span><span class="val">${c.date || '-'}</span></div>
+        <div class="meta-item"><span class="emoji">👥</span><span class="val">${escHtml(c.passengers || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(c.purpose || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">📝</span><span class="val">${escHtml(c.trip_type || '편도')}</span></div>
       </div>
-      <div class="call-phone">
-        <span>📞</span>
-        <span class="phone-num">***-****-****</span>
-        <span style="font-size:12px;color:var(--text2);margin-left:auto;">수락 후 공개</span>
+
+      <!-- 고객 상세 정보 박스 -->
+      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:12px;padding:12px;margin:10px 0">
+        <div style="font-size:11px;font-weight:700;color:#FFB800;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">고객 정보</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>👤</span>
+            <span style="font-weight:700">${escHtml(c.manager_name || '-')}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>📞</span>
+            <span style="font-weight:700;color:#FFB800">${escHtml(c.contact || '-')}</span>
+          </div>
+        </div>
+        ${c.memo ? `<div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.6)">📝 ${escHtml(c.memo)}</div>` : ''}
       </div>
+
+      <!-- 접수 시간 -->
+      <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:12px">
+        🕐 접수: ${formatDate(c.created_at)}
+      </div>
+
       <div class="call-actions">
         <button class="btn-accept" onclick="acceptCall('${c.id}', this)">
           ✅ 수락하기
