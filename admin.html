@@ -185,6 +185,26 @@ function toast(msg, ms=2200) {
   el._t = setTimeout(() => { el.style.display='none'; }, ms);
 }
 
+function countdown(deadline) {
+  if (!deadline) return '<span style="color:#94a3b8">마감없음</span>';
+  const diff = new Date(deadline) - Date.now();
+  if (diff <= 0) return '<span style="color:#dc2626;font-weight:700">⏰ 마감</span>';
+  const h = Math.floor(diff/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const color = h < 2 ? '#dc2626' : h < 6 ? '#d97706' : '#16a34a';
+  const icon = h < 2 ? '🔴' : h < 6 ? '🟡' : '🟢';
+  return `<span style="color:${color};font-weight:700">${icon} ${h}시간 ${m}분</span>`;
+}
+
+// 남은 시간 실시간 업데이트
+function startCountdownTimer() {
+  setInterval(() => {
+    document.querySelectorAll('[data-deadline]').forEach(el => {
+      el.innerHTML = countdown(el.dataset.deadline);
+    });
+  }, 30000);
+}
+
 function fmtDate(s) {
   if (!s) return '-';
   return s.slice(0,16).replace('T',' ');
@@ -224,6 +244,7 @@ function doLogout() {
 // ==================== 탭 ====================
 const loaders = [loadQuotes, loadBids, loadBookings, loadDrivers, loadCustomers, loadReviews, loadStats];
 
+startCountdownTimer();
 function showTab(n) {
   currentTab = n;
   document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===n));
