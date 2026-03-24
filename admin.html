@@ -667,6 +667,29 @@ async function deleteQuote(id) {
   if (ok) { toast('삭제 완료'); loadQuotes(); } else toast('삭제 실패');
 }
 
+
+// ── 매칭 스코어 계산 (100점 만점) ──────────────────
+function calcScore(bid, quote) {
+  let s = 0;
+  // 가격 경쟁력 (30점) - 예산 대비 낮을수록 높은 점수
+  if (quote.budget_max && bid.bid_price) {
+    const ratio = Math.max(0, 1 - bid.bid_price / quote.budget_max);
+    s += Math.min(30, Math.round(ratio * 40));
+  } else s += 15;
+  // 버스 등급 (25점)
+  const grade = {'리무진버스':25,'우등버스':22,'우등버스 (28인)':20,'대형버스(45인승)':15,'대형버스':15,'중형버스(25인승)':10,'중형버스':10,'소형버스(15인승)':5,'소형버스':5};
+  s += grade[bid.bus_type] || 10;
+  // 정원 충족 여부 (15점 보너스)
+  const needed = parseInt((quote.passengers||'0').replace(/[^0-9]/g,'')) || 0;
+  if (bid.capacity && bid.capacity >= needed) s += 10;
+  // 응답 속도 (10점) - 빨리 입찰할수록
+  const hrs = (Date.now() - new Date(bid.created_at)) / 3600000;
+  s += Math.max(0, Math.round(10 - hrs * 0.5));
+  // 메시지 작성 여부 (5점)
+  if (bid.message && bid.message.length > 10) s += 5;
+  return Math.min(100, Math.round(s));
+}
+
 // ==================== 탭1: 입찰관리 ====================
 async function loadBids() {
   document.getElementById('mainContent').innerHTML = '<div class="loading">로딩 중</div>';
@@ -683,17 +706,27 @@ async function loadBids() {
   
   const groups = quotes.filter(q=>bidMap[q.id]).map(q => {
     const qBids = bidMap[q.id]||[];
-    const bidRows = qBids.map(b => `
-      <div class="bid-item ${b.status==='낙찰'?'won':''}">
-        <div>
-          <div style="font-weight:700;cursor:pointer;color:#1a3a6b" onclick="showDriverDetail('${b.driver_id||b.driver_id}','${b.id}','${q.id}')">${b.driver_name||'-'} <span style="font-size:.8rem;color:#888">${b.driver_phone||''}</span></div>
-          <div style="font-size:.82rem;color:#666;margin-top:3px">${b.bus_type||'-'} · ${b.capacity||'-'}인승 · ${b.message||''}</div>
-        </div>
-        <div style="text-align:right">
-          <div style="font-weight:800;color:#1a3a6b;font-size:1.05rem">${b.bid_price?Number(b.bid_price).toLocaleString()+'원':'-'}</div>
-          <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">
-            ${statusBadge(b.status)}
-            ${b.status!=='낙찰'?`<button class="btn btn-success btn-sm" onclick="winBid(${b.id}, ${q.id})">낙찰</button>`:''}
+    // 스코어 계산 후 고득점 순 정렬
+    const scoredBids = qBids.map(b => ({...b, _score: calcScore(b, q)}))
+      .sort((a,b) => b._score - a._score);
+    const bidRows = scoredBids.map((b, rank) => `
+      <div class="bid-item ${b.status==='낙찰'?'won':''}" style="border:1px solid ${rank===0&&b.status!=='탈락'?'#FFB800':'#e2e8f0'};border-radius:10px;padding:12px;margin-bottom:8px;background:${rank===0&&b.status!=='탈락'?'#fffbeb':'white'};position:relative">
+        ${rank===0&&b.status!=='탈락'?'<span style="position:absolute;top:-8px;left:12px;background:#FFB800;color:#1a3a6b;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px">🏆 최고 점수</span>':''}
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:800;color:#1a3a6b;cursor:pointer" onclick="showDriverDetail('${b.driver_id||b.driver_id}','${b.id}','${q.id}')">${['🥇','🥈','🥉'][rank]||'#'+(rank+1)} ${b.driver_name||'-'}</span>
+              <span style="background:${b._score>=70?'#dcfce7':b._score>=50?'#fef9c3':'#fee2e2'};color:${b._score>=70?'#16a34a':b._score>=50?'#ca8a04':'#dc2626'};padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700">${b._score}점</span>
+            </div>
+            <div style="font-size:12px;color:#64748b">${b.bus_type||'-'} · ${b.capacity||'-'}인승 · ${b.driver_phone||''}</div>
+            ${b.message?`<div style="font-size:11px;color:#94a3b8;margin-top:3px">"${b.message}"</div>`:''}
+          </div>
+          <div style="text-align:right;flex-shrink:0;margin-left:12px">
+            <div style="font-weight:800;color:#1a3a6b;font-size:15px">${b.bid_price?Math.round(b.bid_price/10000)+'만원':'-'}</div>
+            <div style="margin-top:6px;display:flex;gap:4px;justify-content:flex-end">
+              ${statusBadge(b.status)}
+              ${b.status!=='낙찰'&&b.status!=='탈락'?`<button class="btn btn-yellow btn-sm" onclick="winBid('${b.id}', '${q.id}')">🏆낙찰</button>`:''}
+            </div>
           </div>
         </div>
       </div>`).join('');
@@ -725,6 +758,7 @@ function toggleBidGroup(el) {
 }
 
 async function winBid(bidId, quoteId) {
+  bidId = String(bidId); quoteId = String(quoteId);
   if (!confirm('낙찰 처리하시겠습니까?')) return;
   const ok1 = await api('bus_bids', `id=eq.${bidId}`, 'PATCH', {status:'낙찰'});
   const ok2 = await api('bus_bids', `quote_id=eq.${quoteId}&id=neq.${bidId}`, 'PATCH', {status:'탈락'});
