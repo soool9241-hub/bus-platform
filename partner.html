@@ -1,444 +1,705 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>파트너 등록 — 버스대절</title>
-  <meta name="description" content="버스대절 플랫폼에 파트너 버스 업체로 등록하세요. 더 많은 고객을 만나보세요.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>버스콜 전북 파트너 등록</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
       --navy: #1a3a6b;
-      --navy-dark: #112850;
-      --navy-light: #2a5298;
+      --navy-light: #2a4f8f;
       --orange: #ff6b35;
-      --orange-dark: #e55a26;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-400: #94a3b8;
-      --gray-600: #475569;
-      --gray-800: #1e293b;
+      --orange-light: #ff8a5b;
+      --bg: #f5f7fa;
       --white: #ffffff;
-      --green: #10b981;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
-      --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
-      --shadow-lg: 0 8px 32px rgba(0,0,0,0.16);
+      --gray: #6b7280;
+      --gray-light: #e5e7eb;
+      --text: #1f2937;
       --radius: 12px;
+      --shadow: 0 4px 24px rgba(26,58,107,0.10);
     }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
-      background: var(--gray-50); color: var(--gray-800); line-height: 1.6;
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* ── NAV ── */
-    nav {
-      background: var(--navy); padding: 0 24px; height: 64px;
-      display: flex; align-items: center; justify-content: space-between;
-      box-shadow: var(--shadow-md);
-    }
-    .nav-logo { font-size: 1.4rem; font-weight: 900; color: white; text-decoration: none; }
-    .nav-logo span { color: var(--orange); }
-    .nav-back {
-      color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.9rem;
-      display: flex; align-items: center; gap: 6px;
-      padding: 8px 14px; border-radius: 8px;
-      transition: all .2s; border: 1.5px solid rgba(255,255,255,0.25);
-    }
-    .nav-back:hover { background: rgba(255,255,255,0.1); color: white; }
-
-    /* ── HERO ── */
-    .partner-hero {
-      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
-      padding: 64px 24px 80px;
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff;
       text-align: center;
+      padding: 36px 20px 28px;
     }
-    .partner-hero h1 {
-      font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: white;
-      margin-bottom: 12px; line-height: 1.2;
+    header .badge {
+      display: inline-block;
+      background: var(--orange);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
-    .partner-hero h1 span { color: var(--orange); }
-    .partner-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.75); max-width: 540px; margin: 0 auto; }
+    header h1 {
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: clamp(14px, 3vw, 17px);
+      opacity: 0.85;
+      font-weight: 400;
+    }
 
-    /* ── BENEFITS ── */
-    .benefits-section {
-      max-width: 1000px; margin: -40px auto 0; padding: 0 24px 60px;
-      position: relative; z-index: 1;
+    /* ── Main container ── */
+    main {
+      flex: 1;
+      max-width: 600px;
+      width: 100%;
+      margin: 32px auto 48px;
+      padding: 0 16px;
     }
-    .benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
-    .benefit-card {
-      background: white; border-radius: var(--radius); padding: 24px 20px;
-      box-shadow: var(--shadow-md); text-align: center;
-    }
-    .benefit-icon { font-size: 2.2rem; margin-bottom: 12px; }
-    .benefit-title { font-size: 0.97rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
-    .benefit-desc { font-size: 0.87rem; color: var(--gray-600); }
 
-    /* ── FORM ── */
-    .form-wrapper { max-width: 680px; margin: 0 auto; padding: 0 24px 80px; }
-    .form-card {
-      background: white; border-radius: 16px;
-      box-shadow: var(--shadow-lg); overflow: hidden;
+    /* ── Step bar ── */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 28px;
+      gap: 0;
     }
-    .form-card-header {
-      background: var(--navy); padding: 28px 36px;
+    .step-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
     }
-    .form-card-header h2 { font-size: 1.3rem; font-weight: 900; color: white; margin-bottom: 4px; }
-    .form-card-header p { font-size: 0.88rem; color: rgba(255,255,255,0.7); }
-    .form-card-body { padding: 36px; }
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      width: 100%;
+      height: 3px;
+      background: var(--gray-light);
+      z-index: 0;
+      transition: background 0.4s;
+    }
+    .step-item.done:not(:last-child)::after,
+    .step-item.active:not(:last-child)::after {
+      background: var(--orange);
+    }
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid var(--gray-light);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray);
+      position: relative;
+      z-index: 1;
+      transition: all 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    .step-item.active .step-circle {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 0 0 5px rgba(255,107,53,0.18);
+      transform: scale(1.12);
+    }
+    .step-item.done .step-circle {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: #fff;
+    }
+    .step-item.done .step-circle::after {
+      content: '✓';
+    }
+    .step-item.done .step-circle span { display: none; }
+    .step-label {
+      margin-top: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray);
+      white-space: nowrap;
+      transition: color 0.3s;
+    }
+    .step-item.active .step-label { color: var(--orange); }
+    .step-item.done .step-label { color: var(--navy); }
 
-    .form-section { margin-bottom: 28px; }
-    .form-section-title {
-      font-size: 0.82rem; font-weight: 800; color: var(--navy);
-      text-transform: uppercase; letter-spacing: 0.5px;
-      margin-bottom: 16px; padding-bottom: 10px;
-      border-bottom: 2px solid var(--gray-100);
-      display: flex; align-items: center; gap: 8px;
+    /* ── Card ── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 28px;
     }
-    .form-group { margin-bottom: 16px; }
-    .form-group label {
-      display: block; font-size: 0.88rem; font-weight: 700;
-      color: var(--gray-800); margin-bottom: 6px;
+    @media (max-width: 480px) {
+      .card { padding: 24px 18px; }
     }
-    .form-group label .req { color: var(--orange); }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 12px 14px;
-      border: 1.5px solid var(--gray-200); border-radius: 8px;
-      font-size: 0.95rem; font-family: inherit; color: var(--gray-800);
-      outline: none; transition: border-color .2s, box-shadow .2s;
-      background: white;
-    }
-    .form-group textarea { resize: vertical; min-height: 80px; }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-      border-color: var(--navy); box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
-    }
-    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--gray-400); }
 
-    /* ── BUS CHECKBOXES ── */
-    .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; }
-    .checkbox-label {
-      display: flex; align-items: center; gap: 8px;
-      padding: 9px 16px; border: 1.5px solid var(--gray-200); border-radius: 8px;
-      cursor: pointer; transition: all .2s; font-size: 0.9rem;
+    .step-panel { display: none; }
+    .step-panel.active { display: block; animation: fadeUp 0.35s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-title .icon {
+      width: 32px; height: 32px;
+      background: rgba(255,107,53,0.12);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    /* ── Form fields ── */
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .field label .req {
+      color: var(--orange);
+      margin-left: 2px;
+    }
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="email"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1.5px solid var(--gray-light);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
+      background: #fff;
+    }
+    .field textarea { resize: vertical; min-height: 80px; }
+
+    /* Checkbox group */
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      background: #f5f7fa;
+      border: 1.5px solid var(--gray-light);
+      border-radius: 8px;
+      padding: 8px 14px;
+      transition: all 0.2s;
       user-select: none;
     }
-    .checkbox-label:hover { border-color: var(--navy); background: var(--gray-50); }
-    .checkbox-label input[type="checkbox"] { accent-color: var(--navy); width: 16px; height: 16px; }
-    .checkbox-label.checked { border-color: var(--navy); background: rgba(26,58,107,0.05); color: var(--navy); font-weight: 700; }
-
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-
-    .submit-btn {
-      width: 100%; padding: 16px;
-      background: var(--orange); color: white;
-      border: none; border-radius: 10px;
-      font-size: 1.05rem; font-weight: 800; cursor: pointer;
-      transition: all .2s; font-family: inherit;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+    .checkbox-group input[type="checkbox"] { display: none; }
+    .checkbox-group input[type="checkbox"]:checked + span {
+      color: var(--orange);
+      font-weight: 700;
     }
-    .submit-btn:hover { background: var(--orange-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,107,53,0.35); }
-    .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+    .checkbox-group label:has(input:checked) {
+      border-color: var(--orange);
+      background: rgba(255,107,53,0.07);
+    }
+    .checkbox-group label .check-icon {
+      width: 16px; height: 16px;
+      border: 2px solid var(--gray-light);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-size: 10px;
+    }
+    .checkbox-group label:has(input:checked) .check-icon {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    /* Radio group */
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      background: #f5f7fa;
+      border: 1.5px solid var(--gray-light);
+      border-radius: 8px;
+      padding: 8px 14px;
+      transition: all 0.2s;
+    }
+    .radio-group input[type="radio"] { display: none; }
+    .radio-group label:has(input:checked) {
+      border-color: var(--navy);
+      background: rgba(26,58,107,0.06);
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-prev {
+      background: var(--gray-light);
+      color: var(--gray);
+    }
+    .btn-prev:hover { background: #d1d5db; }
+    .btn-next {
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255,107,53,0.35);
+    }
+    .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,107,53,0.45); }
+    .btn-next:active { transform: translateY(0); }
+    .btn-next:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── Success ── */
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 20px 0 10px;
+      animation: fadeUp 0.4s ease;
+    }
+    .success-panel.active { display: block; }
+    .success-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 24px rgba(255,107,53,0.35);
+      animation: pop 0.5s cubic-bezier(.4,0,.2,1) 0.1s both;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      80% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-panel h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+    .success-panel p {
+      font-size: 15px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+    .success-panel .highlight {
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    /* ── Error msg ── */
+    .err-msg {
+      color: #e53e3e;
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+    .field.error input,
+    .field.error select,
+    .field.error textarea {
+      border-color: #e53e3e;
+    }
+    .field.error .err-msg { display: block; }
+
+    /* ── Hint row ── */
+    .hint { font-size: 12px; color: var(--gray); margin-top: 5px; }
+
+    /* ── Loading spinner ── */
     .spinner {
-      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4);
-      border-top-color: white; border-radius: 50%;
-      animation: spin .7s linear infinite; display: none;
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── SUCCESS ── */
-    .success-card {
-      display: none; text-align: center; padding: 60px 36px;
-    }
-    .success-icon-wrap {
-      width: 80px; height: 80px; border-radius: 50%;
-      background: rgba(16,185,129,0.12); color: var(--green);
-      font-size: 2.2rem; display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 24px;
-    }
-    .success-card h2 { font-size: 1.4rem; font-weight: 900; color: var(--gray-800); margin-bottom: 10px; }
-    .success-card p { font-size: 0.95rem; color: var(--gray-600); line-height: 1.7; margin-bottom: 28px; }
-    .success-back {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--navy); color: white;
-      padding: 13px 28px; border-radius: 10px;
-      text-decoration: none; font-weight: 700; font-size: 0.95rem;
-      transition: all .2s;
-    }
-    .success-back:hover { background: var(--navy-dark); transform: translateY(-1px); }
-
-    /* ── FOOTER ── */
-    footer {
-      background: var(--gray-800); color: rgba(255,255,255,0.55);
-      padding: 32px 24px; text-align: center;
-      font-size: 0.85rem;
-    }
-    footer a { color: rgba(255,255,255,0.55); text-decoration: none; }
-    footer a:hover { color: white; }
-
-    @media (max-width: 700px) {
-      .benefits-grid { grid-template-columns: 1fr; }
-      .form-row-2 { grid-template-columns: 1fr; }
-      .form-card-body { padding: 24px 20px; }
-    }
   </style>
 </head>
 <body>
 
-<nav>
-  <a href="index.html" class="nav-logo">버스<span>대절</span></a>
-  <a href="index.html" class="nav-back">← 메인으로</a>
-</nav>
+<header>
+  <div class="badge">🚌 파트너 모집 중</div>
+  <h1>버스콜 전북 파트너 등록</h1>
+  <p>지금 등록하고 매달 추가 수익을!</p>
+</header>
 
-<div class="partner-hero">
-  <h1>버스 업체 파트너 등록<br><span>더 많은 고객을 만나보세요</span></h1>
-  <p>전국에서 버스 대절을 찾는 고객들에게 업체를 소개하세요. 등록 무료.</p>
-</div>
-
-<div class="benefits-section">
-  <div class="benefits-grid">
-    <div class="benefit-card">
-      <div class="benefit-icon">📢</div>
-      <div class="benefit-title">무료 홍보</div>
-      <div class="benefit-desc">플랫폼 등록 비용 0원. 예약이 성사될 때만 수수료 발생.</div>
+<main>
+  <!-- Step bar -->
+  <div class="step-bar" id="stepBar">
+    <div class="step-item active" id="si1">
+      <div class="step-circle"><span>1</span></div>
+      <div class="step-label">기본정보</div>
     </div>
-    <div class="benefit-card">
-      <div class="benefit-icon">📈</div>
-      <div class="benefit-title">매출 증대</div>
-      <div class="benefit-desc">월 평균 신규 견적 50+ 건. 빈차 없이 꽉 채워 운행하세요.</div>
+    <div class="step-item" id="si2">
+      <div class="step-circle"><span>2</span></div>
+      <div class="step-label">차량정보</div>
     </div>
-    <div class="benefit-card">
-      <div class="benefit-icon">⚡</div>
-      <div class="benefit-title">간편한 운영</div>
-      <div class="benefit-desc">견적 요청 → 수락 → 운행까지 모든 절차를 플랫폼이 지원.</div>
+    <div class="step-item" id="si3">
+      <div class="step-circle"><span>3</span></div>
+      <div class="step-label">운행정보</div>
     </div>
   </div>
-</div>
 
-<div class="form-wrapper">
-  <div class="form-card">
-    <div class="form-card-header">
-      <h2>파트너 등록 신청</h2>
-      <p>아래 정보를 입력하시면 담당자가 검토 후 연락드립니다</p>
+  <!-- Card -->
+  <div class="card">
+
+    <!-- Step 1 -->
+    <div class="step-panel active" id="panel1">
+      <div class="panel-title">
+        <div class="icon">👤</div>
+        기본 정보 입력
+      </div>
+
+      <div class="field" id="f-name">
+        <label>담당자명 <span class="req">*</span></label>
+        <input type="text" id="name" placeholder="홍길동" />
+        <div class="err-msg">담당자명을 입력해주세요.</div>
+      </div>
+
+      <div class="field" id="f-phone">
+        <label>연락처 <span class="req">*</span></label>
+        <input type="tel" id="phone" placeholder="010-0000-0000" />
+        <div class="err-msg">연락처를 입력해주세요.</div>
+      </div>
+
+      <div class="field">
+        <label>이메일</label>
+        <input type="email" id="email" placeholder="example@email.com" />
+      </div>
+
+      <div class="field">
+        <label>업체명</label>
+        <input type="text" id="company" placeholder="(주)버스콜운수" />
+      </div>
+
+      <div class="field">
+        <label>사업자번호</label>
+        <input type="text" id="bizno" placeholder="000-00-00000" />
+        <div class="hint">개인 기사의 경우 생략 가능</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-next" onclick="goNext(1)">다음 단계 →</button>
+      </div>
     </div>
 
-    <div id="partnerFormBody" class="form-card-body">
-      <!-- 업체 기본 정보 -->
-      <div class="form-section">
-        <div class="form-section-title">🏢 업체 기본 정보</div>
-        <div class="form-group">
-          <label for="companyName">업체명 <span class="req">*</span></label>
-          <input type="text" id="companyName" placeholder="예) 한국고속관광" required>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="contactPerson">담당자 이름 <span class="req">*</span></label>
-            <input type="text" id="contactPerson" placeholder="홍길동" required>
-          </div>
-          <div class="form-group">
-            <label for="contact">연락처 <span class="req">*</span></label>
-            <input type="tel" id="contact" placeholder="010-0000-0000" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="email">이메일</label>
-          <input type="email" id="email" placeholder="example@company.com">
+    <!-- Step 2 -->
+    <div class="step-panel" id="panel2">
+      <div class="panel-title">
+        <div class="icon">🚌</div>
+        차량 정보 입력
+      </div>
+
+      <div class="field">
+        <label>버스 종류 <span style="font-weight:400;color:var(--gray);font-size:12px;">(복수 선택 가능)</span></label>
+        <div class="checkbox-group" id="busTypes">
+          <label><input type="checkbox" value="25인승" /><div class="check-icon">✓</div><span>25인승</span></label>
+          <label><input type="checkbox" value="45인승" /><div class="check-icon">✓</div><span>45인승</span></label>
+          <label><input type="checkbox" value="우등버스" /><div class="check-icon">✓</div><span>우등버스</span></label>
+          <label><input type="checkbox" value="리무진" /><div class="check-icon">✓</div><span>리무진</span></label>
         </div>
       </div>
 
-      <!-- 보유 버스 -->
-      <div class="form-section">
-        <div class="form-section-title">🚌 보유 버스 정보</div>
-        <div class="form-group">
-          <label>보유 버스 종류 <span class="req">*</span></label>
-          <div class="checkbox-group" id="busTypeGroup">
-            <label class="checkbox-label" onclick="toggleCheck(this)">
-              <input type="checkbox" value="25인승 미니버스"> 25인승 미니버스
-            </label>
-            <label class="checkbox-label" onclick="toggleCheck(this)">
-              <input type="checkbox" value="28인승 미니버스"> 28인승 미니버스
-            </label>
-            <label class="checkbox-label" onclick="toggleCheck(this)">
-              <input type="checkbox" value="45인승 대형버스"> 45인승 대형버스
-            </label>
-            <label class="checkbox-label" onclick="toggleCheck(this)">
-              <input type="checkbox" value="우등버스"> 우등버스
-            </label>
-            <label class="checkbox-label" onclick="toggleCheck(this)">
-              <input type="checkbox" value="리무진버스"> 리무진버스
-            </label>
-          </div>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="busCount">총 보유 대수 <span class="req">*</span></label>
-            <select id="busCount" required>
-              <option value="">선택하세요</option>
-              <option value="1~3대">1~3대</option>
-              <option value="4~10대">4~10대</option>
-              <option value="11~30대">11~30대</option>
-              <option value="31대 이상">31대 이상</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="licenseType">면허 종류</label>
-            <select id="licenseType">
-              <option value="">선택하세요</option>
-              <option value="전세버스">전세버스</option>
-              <option value="노선버스">노선버스</option>
-              <option value="특수여객">특수여객</option>
-            </select>
-          </div>
+      <div class="field">
+        <label>보유 대수</label>
+        <input type="number" id="busCount" placeholder="1" min="1" />
+      </div>
+
+      <div class="field">
+        <label>차량 번호</label>
+        <input type="text" id="plateNumber" placeholder="전북 12가 3456" />
+      </div>
+
+      <div class="field">
+        <label>차량 연식</label>
+        <input type="number" id="busYear" placeholder="2020" min="1990" max="2025" />
+      </div>
+
+      <div class="field">
+        <label>면허 종류</label>
+        <div class="radio-group" id="licenseType">
+          <label><input type="radio" name="license" value="1종대형" /><span>🪪 1종 대형</span></label>
+          <label><input type="radio" name="license" value="버스운전자격증" /><span>📋 버스운전자격증</span></label>
         </div>
       </div>
 
-      <!-- 운행 지역 -->
-      <div class="form-section">
-        <div class="form-section-title">📍 운행 지역</div>
-        <div class="form-group">
-          <label>주요 운행 지역 <span class="req">*</span> (복수 선택 가능)</label>
-          <div class="checkbox-group" id="regionGroup">
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="서울·경기"> 서울·경기</label>
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="강원"> 강원</label>
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="충청"> 충청</label>
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="전라"> 전라</label>
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="경상"> 경상</label>
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="부산"> 부산</label>
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="제주"> 제주</label>
-            <label class="checkbox-label" onclick="toggleCheck(this)"><input type="checkbox" value="전국"> 전국</label>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="baseLocation">차고지(거점) 위치</label>
-          <input type="text" id="baseLocation" placeholder="예) 경기도 화성시">
+      <div class="btn-row">
+        <button class="btn btn-prev" onclick="goPrev(2)">← 이전</button>
+        <button class="btn btn-next" onclick="goNext(2)">다음 단계 →</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-panel" id="panel3">
+      <div class="panel-title">
+        <div class="icon">🗺️</div>
+        운행 정보 입력
+      </div>
+
+      <div class="field" id="f-garage">
+        <label>차고지 위치 <span class="req">*</span></label>
+        <input type="text" id="garage" placeholder="전북 전주시 완산구 ..." />
+        <div class="err-msg">차고지 위치를 입력해주세요.</div>
+      </div>
+
+      <div class="field">
+        <label>운행 가능 지역 <span style="font-weight:400;color:var(--gray);font-size:12px;">(복수 선택)</span></label>
+        <div class="checkbox-group" id="regions">
+          <label><input type="checkbox" value="전북" /><div class="check-icon">✓</div><span>전북</span></label>
+          <label><input type="checkbox" value="전남" /><div class="check-icon">✓</div><span>전남</span></label>
+          <label><input type="checkbox" value="충청" /><div class="check-icon">✓</div><span>충청</span></label>
+          <label><input type="checkbox" value="경기" /><div class="check-icon">✓</div><span>경기</span></label>
+          <label><input type="checkbox" value="전국" /><div class="check-icon">✓</div><span>전국</span></label>
         </div>
       </div>
 
-      <!-- 추가 정보 -->
-      <div class="form-section">
-        <div class="form-section-title">📝 추가 정보</div>
-        <div class="form-group">
-          <label for="extraInfo">업체 소개 / 특이사항</label>
-          <textarea id="extraInfo" placeholder="특기사항, 운행 가능 서비스, 특별 장비 등을 자유롭게 입력해주세요."></textarea>
-        </div>
+      <div class="field">
+        <label>km당 단가 (원)</label>
+        <input type="number" id="pricePerKm" placeholder="예: 1500" min="0" />
       </div>
 
-      <button class="submit-btn" id="submitBtn" onclick="submitPartner()">
-        <div class="spinner" id="spinner"></div>
-        <span id="btnText">파트너 등록 신청 →</span>
-      </button>
+      <div class="field">
+        <label>최소 요금 (원)</label>
+        <input type="number" id="minFare" placeholder="예: 50000" min="0" />
+      </div>
 
-      <p style="text-align:center; font-size:0.83rem; color:var(--gray-400); margin-top: 16px;">
-        신청 후 1~2 영업일 내 담당자가 연락드립니다
+      <div class="field">
+        <label>특이사항</label>
+        <textarea id="notes" placeholder="운행 시 참고사항, 제한 사항 등 자유롭게 입력해주세요."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-prev" onclick="goPrev(3)">← 이전</button>
+        <button class="btn btn-next" id="submitBtn" onclick="submitForm()">등록 완료 🎉</button>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div class="success-panel" id="successPanel">
+      <div class="success-icon">🎉</div>
+      <h2>등록 완료!</h2>
+      <p>
+        <span class="highlight">담당자가 1일 이내 연락드립니다.</span><br /><br />
+        버스콜 전북 파트너로 신청해주셔서 감사합니다.<br />
+        곧 추가 수익의 기회가 찾아올 거예요! 🚌
       </p>
     </div>
 
-    <!-- SUCCESS -->
-    <div class="success-card" id="successCard">
-      <div class="success-icon-wrap">✅</div>
-      <h2>등록 신청이 완료됐습니다!</h2>
-      <p>담당자가 1~2 영업일 내에 연락드릴 예정입니다.<br>입력하신 연락처로 검토 결과를 안내해드립니다.</p>
-      <a href="index.html" class="success-back">← 메인으로 돌아가기</a>
-    </div>
   </div>
-</div>
-
-<footer>
-  <p><a href="index.html">버스대절</a> | 파트너 문의: <a href="mailto:partner@busdaejul.kr">partner@busdaejul.kr</a></p>
-  <p style="margin-top:8px">© 2024 버스대절. All rights reserved.</p>
-</footer>
+</main>
 
 <script>
   const SUPABASE_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
 
-  function toggleCheck(label) {
-    // Defer to allow checkbox state to update
-    setTimeout(() => {
-      const cb = label.querySelector('input[type="checkbox"]');
-      if (cb.checked) {
-        label.classList.add('checked');
-      } else {
-        label.classList.remove('checked');
-      }
-    }, 0);
+  let currentStep = 1;
+
+  function setStep(step) {
+    [1, 2, 3].forEach(i => {
+      const si = document.getElementById('si' + i);
+      const panel = document.getElementById('panel' + i);
+      si.classList.remove('active', 'done');
+      panel.classList.remove('active');
+      if (i < step) si.classList.add('done');
+      else if (i === step) { si.classList.add('active'); panel.classList.add('active'); }
+    });
+    currentStep = step;
   }
 
   function getChecked(groupId) {
-    return Array.from(document.querySelectorAll(`#${groupId} input:checked`))
-      .map(i => i.value).join(', ');
+    return [...document.querySelectorAll(`#${groupId} input[type="checkbox"]:checked`)].map(c => c.value);
   }
 
-  async function submitPartner() {
-    const companyName = document.getElementById('companyName').value.trim();
-    const contactPerson = document.getElementById('contactPerson').value.trim();
-    const contact = document.getElementById('contact').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const busTypes = getChecked('busTypeGroup');
-    const busCount = document.getElementById('busCount').value;
-    const licenseType = document.getElementById('licenseType').value;
-    const regions = getChecked('regionGroup');
-    const baseLocation = document.getElementById('baseLocation').value.trim();
-    const extraInfo = document.getElementById('extraInfo').value.trim();
+  function getRadio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : null;
+  }
 
-    if (!companyName || !contactPerson || !contact) {
-      alert('업체명, 담당자 이름, 연락처는 필수 입력 항목입니다.');
-      return;
+  function clearError(fieldId) {
+    const f = document.getElementById(fieldId);
+    if (f) f.classList.remove('error');
+  }
+
+  function setError(fieldId) {
+    const f = document.getElementById(fieldId);
+    if (f) f.classList.add('error');
+  }
+
+  function goNext(from) {
+    if (from === 1) {
+      let ok = true;
+      clearError('f-name'); clearError('f-phone');
+      if (!document.getElementById('name').value.trim()) { setError('f-name'); ok = false; }
+      if (!document.getElementById('phone').value.trim()) { setError('f-phone'); ok = false; }
+      if (!ok) return;
+      setStep(2);
+    } else if (from === 2) {
+      setStep(3);
     }
-    if (!busTypes) {
-      alert('보유 버스 종류를 하나 이상 선택해주세요.');
-      return;
-    }
-    if (!busCount) {
-      alert('총 보유 대수를 선택해주세요.');
-      return;
-    }
-    if (!regions) {
-      alert('운행 지역을 하나 이상 선택해주세요.');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goPrev(from) {
+    setStep(from - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function submitForm() {
+    clearError('f-garage');
+    if (!document.getElementById('garage').value.trim()) {
+      setError('f-garage');
       return;
     }
 
     const btn = document.getElementById('submitBtn');
-    const spinner = document.getElementById('spinner');
-    const btnText = document.getElementById('btnText');
     btn.disabled = true;
-    spinner.style.display = 'block';
-    btnText.textContent = '처리 중...';
+    btn.innerHTML = '<span class="spinner"></span>등록 중...';
+
+    const payload = {
+      name:         document.getElementById('name').value.trim(),
+      phone:        document.getElementById('phone').value.trim(),
+      email:        document.getElementById('email').value.trim() || null,
+      company:      document.getElementById('company').value.trim() || null,
+      biz_number:   document.getElementById('bizno').value.trim() || null,
+      bus_types:    getChecked('busTypes'),
+      bus_count:    parseInt(document.getElementById('busCount').value) || null,
+      plate_number: document.getElementById('plateNumber').value.trim() || null,
+      bus_year:     parseInt(document.getElementById('busYear').value) || null,
+      license_type: getRadio('license'),
+      garage_location: document.getElementById('garage').value.trim(),
+      service_regions: getChecked('regions'),
+      price_per_km: parseInt(document.getElementById('pricePerKm').value) || null,
+      min_fare:     parseInt(document.getElementById('minFare').value) || null,
+      notes:        document.getElementById('notes').value.trim() || null,
+      status:       'pending',
+      created_at:   new Date().toISOString(),
+    };
 
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/bus_partner_list`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/bus_drivers`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'apikey': SUPABASE_KEY,
           'Authorization': `Bearer ${SUPABASE_KEY}`,
-          'Prefer': 'return=representation'
+          'Prefer': 'return=minimal',
         },
-        body: JSON.stringify({
-          company_name: companyName,
-          contact_person: contactPerson,
-          contact,
-          email,
-          bus_types: `${busTypes} (${busCount})`,
-          license_type: licenseType,
-          regions,
-          base_location: baseLocation,
-          extra_info: extraInfo
-        })
+        body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
 
-      document.getElementById('partnerFormBody').style.display = 'none';
-      document.getElementById('successCard').style.display = 'block';
+      // Show success
+      [1,2,3].forEach(i => {
+        document.getElementById('panel' + i).classList.remove('active');
+        const si = document.getElementById('si' + i);
+        si.classList.remove('active');
+        si.classList.add('done');
+      });
+      document.getElementById('stepBar').style.display = 'none';
+      document.getElementById('successPanel').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
     } catch (e) {
-      console.error(e);
-      alert('오류가 발생했습니다. 잠시 후 다시 시도하거나 직접 문의해 주세요.\n📧 partner@busdaejul.kr');
+      alert('등록 중 오류가 발생했습니다.\n' + e.message);
       btn.disabled = false;
-      spinner.style.display = 'none';
-      btnText.textContent = '파트너 등록 신청 →';
+      btn.innerHTML = '등록 완료 🎉';
     }
   }
+
+  // Auto-format phone
+  document.getElementById('phone').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '');
+    if (v.length <= 3) this.value = v;
+    else if (v.length <= 7) this.value = v.slice(0,3) + '-' + v.slice(3);
+    else this.value = v.slice(0,3) + '-' + v.slice(3,7) + '-' + v.slice(7,11);
+  });
+
+  // Auto-format biz number
+  document.getElementById('bizno').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '');
+    if (v.length <= 3) this.value = v;
+    else if (v.length <= 5) this.value = v.slice(0,3) + '-' + v.slice(3);
+    else this.value = v.slice(0,3) + '-' + v.slice(3,5) + '-' + v.slice(5,10);
+  });
 </script>
 </body>
 </html>
