@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>뛰뛰빵빵 버스콜 - 기사용</title>
+<title>뛰뛰빵빵 버스콜
+기사전용앱 - 기사용</title>
 <style>
   :root {
     --brand: #F5C518;
@@ -1188,7 +1189,8 @@
       <!-- OFF screen -->
       <div class="off-screen" id="offScreen">
         <div style="font-size:64px;margin-bottom:16px">🚌</div>
-        <div style="font-size:22px;font-weight:900;color:#333;margin-bottom:8px">뛰뛰빵빵 버스콜</div>
+        <div style="font-size:22px;font-weight:900;color:#333;margin-bottom:8px">뛰뛰빵빵 버스콜
+기사전용앱</div>
         <div style="font-size:14px;color:#999;margin-bottom:32px">검증된 기사, 24시간 최적 매칭</div>
         <div style="background:#f8f8f8;border-radius:16px;padding:24px;width:100%;max-width:300px;text-align:center">
           <div style="font-size:13px;color:#666;margin-bottom:12px">콜 받기를 시작하세요</div>
@@ -1430,10 +1432,11 @@ async function doLogin() {
       document.getElementById('loginError').textContent = '심사 중입니다. 승인 후 로그인 가능합니다.';
       return;
     }
-    if (d.status !== '활성') {
-      document.getElementById('loginError').textContent = '로그인이 허용되지 않은 계정입니다.';
+    if (d.status === '반려') {
+      document.getElementById('loginError').textContent = '❌ 반려된 계정입니다. 관리자에게 문의하세요.';
       return;
     }
+    // 활성, 휴무, 휴식 모두 로그인 가능 (ON/OFF는 앱에서 조절)
     driver = d;
     startApp();
   } catch(err) {
