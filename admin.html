@@ -629,7 +629,7 @@ async function loadBids() {
       bidsHtml = scoredBids.map((bid, i) => {
         const pct = Math.round((bid._score / Math.max(maxScore, 1)) * 100);
         return `
-        <div class="bid-card ${i===0?'rank1':''}">
+        <div class="bid-card ${i===0?'rank1':''}" onclick="showDriverDetail('${bid.driver_id||''}','${bid.id}','${q.id}')" style="cursor:pointer;transition:box-shadow .2s" onmouseover="this.style.boxShadow='0 4px 20px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow=''">
           <div class="bid-row">
             <div class="bid-rank ${i===0?'r1':''}">${['🥇','🥈','🥉'][i]||`#${i+1}`}</div>
             <div class="bid-info">
@@ -677,6 +677,97 @@ async function loadBids() {
     </div>`;
   }
   el.innerHTML = html;
+}
+
+
+async function showDriverDetail(driverId, bidId, quoteId) {
+  const popup = document.getElementById('driverDetailPopup');
+  const content = document.getElementById('driverDetailContent');
+  content.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div></div>';
+  popup.style.display = 'flex';
+
+  try {
+    // 기사 정보
+    const drivers = driverId && driverId !== 'undefined' ? 
+      await dbGet('bus_drivers', `id=eq.${driverId}&limit=1`) : [];
+    const driver = drivers && drivers.length ? drivers[0] : null;
+    
+    // 입찰 정보
+    const bids = await dbGet('bus_bids', `id=eq.${bidId}&limit=1`);
+    const bid = bids && bids.length ? bids[0] : null;
+    
+    // 견적 정보
+    const quotes = await dbGet('bus_quote_requests', `id=eq.${quoteId}&limit=1`);
+    const quote = quotes && quotes.length ? quotes[0] : null;
+
+    // 이전 운행 완료 건수
+    const history = driverId && driverId !== 'undefined' ?
+      await dbGet('bus_bookings', `driver_id=eq.${driverId}&status=eq.완료`) : [];
+    const tripCount = history ? history.length : 0;
+
+    content.innerHTML = \`
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="width:64px;height:64px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px">🙋</div>
+        <div style="font-size:20px;font-weight:800;color:#1e293b">\${escHtml(bid?.driver_name||driver?.name||'-')}</div>
+        <div style="font-size:14px;color:#64748b;margin-top:4px">\${escHtml(driver?.company_name||'개인')} · \${escHtml(driver?.bus_type||bid?.bus_type||'-')}</div>
+      </div>
+
+      <!-- 입찰 정보 -->
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;color:#d97706;margin-bottom:10px;text-transform:uppercase">💰 이번 입찰 정보</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px">
+          <div><span style="color:#94a3b8">입찰가</span><br><strong style="font-size:18px;color:#FFB800">\${bid?.bid_price ? (bid.bid_price/10000).toFixed(0)+'만원' : '-'}</strong></div>
+          <div><span style="color:#94a3b8">버스</span><br><strong>\${escHtml(bid?.bus_type||'-')}</strong></div>
+          <div><span style="color:#94a3b8">정원</span><br><strong>\${bid?.capacity||'-'}명</strong></div>
+          <div><span style="color:#94a3b8">상태</span><br><span style="padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;background:\${bid?.status==='낙찰'?'#dcfce7':bid?.status==='탈락'?'#fef2f2':'#eff6ff'};color:\${bid?.status==='낙찰'?'#16a34a':bid?.status==='탈락'?'#dc2626':'#1d4ed8'}">\${bid?.status||'입찰중'}</span></div>
+        </div>
+        \${bid?.message ? \`<div style="margin-top:10px;padding:10px;background:white;border-radius:8px;font-size:13px;color:#475569">"${bid.message}"</div>\` : ''}
+      </div>
+
+      <!-- 기사 상세 정보 -->
+      <div style="background:#f8fafc;border-radius:12px;padding:16px;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:10px;text-transform:uppercase">🚌 기사 정보</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+          <div><span style="color:#94a3b8">연락처</span><br><strong>\${escHtml(driver?.phone||bid?.driver_phone||'-')}</strong></div>
+          <div><span style="color:#94a3b8">이메일</span><br><strong>\${escHtml(driver?.email||'-')}</strong></div>
+          <div><span style="color:#94a3b8">차량번호</span><br><strong>\${escHtml(driver?.bus_number||'-')}</strong></div>
+          <div><span style="color:#94a3b8">면허</span><br><strong>\${escHtml(driver?.license_number||'-')}</strong></div>
+          <div><span style="color:#94a3b8">차고지</span><br><strong>\${escHtml(driver?.base_location||'-')}</strong></div>
+          <div><span style="color:#94a3b8">운행지역</span><br><strong>\${escHtml(driver?.service_regions||'-')}</strong></div>
+          <div><span style="color:#94a3b8">평점</span><br><strong>⭐ \${driver?.rating||'5.0'}</strong></div>
+          <div><span style="color:#94a3b8">이전 완료</span><br><strong>\${tripCount}건</strong></div>
+        </div>
+        \${driver?.memo ? \`<div style="margin-top:10px;padding:8px;background:white;border-radius:8px;font-size:12px;color:#64748b">📝 \${escHtml(driver.memo)}</div>\` : ''}
+      </div>
+
+      <!-- 견적 요약 -->
+      \${quote ? \`
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin-bottom:20px;font-size:13px">
+        <div style="font-size:11px;font-weight:700;color:#16a34a;margin-bottom:8px;text-transform:uppercase">📋 요청 견적</div>
+        <div>\${escHtml(quote.departure||'-')} → \${escHtml(quote.destination||'-')}</div>
+        <div style="color:#64748b;margin-top:4px">\${quote.date||'-'} · \${quote.passengers||'-'}명 · \${escHtml(quote.purpose||'-')}</div>
+        \${quote.budget_max ? \`<div style="color:#16a34a;font-weight:700;margin-top:4px">고객 예산: \${(quote.budget_max/10000).toFixed(0)}만원</div>\` : ''}
+      </div>
+      \` : ''}
+
+      <!-- 액션 버튼 -->
+      \${bid?.status !== '낙찰' ? \`
+      <button onclick="closeDriverPopup();selectBid('\${bidId}','\${quoteId}','\${driverId}',\${bid?.bid_price||0},['\${bidId}'])" 
+        style="width:100%;padding:14px;background:#FFB800;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;color:#1a3a6b">
+        🏆 이 기사로 낙찰하기
+      </button>
+      \` : \`
+      <div style="text-align:center;padding:12px;background:#dcfce7;border-radius:12px;color:#16a34a;font-weight:700">✅ 낙찰된 기사입니다</div>
+      \`}
+    \`;
+  } catch(e) {
+    content.innerHTML = '<div style="color:red;text-align:center">정보를 불러오지 못했습니다</div>';
+  }
+}
+
+function closeDriverPopup(event) {
+  if (event && event.target !== document.getElementById('driverDetailPopup')) return;
+  document.getElementById('driverDetailPopup').style.display = 'none';
 }
 
 async function selectBid(bidId, quoteId, driverId, price, allBidIds) {
