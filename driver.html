@@ -1101,7 +1101,7 @@ function startPolling() {
   pollTimer = setInterval(() => {
     loadNewCalls(true);
     if (currentTab === 'progress') loadProgress();
-  }, 5000);
+  }, 3000); // 3초 폴링으로 단축
 }
 
 async function loadAll() {
@@ -1193,10 +1193,33 @@ async function acceptCall(id, btn) {
   btn.textContent = '처리중...';
 
   try {
-    // Get call details first
+    // 1. 먼저 현재 status 확인 (중복 수락 방지)
     const calls = await sbFetch(`bus_quote_requests?id=eq.${id}&select=*`);
     if (!calls || calls.length === 0) throw new Error('콜 정보를 찾을 수 없습니다');
     const call = calls[0];
+    
+    // 이미 다른 기사가 수락했는지 확인
+    if (call.status !== '접수') {
+      showToast('⚠️ 이미 다른 기사가 수락한 콜입니다');
+      skipCard(id);
+      btn.disabled = false;
+      btn.textContent = '✅ 수락하기';
+      return;
+    }
+
+    // 2. 즉시 status를 '처리중'으로 선점 (다른 기사가 못 가져가게)
+    await sbFetch(`bus_quote_requests?id=eq.${id}&status=eq.접수`, 'PATCH', { status: '처리중' });
+    
+    // 3. 선점 성공 확인 (내가 실제로 바꿨는지)
+    const verify = await sbFetch(`bus_quote_requests?id=eq.${id}&select=status`);
+    if (!verify || verify[0]?.status !== '처리중') {
+      showToast('⚠️ 다른 기사가 먼저 수락했습니다. 다음 콜을 기다려주세요.');
+      skipCard(id);
+      btn.disabled = false;
+      btn.textContent = '✅ 수락하기';
+      loadNewCalls(false);
+      return;
+    }
 
     // 예약 먼저 생성 (성공해야만 status 변경)
     const booking = {
@@ -1214,8 +1237,7 @@ async function acceptCall(id, btn) {
     const bookingResult = await sbFetch('bus_bookings', 'POST', booking);
     if (!bookingResult) throw new Error('예약 생성 실패');
 
-    // 예약 성공 후에만 견적 상태 변경
-    await sbFetch(`bus_quote_requests?id=eq.${id}`, 'PATCH', { status: '처리중' });
+    // (status는 이미 위에서 처리중으로 변경됨)
 
     // Show popup
     const phone = call.phone || call.customer_phone || call.contact || '연락처 없음';
