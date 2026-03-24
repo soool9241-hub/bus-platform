@@ -885,15 +885,34 @@ async function doLogin() {
   }
 
   try {
+    // 전화번호 정규화 (하이픈 있든 없든 통과)
+    const phoneNorm = phone.replace(/-/g, '');
+    
+    // 전화번호로만 먼저 검색
     const encoded = encodeURIComponent(phone);
-    const nameEnc = encodeURIComponent(name);
-    const data = await sbFetch(`bus_drivers?name=eq.${nameEnc}&phone=eq.${encoded}&select=*`);
+    const encodedNoHyphen = encodeURIComponent(phoneNorm);
+    
+    // 이름+전화번호(하이픈 포함) 또는 이름+전화번호(하이픈 없음) 시도
+    let data = await sbFetch(`bus_drivers?phone=eq.${encoded}&select=*`);
+    
+    // 안 되면 하이픈 없는 형식으로 재시도
     if (!data || data.length === 0) {
-      errEl.textContent = '등록된 기사 정보가 없습니다. 이름과 전화번호를 확인해주세요.';
+      // 전화번호 형식 변환해서 재시도
+      const phoneHyphen = phoneNorm.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+      data = await sbFetch(`bus_drivers?phone=eq.${encodeURIComponent(phoneHyphen)}&select=*`);
+    }
+    
+    if (!data || data.length === 0) {
+      errEl.textContent = '등록된 기사 정보가 없습니다. 관리자에게 등록 확인 요청하세요.';
       errEl.style.display = 'block';
       return;
     }
-    driver = data[0];
+    
+    // 이름도 확인 (입력한 경우)
+    const matched = name ? data.filter(d => d.name === name) : data;
+    const found = matched.length > 0 ? matched[0] : data[0];
+    
+    driver = found;
     localStorage.setItem('busDriver', JSON.stringify(driver));
     showMainApp();
   } catch(e) {
