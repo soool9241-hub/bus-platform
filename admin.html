@@ -128,7 +128,7 @@
   .badge-접수, .badge-견적접수 { background: #dbeafe; color: #1d4ed8; }
   .badge-처리중, .badge-예약확정 { background: #fef9c3; color: #854d0e; }
   .badge-배차완료 { background: #e0f2fe; color: #0369a1; }
-  .badge-운행중 { background: #dcfce7; color: #15803d; }
+  .badge-운행예정 { background: #dcfce7; color: #15803d; }
   .badge-완료 { background: #f0fdf4; color: #16a34a; }
   .badge-취소 { background: #fee2e2; color: #dc2626; }
   .badge-활성 { background: #dcfce7; color: #15803d; }
@@ -610,7 +610,7 @@ async function loadBookings() {
         <th>인원</th><th>버스</th><th>금액</th><th>목적</th><th>상태</th><th>관리</th>
       </tr></thead><tbody>`;
     data.forEach(r => {
-      const statuses = ['견적접수','예약확정','배차완료','운행중','완료','취소'];
+      const statuses = ['견적접수','예약확정','배차완료','운행예정','완료','취소'];
       html += `<tr>
         <td>${fmtDate(r.created_at)}</td>
         <td>${r.departure || '-'} → ${r.destination || '-'}</td>

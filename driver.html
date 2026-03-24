@@ -1341,7 +1341,7 @@ function renderProgress(bookings) {
 }
 
 function getNextStatus(current) {
-  const flow = { '처리중': '배차완료', '배차완료': '운행중', '운행중': '완료' };
+  const flow = { '처리중': '배차완료', '배차완료': '운행예정', '운행예정': '완료' };
   return flow[current] || null;
 }
 
