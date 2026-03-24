@@ -793,8 +793,8 @@
 
 <script>
   // ── Supabase ──
-  const SUPABASE_URL = 'https://zujmishjfpmyjuipncby.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_aoRPuCqwExUo6qSthyPorw_RIO_UiJE';
+  const SUPABASE_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
 
   async function supabaseInsert(table, data) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
@@ -836,7 +836,7 @@
     btnText.textContent = '처리 중...';
 
     try {
-      await supabaseInsert('bus_requests', {
+      await supabaseInsert('bus_quote_requests', {
         departure, destination, date, passengers, contact,
         status: '접수'
       });
