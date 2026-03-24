@@ -1432,11 +1432,19 @@ async function doLogin() {
       document.getElementById('loginError').textContent = '심사 중입니다. 승인 후 로그인 가능합니다.';
       return;
     }
+    if (d.status === '비활성화') {
+      document.getElementById('loginError').textContent = '⛔ 아직 승인되지 않은 계정입니다. 관리자 승인 후 로그인 가능합니다.';
+      return;
+    }
     if (d.status === '반려') {
       document.getElementById('loginError').textContent = '❌ 반려된 계정입니다. 관리자에게 문의하세요.';
       return;
     }
-    // 활성, 휴무, 휴식 모두 로그인 가능 (ON/OFF는 앱에서 조절)
+    if (d.status === '심사중') {
+      document.getElementById('loginError').textContent = '⏳ 심사 중입니다. 승인 후 로그인 가능합니다.';
+      return;
+    }
+    // 활성화, 콜대기, 휴무 → 로그인 가능
     driver = d;
     startApp();
   } catch(err) {
@@ -1579,8 +1587,8 @@ function onToggleChange() {
     startPolling();
     // DB 상태 → 활성
     if (driver && driver.id) {
-      sbPatch('bus_drivers', `id=eq.${driver.id}`, {status: '활성'}).catch(()=>{});
-      driver.status = '활성';
+      sbPatch('bus_drivers', `id=eq.${driver.id}`, {status: '콜대기'}).catch(()=>{});
+      driver.status = '콜대기';
     }
   } else {
     statusEl.textContent = 'OFF';

@@ -1061,7 +1061,7 @@ async function loadDrivers() {
     return;
   }
   const cards = data.map(d => {
-    const statusColor = {활성:'#22c55e',심사중:'#FFB800',반려:'#ef4444',휴식:'#94a3b8',휴무:'#6366f1'}[d.status]||'#94a3b8';
+    const statusColor = {활성화:'#22c55e',콜대기:'#22c55e',심사중:'#FFB800',비활성화:'#94a3b8',반려:'#ef4444',휴식:'#94a3b8',휴무:'#6366f1'}[d.status]||'#94a3b8';
     return `
     <div class="driver-card">
       <div class="driver-header" onclick="toggleDriver(${d.id})" style="cursor:pointer">
@@ -1079,11 +1079,15 @@ async function loadDrivers() {
           `:d.status!=='반려'?`
           <div class="toggle-wrap" onclick="event.stopPropagation()">
             <label class="toggle-sw" title="${d.status==='활성'?'OFF (기사 앱에서도 꺼짐)':'ON (기사 앱에서도 켜짐)'}">
-              <input type="checkbox" ${d.status==='활성'?'checked':''} 
-                onchange="toggleDriverStatus(${d.id}, this.checked?'활성':'휴무', event)">
+              <input type="checkbox" ${d.status==='활성화'||d.status==='콜대기'||d.status==='휴무'?'checked':''} 
+                onchange="toggleDriverStatus(${d.id}, this.checked?'활성화':'비활성화', event)">
               <div class="toggle-track"></div>
             </label>
-            <span style="font-size:12px;color:${d.status==='활성'?'#16a34a':d.status==='휴무'?'#6366f1':'#94a3b8'};font-weight:600">${d.status==='활성'?'🟢 활성':d.status==='휴무'?'🟣 휴무':'⚫ 휴식'}</span>
+            <span style="font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;
+      background:${d.status==='콜대기'?'#dcfce7':d.status==='활성화'?'#dbeafe':d.status==='휴무'?'#ede9fe':d.status==='비활성화'?'#f1f5f9':'#fef2f2'};
+      color:${d.status==='콜대기'?'#16a34a':d.status==='활성화'?'#1d4ed8':d.status==='휴무'?'#6366f1':d.status==='비활성화'?'#64748b':'#dc2626'}">
+      ${d.status==='콜대기'?'🟢 콜 대기':d.status==='활성화'?'🔵 활성화':d.status==='휴무'?'😴 휴무':d.status==='비활성화'?'⚫ 비활성화':d.status==='심사중'?'🟡 심사중':'❌ 반려'}
+    </span>
           </div>`:''}
           <span class="driver-arrow" id="arrow-${d.id}" style="font-size:14px;color:#94a3b8;transition:transform .2s">▼</span>
         </div>
@@ -1182,7 +1186,7 @@ async function editDriverModal(id) {
 async function approveDriver(id, e) {
   e.stopPropagation();
   if (!confirm('승인하시겠습니까?')) return;
-  const ok = await api('bus_drivers', `id=eq.${id}`, 'PATCH', {status:'활성'});
+  const ok = await api('bus_drivers', `id=eq.${id}`, 'PATCH', {status:'활성화'});
   if (ok) { toast('승인 완료'); loadDrivers(); } else toast('처리 실패');
 }
 
