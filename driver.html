@@ -1493,6 +1493,71 @@ function switchTab(name, el) {
   if (name === 'contract') loadContract();
 }
 
+
+
+async function loadCustomerDetail(quoteId) {
+  const arr = await sbGet('bus_quote_requests', `id=eq.${quoteId}&limit=1`);
+  if (!Array.isArray(arr) || !arr.length) { alert('고객 정보를 찾을 수 없습니다'); return; }
+  showCustomerDetail(arr[0]);
+}
+
+function showCustomerDetail(bookingData) {
+  const b = typeof bookingData === 'string' ? JSON.parse(bookingData) : bookingData;
+  const el = document.getElementById('customerDetailContent');
+  el.innerHTML = `
+    <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:12px;padding:14px;margin-bottom:16px">
+      <div style="font-size:11px;font-weight:700;color:#856404;margin-bottom:8px;text-transform:uppercase">🔓 낙찰 확정 — 고객 정보 공개</div>
+      <div style="font-size:13px;font-weight:600;color:#333">이 정보는 낙찰 후에만 열람 가능합니다</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="padding:12px;background:#f8f8f8;border-radius:10px">
+        <div style="font-size:11px;color:#999;margin-bottom:4px">담당자</div>
+        <div style="font-size:16px;font-weight:800">${b.manager_name || b.contact_name || '-'}</div>
+      </div>
+      <div style="padding:12px;background:#f8f8f8;border-radius:10px">
+        <div style="font-size:11px;color:#999;margin-bottom:4px">연락처</div>
+        <a href="tel:${(b.contact||'').replace(/-/g,'')}" style="font-size:20px;font-weight:900;color:#F5C518;text-decoration:none">${b.contact || '-'}</a>
+      </div>
+      <div style="padding:12px;background:#f8f8f8;border-radius:10px">
+        <div style="font-size:11px;color:#999;margin-bottom:4px">출발지</div>
+        <div style="font-size:14px;font-weight:700">${b.departure || '-'}</div>
+      </div>
+      <div style="padding:12px;background:#f8f8f8;border-radius:10px">
+        <div style="font-size:11px;color:#999;margin-bottom:4px">도착지</div>
+        <div style="font-size:14px;font-weight:700">${b.destination || '-'}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="padding:12px;background:#f8f8f8;border-radius:10px">
+          <div style="font-size:11px;color:#999;margin-bottom:4px">날짜</div>
+          <div style="font-size:14px;font-weight:700">${b.date || b.pickup_date || '-'}</div>
+        </div>
+        <div style="padding:12px;background:#f8f8f8;border-radius:10px">
+          <div style="font-size:11px;color:#999;margin-bottom:4px">인원</div>
+          <div style="font-size:14px;font-weight:700">${b.passengers || '-'}</div>
+        </div>
+      </div>
+      <div style="padding:12px;background:#f8f8f8;border-radius:10px">
+        <div style="font-size:11px;color:#999;margin-bottom:4px">이동 목적</div>
+        <div style="font-size:14px;font-weight:700">${b.purpose || '-'}</div>
+      </div>
+      ${b.memo ? `<div style="padding:12px;background:#fff3cd;border-radius:10px">
+        <div style="font-size:11px;color:#856404;margin-bottom:4px">메모</div>
+        <div style="font-size:13px">${b.memo}</div>
+      </div>` : ''}
+    </div>
+    <a href="tel:${(b.contact||'').replace(/-/g,'')}" style="display:block;margin-top:16px;padding:16px;background:#F5C518;border-radius:12px;text-align:center;font-size:16px;font-weight:800;color:#333;text-decoration:none">
+      📞 지금 전화하기
+    </a>
+  `;
+  document.getElementById('customerDetailPopup').style.display = 'flex';
+}
+
+function closeCustomerDetail(event) {
+  if (event && event.target !== document.getElementById('customerDetailPopup')) return;
+  document.getElementById('customerDetailPopup').style.display = 'none';
+}
+
+
 // ========== TOGGLE ==========
 function onToggleChange() {
   callToggleOn = document.getElementById('callToggle').checked;
@@ -2083,18 +2148,28 @@ function renderContractList(bids, quoteMap) {
             ↓<br>
             🔵 ${escHtml(q.destination || '-')}
           </div>
-          <span class="awarded-badge">✅ 낙찰</span>
-          <div class="contact-info">
-            📞 ${escHtml(q.contact || '연락처 없음')} (${escHtml(q.manager_name || '고객')})
+          <span class="awarded-badge">✅ 낙찰 — 배차완료</span>
+          
+          <!-- 고객 상세 보기 버튼 -->
+          <button onclick="event.stopPropagation(); showCustomerDetail(${JSON.stringify(q).replace(/'/g,'\\'').replace(/"/g,'&quot;')})"
+            data-q='${JSON.stringify(q).replace(/'/g,"'").replace(/"/g,\'\"\')}'  style="width:100%;padding:12px;background:#fff3cd;border:2px solid #F5C518;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;color:#333;margin:8px 0;display:flex;align-items:center;justify-content:center;gap:8px">
+            👤 고객 상세 정보 열람
+          </button>
+          
+          <div style="display:flex;gap:8px">
+            <a href="tel:${(q.contact||'').replace(/-/g,'')}" 
+              onclick="event.stopPropagation()"
+              style="flex:1;padding:12px;background:#F5C518;border-radius:10px;text-align:center;font-size:14px;font-weight:800;color:#333;text-decoration:none">
+              📞 전화
+            </a>
+            <select class="status-select" onchange="event.stopPropagation(); updateBookingStatus('${bid.id}', this.value)"
+              style="flex:2;padding:10px;border:1px solid #E0E0E0;border-radius:10px;font-size:13px">
+              <option value="">상태 변경</option>
+              <option value="배차완료">배차완료</option>
+              <option value="운행예정">운행예정</option>
+              <option value="완료">✅ 운행완료</option>
+            </select>
           </div>
-          <button class="btn-call" onclick="event.stopPropagation(); window.location.href='tel:${(q.contact||'').replace(/-/g,'')}'"
-            >📞 고객에게 전화</button>
-          <select class="status-select" onchange="event.stopPropagation(); updateBookingStatus('${bid.id}', this.value)">
-            <option value="">상태 변경...</option>
-            <option value="배차완료">배차완료</option>
-            <option value="운행예정">운행예정</option>
-            <option value="완료">완료</option>
-          </select>
         </div>
       `;
     } else {
@@ -2253,5 +2328,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+
+<!-- 고객 상세 정보 팝업 -->
+<div id="customerDetailPopup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px" onclick="closeCustomerDetail(event)">
+  <div style="background:white;border-radius:20px;padding:24px;max-width:400px;width:100%;max-height:80vh;overflow-y:auto" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 style="font-size:17px;font-weight:800;color:#333">👤 고객 상세 정보</h3>
+      <button onclick="closeCustomerDetail()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999">×</button>
+    </div>
+    <div id="customerDetailContent"></div>
+  </div>
+</div>
+
 </body>
 </html>

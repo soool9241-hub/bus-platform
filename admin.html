@@ -759,11 +759,35 @@ function toggleBidGroup(el) {
 
 async function winBid(bidId, quoteId) {
   bidId = String(bidId); quoteId = String(quoteId);
-  if (!confirm('낙찰 처리하시겠습니까?')) return;
+  if (!confirm('낙찰 처리하시겠습니까?\n낙찰 후 기사는 취소할 수 없습니다.')) return;
+  
+  // 1. 입찰 낙찰 처리
   const ok1 = await api('bus_bids', `id=eq.${bidId}`, 'PATCH', {status:'낙찰'});
-  const ok2 = await api('bus_bids', `quote_id=eq.${quoteId}&id=neq.${bidId}`, 'PATCH', {status:'탈락'});
-  const ok3 = await api('bus_quote_requests', `id=eq.${quoteId}`, 'PATCH', {status:'처리중'});
-  if (ok1) { toast('낙찰 처리 완료'); loadBids(); } else toast('처리 실패');
+  // 2. 나머지 입찰 탈락
+  await api('bus_bids', `quote_id=eq.${quoteId}&id=neq.${bidId}`, 'PATCH', {status:'탈락'});
+  // 3. 견적 처리중으로
+  await api('bus_quote_requests', `id=eq.${quoteId}`, 'PATCH', {status:'처리중'});
+  
+  // 4. 낙찰된 입찰 + 견적 정보 가져와서 bus_bookings 자동 생성
+  const bids = await api('bus_bids', `id=eq.${bidId}`);
+  const quotes = await api('bus_quote_requests', `id=eq.${quoteId}`);
+  if (Array.isArray(bids) && bids.length && Array.isArray(quotes) && quotes.length) {
+    const bid = bids[0]; const q = quotes[0];
+    await api('bus_bookings', '', 'POST', {
+      driver_id: bid.driver_id,
+      departure: q.departure,
+      destination: q.destination,
+      pickup_date: q.date,
+      passengers: parseInt((q.passengers||'0').replace(/[^0-9]/g,'')) || 0,
+      purpose: q.purpose,
+      total_amount: bid.bid_price,
+      status: '배차완료',  // 자동으로 배차완료 상태
+      memo: `낙찰 입찰가: ${bid.bid_price?Math.round(bid.bid_price/10000)+'만원':'-'} | 담당자: ${q.manager_name||'-'} | 연락처: ${q.contact||'-'}`
+    });
+  }
+  
+  if (ok1) { toast('✅ 낙찰 완료! 배차완료로 자동 등록됨'); loadBids(); } 
+  else toast('❌ 처리 실패');
 }
 
 async function autoMatch(quoteId, e) {
