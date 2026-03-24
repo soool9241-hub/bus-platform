@@ -712,16 +712,25 @@
     btn.innerHTML = '<span class="spinner"></span>등록 중...';
 
     const payload = {
-      name:          document.getElementById('name').value.trim(),
-      phone:         document.getElementById('phone').value.trim(),
-      company_name:  document.getElementById('company').value.trim() || null,
-      bus_type:      getChecked('busTypes') || null,
-      bus_number:    document.getElementById('plateNumber')?.value.trim() || null,
-      capacity:      parseInt(document.getElementById('busCount')?.value) || null,
-      license_number: getRadio('license') || null,
-      base_location: document.getElementById('garage')?.value.trim() || null,
-      memo:          document.getElementById('notes')?.value.trim() || null,
-      status:        '활성',
+      // 기본 정보
+      name:            document.getElementById('name').value.trim(),
+      phone:           document.getElementById('phone').value.trim(),
+      email:           document.getElementById('email')?.value.trim() || null,
+      company_name:    document.getElementById('company')?.value.trim() || null,
+      biz_number:      document.getElementById('bizNumber')?.value.trim() || null,
+      // 차량 정보
+      bus_type:        getChecked('busTypes') || null,
+      capacity:        parseInt(document.getElementById('busCount')?.value) || null,
+      bus_number:      document.getElementById('plateNumber')?.value.trim() || null,
+      bus_year:        parseInt(document.getElementById('busYear')?.value) || null,
+      license_number:  getRadio('license') || document.getElementById('licenseNumber')?.value.trim() || null,
+      // 운행 정보
+      base_location:   document.getElementById('garage')?.value.trim() || null,
+      service_regions: getChecked('regions') || null,
+      price_per_km:    parseInt(document.getElementById('pricePerKm')?.value) || null,
+      min_price:       parseInt(document.getElementById('minFare')?.value) || null,
+      memo:            document.getElementById('notes')?.value.trim() || null,
+      status:          '활성',
     };
 
     try {
