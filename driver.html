@@ -1084,10 +1084,7 @@ async function acceptCall(id, btn) {
     if (!calls || calls.length === 0) throw new Error('콜 정보를 찾을 수 없습니다');
     const call = calls[0];
 
-    // Update status to 처리중
-    await sbFetch(`bus_quote_requests?id=eq.${id}`, 'PATCH', { status: '처리중' });
-
-    // Create booking (실제 bus_bookings 컬럼에 맞게)
+    // 예약 먼저 생성 (성공해야만 status 변경)
     const booking = {
       driver_id:    driver.id,
       departure:    call.departure || null,
@@ -1097,10 +1094,14 @@ async function acceptCall(id, btn) {
       passengers:   parseInt(call.passengers) || 1,
       purpose:      call.purpose || null,
       status:       '배차완료',
-      memo:         `견적요청 #${id} | 연락처: ${call.contact||'-'}`,
+      memo:         `견적요청ID:${id} | 연락처:${call.contact||'-'}`,
     };
 
-    await sbFetch('bus_bookings', 'POST', booking);
+    const bookingResult = await sbFetch('bus_bookings', 'POST', booking);
+    if (!bookingResult) throw new Error('예약 생성 실패');
+
+    // 예약 성공 후에만 견적 상태 변경
+    await sbFetch(`bus_quote_requests?id=eq.${id}`, 'PATCH', { status: '처리중' });
 
     // Show popup
     const phone = call.phone || call.customer_phone || call.contact || '연락처 없음';
