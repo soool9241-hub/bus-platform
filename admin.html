@@ -565,7 +565,17 @@ async function loadQuotes() {
         <td>${fmtDate(r.created_at)}</td>
         <td>${r.manager_name || '-'}</td>
         <td>${r.contact || '-'}</td>
-        <td>${r.departure || '-'} → ${r.destination || '-'}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap;
+              background:${(r.trip_type||'편도')==='왕복'?'#fef2f2':'#fffbeb'};
+              color:${(r.trip_type||'편도')==='왕복'?'#dc2626':'#d97706'};
+              border:1px solid ${(r.trip_type||'편도')==='왕복'?'#fecaca':'#fde68a'}">
+              ${(r.trip_type||'편도')==='왕복'?'🔄 왕복':'🚌 편도'}
+            </span>
+            <span>${r.departure||'-'} ${(r.trip_type||'편도')==='왕복'?'⇄':'→'} ${r.destination||'-'}</span>
+          </div>
+        </td>
         <td>${r.date || '-'} ${r.departure_time || ''}</td>
         <td>${r.passengers || '-'}명</td>
         <td>${r.purpose || '-'}</td>
@@ -613,7 +623,17 @@ async function loadBookings() {
       const statuses = ['견적접수','예약확정','배차완료','운행예정','완료','취소'];
       html += `<tr>
         <td>${fmtDate(r.created_at)}</td>
-        <td>${r.departure || '-'} → ${r.destination || '-'}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap;
+              background:${(r.trip_type||'편도')==='왕복'?'#fef2f2':'#fffbeb'};
+              color:${(r.trip_type||'편도')==='왕복'?'#dc2626':'#d97706'};
+              border:1px solid ${(r.trip_type||'편도')==='왕복'?'#fecaca':'#fde68a'}">
+              ${(r.trip_type||'편도')==='왕복'?'🔄 왕복':'🚌 편도'}
+            </span>
+            <span>${r.departure||'-'} ${(r.trip_type||'편도')==='왕복'?'⇄':'→'} ${r.destination||'-'}</span>
+          </div>
+        </td>
         <td>${r.pickup_date || '-'} ${r.pickup_time || ''}</td>
         <td>${r.passengers || '-'}명</td>
         <td>${r.bus_type || '-'}</td>
