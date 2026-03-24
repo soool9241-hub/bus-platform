@@ -1865,6 +1865,12 @@ async function confirmBid() {
       capacity: capacity,
       bid_price: total * 10000,
       message: msg,
+      additional_services: JSON.stringify({
+        water: document.getElementById('svc_water')?.checked||false,
+        dropoff: document.getElementById('svc_dropoff')?.checked||false,
+        clean: document.getElementById('svc_clean')?.checked||false,
+        escort: document.getElementById('svc_escort')?.checked||false
+      }),
       status: '입찰중'
     });
 
