@@ -629,9 +629,19 @@ async function doLogin() {
 
   document.getElementById('loginBtn').textContent = '확인 중...';
   try {
-    const rows = await sb.get('bus_drivers', `phone=eq.${raw}&limit=1`);
-    const rows2 = rows.length ? rows : await sb.get('bus_drivers', `phone=eq.0${phone.slice(0)}&limit=1`);
-    const found = (Array.isArray(rows) && rows.length) ? rows[0] : (Array.isArray(rows2) && rows2.length ? rows2[0] : null);
+    // 하이픈 있는 형식으로 먼저 조회
+    let rows = await sb.get('bus_drivers', `phone=eq.${raw}&limit=1`);
+    if (!Array.isArray(rows) || !rows.length) {
+      // 하이픈 없는 형식 시도
+      rows = await sb.get('bus_drivers', `phone=eq.${phone}&limit=1`);
+    }
+    if (!Array.isArray(rows) || !rows.length) {
+      // 010 추가 시도
+      const withZero = '0' + phone;
+      const formatted = withZero.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+      rows = await sb.get('bus_drivers', `phone=eq.${formatted}&limit=1`);
+    }
+    const found = Array.isArray(rows) && rows.length ? rows[0] : null;
     if (!found) {
       errEl.textContent = '등록된 기사 정보가 없습니다. 파트너 등록을 먼저 해주세요.';
       return;
