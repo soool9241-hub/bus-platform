@@ -194,8 +194,19 @@
     <div class="login-title">버스 플랫폼</div>
     <div class="login-sub">관리자 페이지</div>
     <input class="login-input" type="password" id="pwInput" placeholder="비밀번호" maxlength="20"
-      onkeydown="if(event.key==='Enter')doLogin()">
-    <button class="login-btn" onclick="doLogin()">로그인</button>
+      onkeydown="if(event.key==='Enter'){var pw=this.value.trim();if(pw==='9241'){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';if(typeof initApp==='function')initApp();}else{document.getElementById('loginErr').style.display='block';this.value='';this.focus();}}" >
+    <button class="login-btn" onclick="
+      var pw=document.getElementById('pwInput').value.trim();
+      if(pw==='9241'){
+        document.getElementById('login').style.display='none';
+        document.getElementById('app').style.display='block';
+        if(typeof initApp==='function')initApp();
+      }else{
+        document.getElementById('loginErr').style.display='block';
+        document.getElementById('pwInput').value='';
+        document.getElementById('pwInput').focus();
+      }
+    ">로그인</button>
     <div class="login-err" id="loginErr">비밀번호가 틀렸습니다.</div>
   </div>
 </div>
