@@ -1061,7 +1061,7 @@ async function loadDrivers() {
     return;
   }
   const cards = data.map(d => {
-    const statusColor = {활성:'#22c55e',심사중:'#FFB800',반려:'#ef4444',휴식:'#94a3b8'}[d.status]||'#94a3b8';
+    const statusColor = {활성:'#22c55e',심사중:'#FFB800',반려:'#ef4444',휴식:'#94a3b8',휴무:'#6366f1'}[d.status]||'#94a3b8';
     return `
     <div class="driver-card">
       <div class="driver-header" onclick="toggleDriver(${d.id})" style="cursor:pointer">
@@ -1078,12 +1078,12 @@ async function loadDrivers() {
             <button class="btn btn-danger btn-sm" onclick="rejectDriver(${d.id}, event)">❌반려</button>
           `:d.status!=='반려'?`
           <div class="toggle-wrap" onclick="event.stopPropagation()">
-            <label class="toggle-sw" title="${d.status==='활성'?'클릭하면 휴식':'클릭하면 활성'}">
+            <label class="toggle-sw" title="${d.status==='활성'?'OFF (기사 앱에서도 꺼짐)':'ON (기사 앱에서도 켜짐)'}">
               <input type="checkbox" ${d.status==='활성'?'checked':''} 
-                onchange="toggleDriverStatus(${d.id}, this.checked?'활성':'휴식', event)">
+                onchange="toggleDriverStatus(${d.id}, this.checked?'활성':'휴무', event)">
               <div class="toggle-track"></div>
             </label>
-            <span style="font-size:12px;color:${d.status==='활성'?'#16a34a':'#94a3b8'};font-weight:600">${d.status==='활성'?'활성':'휴식'}</span>
+            <span style="font-size:12px;color:${d.status==='활성'?'#16a34a':d.status==='휴무'?'#6366f1':'#94a3b8'};font-weight:600">${d.status==='활성'?'🟢 활성':d.status==='휴무'?'🟣 휴무':'⚫ 휴식'}</span>
           </div>`:''}
           <span class="driver-arrow" id="arrow-${d.id}" style="font-size:14px;color:#94a3b8;transition:transform .2s">▼</span>
         </div>

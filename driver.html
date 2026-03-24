@@ -1574,6 +1574,11 @@ function onToggleChange() {
     sortEl.style.display = 'flex';
     loadCalls();
     startPolling();
+    // DB 상태 → 활성
+    if (driver && driver.id) {
+      sbPatch('bus_drivers', `id=eq.${driver.id}`, {status: '활성'}).catch(()=>{});
+      driver.status = '활성';
+    }
   } else {
     statusEl.textContent = 'OFF';
     statusEl.className = 'toggle-status off';
@@ -1581,6 +1586,12 @@ function onToggleChange() {
     listEl.style.display = 'none';
     sortEl.style.display = 'none';
     stopPolling();
+    // DB 상태 → 휴무
+    if (driver && driver.id) {
+      sbPatch('bus_drivers', `id=eq.${driver.id}`, {status: '휴무'}).catch(()=>{});
+      driver.status = '휴무';
+      localStorage.setItem('busDriverInfo', JSON.stringify(driver));
+    }
   }
 }
 
