@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>버스기사 앱</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0f0f1a;
+    --bg2: #1a1a2e;
+    --bg3: #16213e;
+    --navy: #1a3a6b;
+    --yellow: #FFB800;
+    --yellow2: #ffd050;
+    --text: #f0f0f0;
+    --text2: #a0a0b8;
+    --green: #00e676;
+    --red: #ff5252;
+    --card: #1e1e32;
+    --border: #2a2a45;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ============ LOGIN ============ */
+  #loginScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 24px;
+    gap: 24px;
+  }
+
+  .login-logo {
+    font-size: 60px;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .login-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--yellow);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .login-sub {
+    font-size: 14px;
+    color: var(--text2);
+    text-align: center;
+  }
+
+  .login-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .input-group label {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group input {
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 18px;
+    color: var(--text);
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--yellow);
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: #000;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.15s;
+    active-color: var(--yellow2);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.97);
+    background: var(--yellow2);
+  }
+
+  /* ============ MAIN APP ============ */
+  #mainApp {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+    height: -webkit-fill-available;
+  }
+
+  /* Header */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .header-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .header-status {
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #555;
+    transition: background 0.3s;
+  }
+
+  .status-dot.on {
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%,100% { box-shadow: 0 0 6px var(--green); }
+    50% { box-shadow: 0 0 14px var(--green); }
+  }
+
+  /* ON/OFF Big Button */
+  .onoff-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0 16px;
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+
+  .onoff-btn {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid #333;
+    background: var(--bg3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .onoff-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.08), transparent 60%);
+  }
+
+  .onoff-btn.active {
+    border-color: var(--yellow);
+    background: radial-gradient(circle, #2a2000, #1a1500);
+    box-shadow: 0 4px 30px rgba(255,184,0,0.4), inset 0 0 20px rgba(255,184,0,0.1);
+    animation: none;
+  }
+
+  .onoff-btn.active .onoff-icon { color: var(--yellow); }
+  .onoff-btn.active .onoff-label { color: var(--yellow); }
+
+  .onoff-icon {
+    font-size: 32px;
+    color: #555;
+    transition: color 0.3s;
+  }
+
+  .onoff-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #555;
+    letter-spacing: 1px;
+    transition: color 0.3s;
+  }
+
+  .onoff-text {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text2);
+    font-weight: 600;
+  }
+
+  /* Tab Navigation */
+  .tab-bar {
+    display: flex;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    gap: 4px;
+  }
+
+  .tab-item:active { background: rgba(255,184,0,0.05); }
+
+  .tab-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    right: 20%;
+    height: 3px;
+    background: var(--yellow);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .tab-icon { font-size: 20px; }
+
+  .tab-label {
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 600;
+  }
+
+  .tab-item.active .tab-label { color: var(--yellow); }
+
+  .tab-badge {
+    position: absolute;
+    top: 6px;
+    right: 18%;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  /* Tab Content */
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .tab-panel {
+    display: none;
+    padding: 16px;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 100%;
+  }
+
+  .tab-panel.active { display: flex; }
+
+  /* ============ CALL CARDS ============ */
+  .call-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideIn 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    transform: translateX(0);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .call-card.new-call {
+    border-color: var(--yellow);
+    box-shadow: 0 0 20px rgba(255,184,0,0.2);
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(60px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .call-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--yellow), transparent);
+    border-radius: 18px 18px 0 0;
+  }
+
+  .call-route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    flex-wrap: wrap;
+  }
+
+  .route-arrow {
+    color: var(--yellow);
+    font-size: 16px;
+  }
+
+  .call-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .meta-item .emoji { font-size: 15px; }
+
+  .meta-item .val {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .call-phone {
+    background: var(--bg3);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .call-phone .phone-num {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 1px;
+  }
+
+  .call-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-accept {
+    flex: 1;
+    background: var(--yellow);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-accept:active { transform: scale(0.96); background: var(--yellow2); }
+
+  .btn-skip {
+    background: #2a2a45;
+    color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-skip:active { transform: scale(0.96); }
+
+  /* ============ PROGRESS CARDS ============ */
+  .progress-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .progress-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .status-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .status-배차완료 { background: rgba(0,150,255,0.2); color: #4db8ff; border: 1px solid #4db8ff; }
+  .status-운행중 { background: rgba(0,230,118,0.2); color: var(--green); border: 1px solid var(--green); }
+  .status-완료 { background: rgba(100,100,100,0.2); color: #888; border: 1px solid #888; }
+  .status-처리중 { background: rgba(255,184,0,0.2); color: var(--yellow); border: 1px solid var(--yellow); }
+
+  .btn-status-change {
+    background: var(--navy);
+    color: var(--text);
+    border: 1px solid var(--yellow);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.15s;
+  }
+
+  .btn-status-change:active { transform: scale(0.97); background: rgba(26,58,107,0.8); }
+
+  /* ============ HISTORY CARDS ============ */
+  .history-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .history-date {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .history-amount {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  /* ============ EMPTY STATE ============ */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    gap: 16px;
+    color: var(--text2);
+    text-align: center;
+  }
+
+  .empty-icon { font-size: 60px; opacity: 0.4; }
+  .empty-title { font-size: 18px; font-weight: 700; color: var(--text2); }
+  .empty-sub { font-size: 14px; opacity: 0.7; }
+
+  /* ============ POPUP ============ */
+  .popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 24px;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .popup-card {
+    background: var(--card);
+    border: 2px solid var(--yellow);
+    border-radius: 24px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 40px rgba(255,184,0,0.3);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .popup-icon { font-size: 60px; }
+  .popup-title { font-size: 24px; font-weight: 800; color: var(--yellow); }
+  .popup-msg { font-size: 16px; color: var(--text); line-height: 1.5; }
+  .popup-phone { font-size: 22px; font-weight: 700; color: var(--green); letter-spacing: 1px; }
+
+  .btn-popup-ok {
+    background: var(--yellow);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.15s;
+  }
+
+  .btn-popup-ok:active { transform: scale(0.96); }
+
+  /* ============ NOTIFICATIONS ============ */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    10%,30%,50%,70%,90% { transform: translateX(-8px); }
+    20%,40%,60%,80% { transform: translateX(8px); }
+  }
+
+  @keyframes flashBorder {
+    0%,100% { outline: 4px solid transparent; }
+    50% { outline: 4px solid var(--yellow); }
+  }
+
+  .shake { animation: shake 0.6s ease; }
+  .flash-border { animation: flashBorder 0.5s ease 4; }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--card);
+    border: 1.5px solid var(--yellow);
+    border-radius: 30px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    z-index: 999;
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ============ LOADING ============ */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    gap: 10px;
+    color: var(--text2);
+  }
+
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--border);
+    border-top-color: var(--yellow);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Error */
+  .error-msg {
+    background: rgba(255,82,82,0.1);
+    border: 1px solid var(--red);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--red);
+    text-align: center;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 0; }
+
+  /* New call highlight */
+  .new-call-highlight {
+    border-color: var(--yellow) !important;
+    box-shadow: 0 0 25px rgba(255,184,0,0.35) !important;
+  }
+
+  /* Offline mode indicator */
+  .offline-banner {
+    background: var(--red);
+    color: #fff;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+  }
+
+  .offline-banner.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen">
+  <div class="login-logo">🚌</div>
+  <div class="login-title">버스기사 전용<br>콜 수락 앱</div>
+  <div class="login-sub">등록된 기사님만 이용 가능합니다</div>
+
+  <div class="login-card">
+    <div class="input-group">
+      <label>이름</label>
+      <input type="text" id="loginName" placeholder="홍길동" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label>전화번호</label>
+      <input type="tel" id="loginPhone" placeholder="010-0000-0000" autocomplete="off">
+    </div>
+    <div id="loginError" class="error-msg" style="display:none;"></div>
+    <button class="btn-primary" onclick="doLogin()">🔑 로그인</button>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="mainApp">
+  <div class="offline-banner" id="offlineBanner">📡 연결 끊김 - 재연결 중...</div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-name" id="headerName">기사님</div>
+      <div class="header-status">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">오프라인</span>
+      </div>
+    </div>
+    <button onclick="logout()" style="background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;padding:8px;">로그아웃</button>
+  </div>
+
+  <!-- ON/OFF Button -->
+  <div class="onoff-section">
+    <button class="onoff-btn" id="onoffBtn" onclick="toggleOnline()">
+      <span class="onoff-icon">⏻</span>
+      <span class="onoff-label">OFF</span>
+    </button>
+    <div class="onoff-text" id="onoffText">탭해서 콜 받기 시작</div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab-item active" id="tab-new" onclick="switchTab('new')">
+      <span class="tab-icon">📲</span>
+      <span class="tab-label">새 콜</span>
+      <span class="tab-badge" id="newCallBadge" style="display:none;">0</span>
+    </div>
+    <div class="tab-item" id="tab-progress" onclick="switchTab('progress')">
+      <span class="tab-icon">🚌</span>
+      <span class="tab-label">진행중</span>
+      <span class="tab-badge" id="progressBadge" style="display:none;">0</span>
+    </div>
+    <div class="tab-item" id="tab-history" onclick="switchTab('history')">
+      <span class="tab-icon">📋</span>
+      <span class="tab-label">완료내역</span>
+    </div>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- New Calls -->
+    <div class="tab-panel active" id="panel-new">
+      <div id="newCallList">
+        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
+      </div>
+    </div>
+
+    <!-- In Progress -->
+    <div class="tab-panel" id="panel-progress">
+      <div id="progressList">
+        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="tab-panel" id="panel-history">
+      <div id="historyList">
+        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ POPUP ============ -->
+<div class="popup-overlay" id="popupOverlay" style="display:none;" onclick="closePopup(event)">
+  <div class="popup-card" onclick="event.stopPropagation()">
+    <div class="popup-icon">🎉</div>
+    <div class="popup-title">콜 수락!</div>
+    <div class="popup-msg">고객에게 연락하세요</div>
+    <div class="popup-phone" id="popupPhone"></div>
+    <button class="btn-popup-ok" onclick="closePopup()">확인</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://jezcuevzinmrgqehesfa.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplemN1ZXZ6aW5tcmdxZWhlc2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMjk2MDksImV4cCI6MjA4OTkwNTYwOX0.3kfyfXWv1fEYpX-a6HtGx-VO0cwx2kGmHnP_yTqiPrk';
+
+let driver = null;
+let isOnline = false;
+let pollTimer = null;
+let knownCallIds = new Set();
+let audioCtx = null;
+let currentTab = 'new';
+
+// ============ SUPABASE API ============
+async function sbFetch(path, method = 'GET', body = null, extra = {}) {
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_KEY,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation',
+    ...extra
+  };
+  const opts = { method, headers };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, opts);
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`HTTP ${res.status}: ${txt}`);
+  }
+  const ct = res.headers.get('content-type') || '';
+  if (ct.includes('json')) return res.json();
+  return null;
+}
+
+// ============ AUDIO ============
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playAlert() {
+  try {
+    const ctx = getAudioCtx();
+    const notes = [880, 1100, 880, 1100];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'square';
+      const t = ctx.currentTime + i * 0.15;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.3, t + 0.02);
+      gain.gain.linearRampToValueAtTime(0, t + 0.12);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    });
+  } catch(e) {}
+}
+
+// ============ LOGIN ============
+async function doLogin() {
+  const name = document.getElementById('loginName').value.trim();
+  const phone = document.getElementById('loginPhone').value.trim();
+  const errEl = document.getElementById('loginError');
+  errEl.style.display = 'none';
+
+  if (!name || !phone) {
+    errEl.textContent = '이름과 전화번호를 입력해주세요.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  try {
+    const encoded = encodeURIComponent(phone);
+    const nameEnc = encodeURIComponent(name);
+    const data = await sbFetch(`bus_drivers?name=eq.${nameEnc}&phone=eq.${encoded}&select=*`);
+    if (!data || data.length === 0) {
+      errEl.textContent = '등록된 기사 정보가 없습니다. 이름과 전화번호를 확인해주세요.';
+      errEl.style.display = 'block';
+      return;
+    }
+    driver = data[0];
+    localStorage.setItem('busDriver', JSON.stringify(driver));
+    showMainApp();
+  } catch(e) {
+    errEl.textContent = '로그인 오류: ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+function logout() {
+  if (!confirm('로그아웃 하시겠습니까?')) return;
+  localStorage.removeItem('busDriver');
+  driver = null;
+  isOnline = false;
+  clearInterval(pollTimer);
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+// ============ INIT ============
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('busDriver');
+  if (saved) {
+    driver = JSON.parse(saved);
+    showMainApp();
+  }
+
+  document.getElementById('loginPhone').addEventListener('keyup', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+  document.getElementById('loginName').addEventListener('keyup', e => {
+    if (e.key === 'Enter') document.getElementById('loginPhone').focus();
+  });
+});
+
+function showMainApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('headerName').textContent = driver.name + ' 기사님';
+  loadAll();
+  startPolling();
+}
+
+// ============ ONLINE TOGGLE ============
+function toggleOnline() {
+  isOnline = !isOnline;
+  const btn = document.getElementById('onoffBtn');
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const onoffText = document.getElementById('onoffText');
+  const label = btn.querySelector('.onoff-label');
+
+  if (isOnline) {
+    btn.classList.add('active');
+    label.textContent = 'ON';
+    dot.classList.add('on');
+    statusText.textContent = '콜 받기 중';
+    onoffText.textContent = '🟢 새 콜을 기다리는 중...';
+    showToast('🟢 콜 받기 ON! 새 콜을 기다립니다.');
+  } else {
+    btn.classList.remove('active');
+    label.textContent = 'OFF';
+    dot.classList.remove('on');
+    statusText.textContent = '오프라인';
+    onoffText.textContent = '탭해서 콜 받기 시작';
+    showToast('⚫ 오프라인 전환됨');
+  }
+}
+
+// ============ POLLING ============
+function startPolling() {
+  loadAll();
+  pollTimer = setInterval(() => {
+    loadNewCalls(true);
+    if (currentTab === 'progress') loadProgress();
+  }, 5000);
+}
+
+async function loadAll() {
+  await loadNewCalls(false);
+  await loadProgress();
+  await loadHistory();
+}
+
+// ============ NEW CALLS ============
+async function loadNewCalls(isPoll = false) {
+  try {
+    const data = await sbFetch('bus_quote_requests?status=eq.접수&select=*&order=created_at.asc');
+    document.getElementById('offlineBanner').classList.remove('show');
+
+    const ids = new Set((data || []).map(d => d.id));
+
+    // Detect new calls
+    if (isPoll && isOnline) {
+      const newOnes = (data || []).filter(d => !knownCallIds.has(d.id));
+      if (newOnes.length > 0) {
+        triggerNewCallAlert();
+      }
+    }
+
+    knownCallIds = ids;
+    renderNewCalls(data || []);
+  } catch(e) {
+    document.getElementById('offlineBanner').classList.add('show');
+  }
+}
+
+function renderNewCalls(calls) {
+  const el = document.getElementById('newCallList');
+  const badge = document.getElementById('newCallBadge');
+
+  if (calls.length === 0) {
+    badge.style.display = 'none';
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">새 콜 없음</div>
+      <div class="empty-sub">새로운 요청을 기다리는 중...</div>
+    </div>`;
+    return;
+  }
+
+  badge.textContent = calls.length;
+  badge.style.display = 'flex';
+
+  el.innerHTML = calls.map((c, i) => `
+    <div class="call-card ${i === 0 ? 'new-call-highlight' : ''}" id="card-${c.id}" style="animation-delay:${i*0.05}s">
+      <div class="call-route">
+        <span>🚌 ${escHtml(c.departure || c.from_location || '출발지')}</span>
+        <span class="route-arrow">→</span>
+        <span>${escHtml(c.destination || c.to_location || '도착지')}</span>
+      </div>
+      <div class="call-meta">
+        <div class="meta-item"><span class="emoji">📅</span><span class="val">${formatDate(c.travel_date || c.date)}</span></div>
+        <div class="meta-item"><span class="emoji">🕐</span><span class="val">${escHtml(c.departure_time || c.time || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">👥</span><span class="val">${c.passenger_count || c.people_count || '-'}명</span></div>
+        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(c.purpose || c.trip_purpose || '-')}</span></div>
+      </div>
+      <div class="call-phone">
+        <span>📞</span>
+        <span class="phone-num">***-****-****</span>
+        <span style="font-size:12px;color:var(--text2);margin-left:auto;">수락 후 공개</span>
+      </div>
+      <div class="call-actions">
+        <button class="btn-accept" onclick="acceptCall('${c.id}', this)">
+          ✅ 수락하기
+        </button>
+        <button class="btn-skip" onclick="skipCard('${c.id}')">다음</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function skipCard(id) {
+  const card = document.getElementById('card-' + id);
+  if (card) {
+    card.style.transform = 'translateX(-120%)';
+    card.style.opacity = '0';
+    setTimeout(() => card.remove(), 300);
+  }
+}
+
+async function acceptCall(id, btn) {
+  if (!driver) return;
+  btn.disabled = true;
+  btn.textContent = '처리중...';
+
+  try {
+    // Get call details first
+    const calls = await sbFetch(`bus_quote_requests?id=eq.${id}&select=*`);
+    if (!calls || calls.length === 0) throw new Error('콜 정보를 찾을 수 없습니다');
+    const call = calls[0];
+
+    // Update status to 처리중
+    await sbFetch(`bus_quote_requests?id=eq.${id}`, 'PATCH', { status: '처리중' });
+
+    // Create booking
+    const booking = {
+      quote_request_id: id,
+      driver_id: driver.id,
+      status: '배차완료',
+      created_at: new Date().toISOString(),
+      departure: call.departure || call.from_location,
+      destination: call.destination || call.to_location,
+      travel_date: call.travel_date || call.date,
+      departure_time: call.departure_time || call.time,
+      passenger_count: call.passenger_count || call.people_count,
+      purpose: call.purpose || call.trip_purpose,
+      customer_phone: call.phone || call.customer_phone || call.contact,
+      customer_name: call.name || call.customer_name,
+    };
+
+    await sbFetch('bus_bookings', 'POST', booking);
+
+    // Show popup
+    const phone = call.phone || call.customer_phone || call.contact || '연락처 없음';
+    document.getElementById('popupPhone').textContent = phone;
+    document.getElementById('popupOverlay').style.display = 'flex';
+
+    // Vibrate
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+
+    // Remove card
+    skipCard(id);
+    knownCallIds.delete(id);
+    loadProgress();
+
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = '✅ 수락하기';
+    showToast('❌ 오류: ' + e.message);
+  }
+}
+
+// ============ PROGRESS ============
+async function loadProgress() {
+  try {
+    const data = await sbFetch(`bus_bookings?driver_id=eq.${driver.id}&status=neq.완료&select=*&order=created_at.desc`);
+    renderProgress(data || []);
+  } catch(e) {}
+}
+
+function renderProgress(bookings) {
+  const el = document.getElementById('progressList');
+  const badge = document.getElementById('progressBadge');
+
+  if (bookings.length === 0) {
+    badge.style.display = 'none';
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🚌</div>
+      <div class="empty-title">진행중인 운행 없음</div>
+      <div class="empty-sub">새 콜을 수락하면 여기에 표시됩니다</div>
+    </div>`;
+    return;
+  }
+
+  badge.textContent = bookings.length;
+  badge.style.display = 'flex';
+
+  el.innerHTML = bookings.map(b => {
+    const nextStatus = getNextStatus(b.status);
+    return `
+    <div class="progress-card">
+      <div class="progress-card-header">
+        <div class="call-route" style="font-size:15px;">
+          🚌 ${escHtml(b.departure || '출발지')} → ${escHtml(b.destination || '도착지')}
+        </div>
+        <span class="status-badge status-${escHtml(b.status)}">${escHtml(b.status)}</span>
+      </div>
+      <div class="call-meta">
+        <div class="meta-item"><span class="emoji">📅</span><span class="val">${formatDate(b.travel_date)}</span></div>
+        <div class="meta-item"><span class="emoji">🕐</span><span class="val">${escHtml(b.departure_time || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">👥</span><span class="val">${b.passenger_count || '-'}명</span></div>
+        <div class="meta-item"><span class="emoji">👤</span><span class="val">${escHtml(b.customer_name || '-')}</span></div>
+      </div>
+      <div class="call-phone">
+        <span>📞</span>
+        <span class="phone-num">${escHtml(b.customer_phone || '-')}</span>
+      </div>
+      ${nextStatus ? `<button class="btn-status-change" onclick="changeStatus('${b.id}', '${nextStatus}')">➡️ ${nextStatus}으로 변경</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function getNextStatus(current) {
+  const flow = { '처리중': '배차완료', '배차완료': '운행중', '운행중': '완료' };
+  return flow[current] || null;
+}
+
+async function changeStatus(bookingId, newStatus) {
+  try {
+    await sbFetch(`bus_bookings?id=eq.${bookingId}`, 'PATCH', { status: newStatus });
+    showToast(`✅ 상태 변경: ${newStatus}`);
+    if (navigator.vibrate) navigator.vibrate(100);
+    loadProgress();
+    if (newStatus === '완료') loadHistory();
+  } catch(e) {
+    showToast('❌ 변경 실패: ' + e.message);
+  }
+}
+
+// ============ HISTORY ============
+async function loadHistory() {
+  try {
+    const data = await sbFetch(`bus_bookings?driver_id=eq.${driver.id}&status=eq.완료&select=*&order=created_at.desc`);
+    renderHistory(data || []);
+  } catch(e) {}
+}
+
+function renderHistory(bookings) {
+  const el = document.getElementById('historyList');
+  if (bookings.length === 0) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">완료 내역 없음</div>
+      <div class="empty-sub">완료된 운행이 여기에 표시됩니다</div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = bookings.map(b => `
+    <div class="history-card">
+      <div class="history-header">
+        <span class="history-date">📅 ${formatDate(b.travel_date)}</span>
+        ${b.amount ? `<span class="history-amount">${Number(b.amount).toLocaleString()}원</span>` : '<span class="history-amount" style="color:var(--text2)">금액미정</span>'}
+      </div>
+      <div class="call-route" style="font-size:15px;">
+        🚌 ${escHtml(b.departure || '출발지')} → ${escHtml(b.destination || '도착지')}
+      </div>
+      <div class="call-meta">
+        <div class="meta-item"><span class="emoji">🕐</span><span class="val">${escHtml(b.departure_time || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">👥</span><span class="val">${b.passenger_count || '-'}명</span></div>
+        <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(b.purpose || '-')}</span></div>
+        <div class="meta-item"><span class="emoji">👤</span><span class="val">${escHtml(b.customer_name || '-')}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ NEW CALL ALERT ============
+function triggerNewCallAlert() {
+  playAlert();
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+
+  // Flash border
+  document.body.classList.remove('flash-border');
+  void document.body.offsetWidth;
+  document.body.classList.add('flash-border');
+
+  // Shake new call section
+  const list = document.getElementById('newCallList');
+  list.classList.remove('shake');
+  void list.offsetWidth;
+  list.classList.add('shake');
+
+  showToast('🔔 새 콜 들어왔습니다!');
+
+  // Switch to new tab if not already there
+  if (currentTab !== 'new') {
+    switchTab('new');
+  }
+}
+
+// ============ TABS ============
+function switchTab(tab) {
+  currentTab = tab;
+  ['new', 'progress', 'history'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'progress') loadProgress();
+  if (tab === 'history') loadHistory();
+}
+
+// ============ POPUP ============
+function closePopup(event) {
+  if (event && event.target !== document.getElementById('popupOverlay') && event.target !== document.querySelector('.btn-popup-ok')) return;
+  document.getElementById('popupOverlay').style.display = 'none';
+}
+
+// ============ TOAST ============
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ============ UTILS ============
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDate(d) {
+  if (!d) return '-';
+  try {
+    const date = new Date(d);
+    if (isNaN(date)) return d;
+    return `${date.getMonth()+1}/${date.getDate()}(${['일','월','화','수','목','금','토'][date.getDay()]})`;
+  } catch(e) { return d; }
+}
+
+// Keep screen awake on mobile (if supported)
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator) {
+      await navigator.wakeLock.request('screen');
+    }
+  } catch(e) {}
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && driver) {
+    keepAwake();
+    loadNewCalls(true);
+  }
+});
+
+keepAwake();
+</script>
+</body>
+</html>
