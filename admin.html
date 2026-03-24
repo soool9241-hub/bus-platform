@@ -1101,6 +1101,28 @@ function toggleDriver(id) {
   }
 }
 
+
+async function submitAddDriver() {
+  const g = id => document.getElementById(id)?.value?.trim();
+  if (!g('dm_name')||!g('dm_phone')) { toast('이름과 연락처는 필수입니다'); return; }
+  const body = {
+    name: g('dm_name'), phone: g('dm_phone'),
+    email: g('dm_email')||null, company_name: g('dm_company')||null,
+    bus_type: g('dm_bustype')||null,
+    capacity: g('dm_capacity') ? Number(g('dm_capacity')) : null,
+    bus_number: g('dm_busnum')||null, base_location: g('dm_base')||null,
+    license_number: g('dm_license')||null, biz_number: g('dm_biz')||null,
+    memo: g('dm_memo')||null, status: '심사중'
+  };
+  const ok = await api('bus_drivers','','POST', body);
+  if (ok) { closeModal(); toast('✅ 기사 등록 완료 (심사 대기)'); loadDrivers(); }
+  else toast('❌ 등록 실패');
+}
+
+async function editDriverModal(id) {
+  toast('수정 기능은 준비 중입니다');
+}
+
 async function approveDriver(id, e) {
   e.stopPropagation();
   if (!confirm('승인하시겠습니까?')) return;
@@ -1163,22 +1185,6 @@ function addDriverModal() {
   `);
 }
 
-async function submitAddDriver() {
-  const g = id => document.getElementById(id)?.value?.trim();
-  if (!g('dm_name')||!g('dm_phone')) { toast('이름과 연락처는 필수입니다'); return; }
-  const body = {
-    name:g('dm_name'), phone:g('dm_phone'), email:g('dm_email')||null,
-    company_name:g('dm_company')||null, bus_type:g('dm_bustype')||null,
-    capacity:g('dm_capacity')?Number(g('dm_capacity')):null,
-    bus_number:g('dm_busnum')||null, base_location:g('dm_base')||null,
-    price_per_km:g('dm_ppkm')?Number(g('dm_ppkm')):null,
-    min_price:g('dm_minp')?Number(g('dm_minp')):null,
-    service_regions:g('dm_svc')||null, license_number:g('dm_lic')||null,
-    biz_number:g('dm_biz')||null, memo:g('dm_memo')||null, status:'심사중'
-  };
-  const ok = await api('bus_drivers','','POST',body);
-  if (ok) { closeModal(); toast('기사 등록 완료'); loadDrivers(); } else toast('등록 실패');
-}
 
 async function editDriverModal(id) {
   const data = await api('bus_drivers', `id=eq.${id}`);
