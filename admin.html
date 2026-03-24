@@ -194,13 +194,13 @@
     <div class="login-title">버스 플랫폼</div>
     <div class="login-sub">관리자 페이지</div>
     <input class="login-input" type="password" id="pwInput" placeholder="비밀번호" maxlength="20"
-      onkeydown="if(event.key==='Enter'){var pw=this.value.trim();if(pw==='9241'){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';if(typeof initApp==='function')initApp();}else{document.getElementById('loginErr').style.display='block';this.value='';this.focus();}}" >
+      onkeydown="if(event.key==='Enter'){var pw=this.value.trim();if(pw==='9241'){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';setTimeout(function(){setTimeout(function(){if(typeof initApp==='function')setTimeout(function(){initApp();},100);},100);},100);}else{document.getElementById('loginErr').style.display='block';this.value='';this.focus();}}" >
     <button class="login-btn" onclick="
       var pw=document.getElementById('pwInput').value.trim();
       if(pw==='9241'){
         document.getElementById('login').style.display='none';
         document.getElementById('app').style.display='block';
-        if(typeof initApp==='function')initApp();
+        setTimeout(function(){setTimeout(function(){if(typeof initApp==='function')setTimeout(function(){initApp();},100);},100);},100);
       }else{
         document.getElementById('loginErr').style.display='block';
         document.getElementById('pwInput').value='';
@@ -473,7 +473,7 @@ function doLogin() {
   if (pw === '9241') {
     document.getElementById('login').style.display = 'none';
     document.getElementById('app').style.display = 'block';
-    initApp();
+    setTimeout(function(){initApp();},100);
   } else {
     document.getElementById('loginErr').style.display = 'block';
     document.getElementById('pwInput').value = '';
@@ -560,8 +560,14 @@ function escHtml(s) {
 async function loadQuotes() {
   const el = document.getElementById('quotesList');
   el.innerHTML = '<div class="loading"><div class="spinner"></div> 로딩 중...</div>';
-  const data = await dbGet('bus_quote_requests', 'order=created_at.desc');
-  if (!data || !data.length) { el.innerHTML = '<div class="empty">견적요청이 없습니다.</div>'; return; }
+  try {
+    const data = await dbGet('bus_quote_requests', 'order=created_at.desc');
+    console.log('loadQuotes data:', data);
+    if (!data || data.error) {
+      el.innerHTML = `<div class="empty" style="color:red">DB 오류: ${JSON.stringify(data)}</div>`;
+      return;
+    }
+    if (!data.length) { el.innerHTML = '<div class="empty">견적요청이 없습니다.</div>'; return; }
   el.innerHTML = `<div class="table-wrap"><table>
     <thead><tr>
       <th>접수시간</th><th>담당자</th><th>연락처</th><th>출발→도착</th>
