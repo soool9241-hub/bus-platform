@@ -23,6 +23,7 @@
     --red: #ff5252;
     --card: #1e1e32;
     --border: #2a2a45;
+    --gold: #FFD700;
   }
 
   body {
@@ -99,12 +100,12 @@
     letter-spacing: 0.5px;
   }
 
-  .input-group input {
+  .input-group input, .input-group select {
     background: var(--bg3);
     border: 1.5px solid var(--border);
     border-radius: 12px;
     padding: 14px 16px;
-    font-size: 18px;
+    font-size: 16px;
     color: var(--text);
     width: 100%;
     outline: none;
@@ -113,8 +114,13 @@
     appearance: none;
   }
 
-  .input-group input:focus {
+  .input-group input:focus, .input-group select:focus {
     border-color: var(--yellow);
+  }
+
+  .input-group select option {
+    background: var(--bg3);
+    color: var(--text);
   }
 
   .btn-primary {
@@ -294,12 +300,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 8px;
+    padding: 10px 4px;
     min-height: 56px;
     cursor: pointer;
     transition: all 0.2s;
     position: relative;
-    gap: 4px;
+    gap: 3px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
@@ -310,17 +316,17 @@
     content: '';
     position: absolute;
     bottom: 0;
-    left: 20%;
-    right: 20%;
+    left: 15%;
+    right: 15%;
     height: 3px;
     background: var(--yellow);
     border-radius: 3px 3px 0 0;
   }
 
-  .tab-icon { font-size: 22px; }
+  .tab-icon { font-size: 20px; }
 
   .tab-label {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text2);
     font-weight: 600;
   }
@@ -330,7 +336,7 @@
   .tab-badge {
     position: absolute;
     top: 6px;
-    right: 18%;
+    right: 12%;
     background: var(--red);
     color: #fff;
     font-size: 10px;
@@ -442,31 +448,12 @@
     font-size: 15px;
   }
 
-  .call-phone {
-    background: var(--bg3);
-    border-radius: 10px;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: var(--text);
-    min-height: 48px;
-  }
-
-  .call-phone .phone-num {
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--yellow);
-    letter-spacing: 1px;
-  }
-
   .call-actions {
     display: flex;
     gap: 10px;
   }
 
-  .btn-accept {
+  .btn-bid {
     flex: 1;
     background: var(--yellow);
     color: #000;
@@ -474,7 +461,7 @@
     border-radius: 12px;
     padding: 0 15px;
     height: 52px;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     cursor: pointer;
     transition: all 0.15s;
@@ -486,7 +473,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .btn-accept:active { transform: scale(0.96); background: var(--yellow2); }
+  .btn-bid:active { transform: scale(0.96); background: var(--yellow2); }
+
+  .btn-bid.bid-done {
+    background: #2a2a45;
+    color: var(--text2);
+    border: 1px solid #444;
+    cursor: default;
+  }
 
   .btn-skip {
     background: #2a2a45;
@@ -507,6 +501,54 @@
   }
 
   .btn-skip:active { transform: scale(0.96); }
+
+  /* Countdown */
+  .bid-countdown {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+  }
+
+  .bid-countdown.urgent {
+    color: var(--red);
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* Bid done badge */
+  .badge-bid-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0,230,118,0.15);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* Gold badge */
+  .badge-won {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,215,0,0.18);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
 
   /* ============ PROGRESS CARDS ============ */
   .progress-card {
@@ -605,6 +647,189 @@
   .empty-title { font-size: 18px; font-weight: 700; color: var(--text2); }
   .empty-sub { font-size: 14px; opacity: 0.7; }
 
+  /* ============ BID MODAL ============ */
+  .bid-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 2000;
+    backdrop-filter: blur(6px);
+    animation: fadeIn 0.2s ease;
+  }
+
+  .bid-modal-card {
+    background: #181828;
+    border: 2px solid var(--yellow);
+    border-radius: 28px 28px 0 0;
+    padding: 28px 22px 36px;
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    animation: slideUp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .bid-modal-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--yellow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bid-summary-box {
+    background: rgba(255,184,0,0.07);
+    border: 1px solid rgba(255,184,0,0.25);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bid-summary-route {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .bid-summary-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .bid-budget-box {
+    background: rgba(255,82,82,0.08);
+    border: 1px solid rgba(255,82,82,0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bid-budget-label {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 600;
+  }
+
+  .bid-budget-val {
+    font-size: 18px;
+    font-weight: 900;
+    color: #ff8080;
+  }
+
+  .bid-input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bid-input-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 0.4px;
+  }
+
+  .bid-input {
+    background: #0f0f1f;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 18px;
+    color: var(--text);
+    width: 100%;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.2s;
+  }
+
+  .bid-input:focus { border-color: var(--yellow); }
+
+  .bid-input.select-input {
+    font-size: 15px;
+  }
+
+  .btn-submit-bid {
+    background: var(--yellow);
+    color: #000;
+    border: none;
+    border-radius: 14px;
+    height: 56px;
+    font-size: 18px;
+    font-weight: 900;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    touch-action: manipulation;
+    margin-top: 4px;
+  }
+
+  .btn-submit-bid:active { transform: scale(0.97); background: var(--yellow2); }
+  .btn-submit-bid:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-cancel-bid {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    height: 48px;
+    font-size: 15px;
+    font-weight: 700;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+
+  .btn-cancel-bid:active { transform: scale(0.97); }
+
+  /* ============ WON CARDS ============ */
+  .won-card {
+    background: #1a180a;
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 0 20px rgba(255,215,0,0.15);
+  }
+
+  .won-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    border-radius: 18px 18px 0 0;
+  }
+
   /* ============ POPUP ============ */
   .popup-overlay {
     position: fixed;
@@ -650,50 +875,6 @@
   .popup-msg { font-size: 16px; color: var(--text); line-height: 1.5; }
   .popup-phone { font-size: 24px; font-weight: 800; color: var(--green); letter-spacing: 2px; }
 
-  .btn-popup-call {
-    background: var(--green);
-    color: #000;
-    border: none;
-    border-radius: 12px;
-    padding: 0 24px;
-    height: 56px;
-    font-size: 18px;
-    font-weight: 800;
-    cursor: pointer;
-    width: 100%;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn-popup-call:active { transform: scale(0.96); opacity: 0.85; }
-
-  .btn-popup-ok {
-    background: var(--card);
-    color: var(--text2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 0 32px;
-    height: 48px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    width: 100%;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn-popup-ok:active { transform: scale(0.96); }
-
   /* ============ NOTIFICATIONS ============ */
   @keyframes shake {
     0%,100% { transform: translateX(0); }
@@ -722,7 +903,7 @@
     font-size: 15px;
     font-weight: 700;
     color: var(--text);
-    z-index: 999;
+    z-index: 9999;
     transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     white-space: nowrap;
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
@@ -790,26 +971,10 @@
   * { -webkit-tap-highlight-color: transparent; }
   body { overflow-x: hidden; }
   
-  /* 콜 카드 버튼 크게 */
   .call-actions { display: flex; gap: 12px; }
   .call-actions button { min-height: 52px !important; font-size: 16px !important; flex: 1; border-radius: 12px; font-weight: 800; }
-  
-  /* 탭 터치 영역 */
-  .tab-btn { min-height: 52px !important; padding: 12px 8px !important; }
-  
-  /* 폰 번호 크게 */
-  .call-phone, .popup-phone { font-size: 24px !important; font-weight: 900; letter-spacing: 1px; }
-  
-  /* ON/OFF 버튼 */
   #onoffBtn { min-width: 140px !important; min-height: 140px !important; }
-  
-  /* 입력창 */
-  input { font-size: 16px !important; min-height: 48px; }
-  
-  /* 팝업 버튼 */
-  .popup-actions button { min-height: 52px !important; font-size: 16px !important; }
-  
-  /* 콜 카드 패딩 */
+  input, select { font-size: 16px !important; min-height: 48px; }
   .call-card { padding: 18px !important; }
   .call-route { font-size: 18px !important; font-weight: 900; }
   
@@ -817,15 +982,14 @@
     .call-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .header-info { display: none; }
   }
-
-  </style>
+</style>
 </head>
 <body>
 
 <!-- ============ LOGIN SCREEN ============ -->
 <div id="loginScreen">
   <div class="login-logo">🚌</div>
-  <div class="login-title">버스기사 전용<br>콜 수락 앱</div>
+  <div class="login-title">버스기사 전용<br>입찰 앱</div>
   <div class="login-sub">등록된 기사님만 이용 가능합니다</div>
 
   <div class="login-card">
@@ -855,7 +1019,7 @@
         <span id="statusText">오프라인</span>
       </div>
     </div>
-    <button onclick="logout()" style="background:none;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:14px;cursor:pointer;padding:10px 14px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">로그아웃</button>
+    <button onclick="logout()" style="background:none;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:14px;cursor:pointer;padding:10px 14px;min-height:44px;touch-action:manipulation;">로그아웃</button>
   </div>
 
   <!-- ON/OFF Button -->
@@ -864,15 +1028,20 @@
       <span class="onoff-icon">⏻</span>
       <span class="onoff-label">OFF</span>
     </button>
-    <div class="onoff-text" id="onoffText">탭해서 콜 받기 시작</div>
+    <div class="onoff-text" id="onoffText">탭해서 입찰 받기 시작</div>
   </div>
 
   <!-- Tab Bar -->
   <div class="tab-bar">
     <div class="tab-item active" id="tab-new" onclick="switchTab('new')">
-      <span class="tab-icon">📲</span>
-      <span class="tab-label">새 콜</span>
+      <span class="tab-icon">📋</span>
+      <span class="tab-label">입찰 요청</span>
       <span class="tab-badge" id="newCallBadge" style="display:none;">0</span>
+    </div>
+    <div class="tab-item" id="tab-won" onclick="switchTab('won')">
+      <span class="tab-icon">🏆</span>
+      <span class="tab-label">낙찰</span>
+      <span class="tab-badge" id="wonBadge" style="display:none;background:#FFD700;color:#000;">0</span>
     </div>
     <div class="tab-item" id="tab-progress" onclick="switchTab('progress')">
       <span class="tab-icon">🚌</span>
@@ -880,16 +1049,23 @@
       <span class="tab-badge" id="progressBadge" style="display:none;">0</span>
     </div>
     <div class="tab-item" id="tab-history" onclick="switchTab('history')">
-      <span class="tab-icon">📋</span>
+      <span class="tab-icon">📂</span>
       <span class="tab-label">완료내역</span>
     </div>
   </div>
 
   <!-- Tab Content -->
   <div class="tab-content">
-    <!-- New Calls -->
+    <!-- Bid Requests -->
     <div class="tab-panel active" id="panel-new">
       <div id="newCallList">
+        <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
+      </div>
+    </div>
+
+    <!-- Won Bids -->
+    <div class="tab-panel" id="panel-won">
+      <div id="wonList">
         <div class="loading"><div class="spinner"></div><span>불러오는 중...</span></div>
       </div>
     </div>
@@ -910,24 +1086,56 @@
   </div>
 </div>
 
-<!-- ============ POPUP ============ -->
-<div class="popup-overlay" id="popupOverlay" style="display:none;" onclick="closePopup(event)">
-  <div class="popup-card" onclick="event.stopPropagation()">
-    <div class="popup-icon">🎉</div>
-    <div class="popup-title">콜 수락 완료!</div>
-    <div class="popup-msg">고객에게 연락해 주세요</div>
-    <div class="popup-phone" id="popupPhone"></div>
-    <div id="popupCustomerName" style="font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:20px"></div>
-    <div style="display:flex;gap:12px;width:100%">
-      <a class="btn-popup-call" id="popupCallBtn" href="#" 
-        style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:#FFB800;color:#1a3a6b;border-radius:12px;font-size:16px;font-weight:800;text-decoration:none;border:none;">
-        📞 전화 연결
-      </a>
-      <button onclick="closePopup()" 
-        style="flex:1;padding:16px;background:rgba(255,255,255,0.1);color:white;border:2px solid rgba(255,255,255,0.3);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer">
-        ✅ 확인
-      </button>
+<!-- ============ BID MODAL ============ -->
+<div class="bid-modal-overlay" id="bidModalOverlay" style="display:none;" onclick="closeBidModal(event)">
+  <div class="bid-modal-card" onclick="event.stopPropagation()">
+    <div class="bid-modal-title">🏷️ 입찰가 제출</div>
+
+    <!-- 요청 정보 요약 -->
+    <div class="bid-summary-box">
+      <div class="bid-summary-route" id="bm-route">출발 → 도착</div>
+      <div class="bid-summary-meta">
+        <span id="bm-date">📅 -</span>
+        <span id="bm-passengers">👥 -</span>
+        <span id="bm-triptype">🚌 -</span>
+      </div>
     </div>
+
+    <!-- 고객 희망 예산 -->
+    <div class="bid-budget-box">
+      <span class="bid-budget-label">고객 희망 예산 (최대)</span>
+      <span class="bid-budget-val" id="bm-budget">-</span>
+    </div>
+
+    <!-- 입찰가 입력 -->
+    <div class="bid-input-wrap">
+      <div class="bid-input-label">💰 입찰가 (원)</div>
+      <input type="number" class="bid-input" id="bm-price" placeholder="예: 350000" inputmode="numeric">
+    </div>
+
+    <!-- 버스 종류 선택 -->
+    <div class="bid-input-wrap">
+      <div class="bid-input-label">🚌 제공 버스 종류</div>
+      <select class="bid-input select-input" id="bm-bustype">
+        <option value="">선택하세요</option>
+        <option value="소형버스 (12인)">소형버스 (12인)</option>
+        <option value="중형버스 (25인)">중형버스 (25인)</option>
+        <option value="대형버스 (45인)">대형버스 (45인)</option>
+        <option value="우등버스 (28인)">우등버스 (28인)</option>
+        <option value="리무진버스 (35인)">리무진버스 (35인)</option>
+      </select>
+    </div>
+
+    <!-- 한마디 메시지 -->
+    <div class="bid-input-wrap">
+      <div class="bid-input-label">💬 한마디 메시지 <span style="font-weight:400;color:var(--text2)">(선택)</span></div>
+      <input type="text" class="bid-input" id="bm-message" placeholder="고객에게 전달할 한마디..." maxlength="100">
+    </div>
+
+    <div id="bidError" class="error-msg" style="display:none;"></div>
+
+    <button class="btn-submit-bid" id="bidSubmitBtn" onclick="submitBid()">📨 입찰 제출</button>
+    <button class="btn-cancel-bid" onclick="closeBidModal()">취소</button>
   </div>
 </div>
 
@@ -940,25 +1148,21 @@
       <span id="pp-status-badge" style="font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700"></span>
     </div>
     
-    <!-- 구간 -->
     <div style="background:rgba(255,255,255,0.06);border-radius:12px;padding:14px;margin-bottom:12px;text-align:center">
       <div style="font-size:16px;font-weight:800;color:white" id="pp-route"></div>
       <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px" id="pp-triptype"></div>
     </div>
 
-    <!-- 세부 정보 -->
     <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;margin-bottom:12px">
       <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:10px;text-transform:uppercase">운행 정보</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px" id="pp-info"></div>
     </div>
 
-    <!-- 고객 정보 -->
     <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:12px;padding:14px;margin-bottom:16px">
       <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:10px;text-transform:uppercase">고객 정보</div>
       <div id="pp-customer" style="font-size:13px;line-height:2"></div>
     </div>
 
-    <!-- 버튼 -->
     <div style="display:flex;flex-direction:column;gap:10px" id="pp-buttons"></div>
     
     <button onclick="closeProgressPopup()" style="width:100%;margin-top:10px;padding:12px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);border-radius:10px;font-size:14px;cursor:pointer">닫기</button>
@@ -974,11 +1178,14 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 let driver = null;
 let isOnline = false;
-let skippedCalls = new Map(); // id → 다시표시시간
+let skippedCalls = new Map();
 let pollTimer = null;
 let knownCallIds = new Set();
 let audioCtx = null;
 let currentTab = 'new';
+let myBidQuoteIds = new Set(); // 내가 이미 입찰한 quote_id set
+let currentBidTarget = null;  // 입찰 모달 대상 콜
+let countdownTimers = [];
 
 // ============ SUPABASE API ============
 async function sbFetch(path, method = 'GET', body = null, extra = {}) {
@@ -1042,19 +1249,12 @@ async function doLogin() {
   }
 
   try {
-    // 전화번호 정규화 (하이픈 있든 없든 통과)
     const phoneNorm = phone.replace(/-/g, '');
-    
-    // 전화번호로만 먼저 검색
     const encoded = encodeURIComponent(phone);
-    const encodedNoHyphen = encodeURIComponent(phoneNorm);
     
-    // 이름+전화번호(하이픈 포함) 또는 이름+전화번호(하이픈 없음) 시도
     let data = await sbFetch(`bus_drivers?phone=eq.${encoded}&select=*`);
     
-    // 안 되면 하이픈 없는 형식으로 재시도
     if (!data || data.length === 0) {
-      // 전화번호 형식 변환해서 재시도
       const phoneHyphen = phoneNorm.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
       data = await sbFetch(`bus_drivers?phone=eq.${encodeURIComponent(phoneHyphen)}&select=*`);
     }
@@ -1065,7 +1265,6 @@ async function doLogin() {
       return;
     }
     
-    // 이름도 확인 (입력한 경우)
     const matched = name ? data.filter(d => d.name === name) : data;
     const found = matched.length > 0 ? matched[0] : data[0];
     
@@ -1108,9 +1307,10 @@ function showMainApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('mainApp').style.display = 'flex';
   document.getElementById('headerName').textContent = driver.name + ' 기사님';
-  renderNewCalls([]); // 초기엔 오프라인 상태 표시
+  renderNewCalls([]);
   loadProgress();
   loadHistory();
+  loadBidWon();
 }
 
 // ============ ONLINE TOGGLE ============
@@ -1126,61 +1326,54 @@ function toggleOnline() {
     btn.classList.add('active');
     label.textContent = 'ON';
     dot.classList.add('on');
-    statusText.textContent = '콜 받기 중';
-    onoffText.textContent = '🟢 새 콜을 기다리는 중...';
-    showToast('🟢 콜 받기 ON! 새 콜을 기다립니다.');
-    // ON 누르면 즉시 콜 로드 + 폴링 시작
+    statusText.textContent = '입찰 받는 중';
+    onoffText.textContent = '🟢 입찰 요청을 기다리는 중...';
+    showToast('🟢 입찰 받기 ON! 요청을 기다립니다.');
     loadNewCalls(false);
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(() => {
-      loadNewCalls(true);
-    }, 3000);
+    pollTimer = setInterval(() => loadNewCalls(true), 5000);
   } else {
     btn.classList.remove('active');
     label.textContent = 'OFF';
     dot.classList.remove('on');
     statusText.textContent = '오프라인';
-    onoffText.textContent = '탭해서 콜 받기 시작';
+    onoffText.textContent = '탭해서 입찰 받기 시작';
     showToast('⚫ 오프라인 전환됨');
-    // OFF 누르면 폴링 중지 + 콜 목록 즉시 비우기
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    clearCountdowns();
     renderNewCalls([]);
   }
 }
 
-// ============ POLLING ============
-// startPolling 제거됨 - toggleOnline에서 직접 제어
-
-async function loadAll() {
-  await loadProgress();
-  await loadHistory();
-  // loadNewCalls는 isOnline일 때만
-  if (isOnline) await loadNewCalls(false);
+// ============ MY BIDS ============
+async function loadMyBids() {
+  if (!driver) return;
+  try {
+    const data = await sbFetch(`bus_bids?driver_id=eq.${driver.id}&select=quote_id`);
+    myBidQuoteIds = new Set((data || []).map(b => b.quote_id));
+  } catch(e) {}
 }
 
 // ============ NEW CALLS ============
 async function loadNewCalls(isPoll = false) {
   try {
+    await loadMyBids();
     const data = await sbFetch('bus_quote_requests?status=eq.접수&select=*&order=created_at.asc');
     document.getElementById('offlineBanner').classList.remove('show');
 
     const ids = new Set((data || []).map(d => d.id));
 
-    // Detect new calls
     if (isPoll && isOnline) {
       const newOnes = (data || []).filter(d => !knownCallIds.has(d.id));
-      if (newOnes.length > 0) {
-        triggerNewCallAlert();
-      }
+      if (newOnes.length > 0) triggerNewCallAlert();
     }
 
     knownCallIds = ids;
-    // 건너뜀 처리: 30분 지난 건 다시 표시
+
     const now = Date.now();
     for (const [sid, until] of skippedCalls.entries()) {
       if (now > until) skippedCalls.delete(sid);
     }
-    // 건너뜀 중인 콜 제외
     const filtered = (data || []).filter(d => !skippedCalls.has(d.id));
     renderNewCalls(filtered);
   } catch(e) {
@@ -1188,17 +1381,22 @@ async function loadNewCalls(isPoll = false) {
   }
 }
 
+function clearCountdowns() {
+  countdownTimers.forEach(t => clearInterval(t));
+  countdownTimers = [];
+}
+
 function renderNewCalls(calls) {
+  clearCountdowns();
   const el = document.getElementById('newCallList');
   const badge = document.getElementById('newCallBadge');
 
-  // OFF 상태면 콜 숨기기
   if (!isOnline) {
     badge.style.display = 'none';
     el.innerHTML = `<div class="empty-state">
       <div class="empty-icon">⚫</div>
       <div class="empty-title">오프라인 상태</div>
-      <div class="empty-sub">콜 받기를 ON으로 켜주세요</div>
+      <div class="empty-sub">입찰 받기를 ON으로 켜주세요</div>
     </div>`;
     return;
   }
@@ -1207,8 +1405,8 @@ function renderNewCalls(calls) {
     badge.style.display = 'none';
     el.innerHTML = `<div class="empty-state">
       <div class="empty-icon">📭</div>
-      <div class="empty-title">새 콜 없음</div>
-      <div class="empty-sub">새로운 요청을 기다리는 중...</div>
+      <div class="empty-title">입찰 요청 없음</div>
+      <div class="empty-sub">새로운 입찰 요청을 기다리는 중...</div>
     </div>`;
     return;
   }
@@ -1216,35 +1414,39 @@ function renderNewCalls(calls) {
   badge.textContent = calls.length;
   badge.style.display = 'flex';
 
-  el.innerHTML = calls.map((c, i) => `
-    <div class="call-card ${i === 0 ? 'new-call-highlight' : ''}" id="card-${c.id}" style="animation-delay:${i*0.05}s">
+  el.innerHTML = calls.map((c, i) => {
+    const alreadyBid = myBidQuoteIds.has(c.id);
+    const tripType = c.trip_type || '편도';
+    return `
+    <div class="call-card ${i === 0 && !alreadyBid ? 'new-call-highlight' : ''}" id="card-${c.id}" style="animation-delay:${i*0.05}s">
       
-      <!-- 출발 → 도착 + 편도/왕복 뱃지 -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px">
         <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:800;
-          background:${(c.trip_type||'편도')==='왕복'?'rgba(255,100,100,0.25)':'rgba(255,184,0,0.2)'};
-          color:${(c.trip_type||'편도')==='왕복'?'#ff8080':'#FFB800'};
-          border:1px solid ${(c.trip_type||'편도')==='왕복'?'rgba(255,100,100,0.4)':'rgba(255,184,0,0.4)'}">
-          ${(c.trip_type||'편도')==='왕복'?'🔄 왕복':'🚌 편도'}
+          background:${tripType==='왕복'?'rgba(255,100,100,0.25)':'rgba(255,184,0,0.2)'};
+          color:${tripType==='왕복'?'#ff8080':'#FFB800'};
+          border:1px solid ${tripType==='왕복'?'rgba(255,100,100,0.4)':'rgba(255,184,0,0.4)'}">
+          ${tripType==='왕복'?'🔄 왕복':'🚌 편도'}
         </span>
-        <span style="font-size:11px;color:rgba(255,255,255,0.3)">${c.passengers||'-'}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${alreadyBid ? '<span class="badge-bid-done">✅ 입찰완료</span>' : ''}
+          <span class="bid-countdown" id="countdown-${c.id}">${formatCountdown(c.bid_deadline)}</span>
+        </div>
       </div>
+
       <div class="call-route">
         <span>📍 ${escHtml(c.departure || '출발지')}</span>
-        <span class="route-arrow">${(c.trip_type||'편도')==='왕복'?'⇄':'→'}</span>
+        <span class="route-arrow">${tripType==='왕복'?'⇄':'→'}</span>
         <span>${escHtml(c.destination || '도착지')}</span>
       </div>
       
-      <!-- 기본 정보 -->
       <div class="call-meta">
         <div class="meta-item"><span class="emoji">📅</span><span class="val">${c.date || '-'}</span></div>
         <div class="meta-item"><span class="emoji">👥</span><span class="val">${escHtml(c.passengers || '-')}</span></div>
         <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(c.purpose || '-')}</span></div>
-        <div class="meta-item"><span class="emoji">📝</span><span class="val">${escHtml(c.trip_type || '편도')}</span></div>
+        <div class="meta-item"><span class="emoji">📝</span><span class="val">${escHtml(tripType)}</span></div>
       </div>
 
-      <!-- 고객 상세 정보 박스 -->
-      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:12px;padding:12px;margin:10px 0">
+      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:12px;padding:12px;margin:4px 0">
         <div style="font-size:11px;font-weight:700;color:#FFB800;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">고객 정보</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
           <div style="display:flex;align-items:center;gap:6px">
@@ -1259,21 +1461,53 @@ function renderNewCalls(calls) {
         ${c.memo ? `<div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.6)">📝 ${escHtml(c.memo)}</div>` : ''}
       </div>
 
-      <!-- 접수 시간 -->
-      <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:12px">
+      <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:4px">
         🕐 접수: ${formatDate(c.created_at)}
+        ${c.bid_count ? `&nbsp;|&nbsp; 🏷️ 입찰 ${c.bid_count}건` : ''}
       </div>
 
       <div class="call-actions">
-        <button class="btn-accept" onclick="acceptCall('${c.id}', this)">
-          ✅ 수락하기
-        </button>
+        ${alreadyBid
+          ? `<button class="btn-bid bid-done" disabled>✅ 입찰완료</button>`
+          : `<button class="btn-bid" onclick="openBidModal(${JSON.stringify(c).replace(/"/g, '&quot;')})">🏷️ 입찰하기</button>`
+        }
         <button class="btn-skip" onclick="skipCard('${c.id}')">다음</button>
       </div>
     </div>
-  `).join('');
+  `}).join('');
+
+  // Start countdown timers
+  calls.forEach(c => {
+    if (c.bid_deadline) {
+      const tid = setInterval(() => {
+        const el = document.getElementById(`countdown-${c.id}`);
+        if (!el) { clearInterval(tid); return; }
+        const txt = formatCountdown(c.bid_deadline);
+        el.textContent = txt;
+        const ms = new Date(c.bid_deadline) - Date.now();
+        if (ms < 3600000) {
+          el.classList.add('urgent');
+        } else {
+          el.classList.remove('urgent');
+        }
+        if (ms <= 0) clearInterval(tid);
+      }, 1000);
+      countdownTimers.push(tid);
+    }
+  });
 }
 
+function formatCountdown(deadline) {
+  if (!deadline) return '';
+  const ms = new Date(deadline) - Date.now();
+  if (ms <= 0) return '⏰ 마감';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  if (h > 0) return `⏳ ${h}시간 ${m}분`;
+  if (m > 0) return `⏳ ${m}분 ${s}초`;
+  return `⏰ ${s}초`;
+}
 
 function maskPhone(phone) {
   if (!phone) return '-';
@@ -1281,6 +1515,7 @@ function maskPhone(phone) {
   if (clean.length === 11) return clean.slice(0,3) + '-' + clean.slice(3,7) + '-****';
   return phone.slice(0, -4) + '****';
 }
+
 function maskName(name) {
   if (!name) return '-';
   if (name.length === 1) return name;
@@ -1295,91 +1530,204 @@ function skipCard(id) {
     card.style.opacity = '0';
     setTimeout(() => { if(card.parentNode) card.remove(); }, 300);
   }
-  // 30분 후 다시 표시 (skippedCalls에서 제거)
   skippedCalls.set(id, Date.now() + 30 * 60 * 1000);
   showToast('⏭ 30분 후 다시 표시됩니다');
 }
 
-async function acceptCall(id, btn) {
-  if (!driver) return;
+// ============ BID MODAL ============
+function openBidModal(call) {
+  if (typeof call === 'string') {
+    try { call = JSON.parse(call); } catch(e) {}
+  }
+  currentBidTarget = call;
+
+  const tripType = call.trip_type || '편도';
+  document.getElementById('bm-route').textContent = `${call.departure || '출발지'} → ${call.destination || '도착지'}`;
+  document.getElementById('bm-date').textContent = `📅 ${call.date || '-'}`;
+  document.getElementById('bm-passengers').textContent = `👥 ${call.passengers || '-'}명`;
+  document.getElementById('bm-triptype').textContent = tripType === '왕복' ? '🔄 왕복' : '🚌 편도';
+
+  const budget = call.budget_max ? Number(call.budget_max).toLocaleString() + '원' : '미지정';
+  document.getElementById('bm-budget').textContent = budget;
+
+  document.getElementById('bm-price').value = '';
+  document.getElementById('bm-bustype').value = '';
+  document.getElementById('bm-message').value = '';
+  document.getElementById('bidError').style.display = 'none';
+  document.getElementById('bidSubmitBtn').disabled = false;
+  document.getElementById('bidSubmitBtn').textContent = '📨 입찰 제출';
+
+  document.getElementById('bidModalOverlay').style.display = 'flex';
+}
+
+function closeBidModal(event) {
+  if (event && event.target !== document.getElementById('bidModalOverlay')) return;
+  document.getElementById('bidModalOverlay').style.display = 'none';
+  currentBidTarget = null;
+}
+
+const BUS_CAPACITY = {
+  '소형버스 (12인)': 12,
+  '중형버스 (25인)': 25,
+  '대형버스 (45인)': 45,
+  '우등버스 (28인)': 28,
+  '리무진버스 (35인)': 35,
+};
+
+async function submitBid() {
+  if (!driver || !currentBidTarget) return;
+
+  const price = parseInt(document.getElementById('bm-price').value);
+  const busType = document.getElementById('bm-bustype').value;
+  const message = document.getElementById('bm-message').value.trim();
+  const errEl = document.getElementById('bidError');
+  errEl.style.display = 'none';
+
+  if (!price || price <= 0) {
+    errEl.textContent = '입찰가를 올바르게 입력해주세요.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (!busType) {
+    errEl.textContent = '버스 종류를 선택해주세요.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('bidSubmitBtn');
   btn.disabled = true;
-  btn.textContent = '처리중...';
+  btn.textContent = '제출 중...';
 
   try {
-    // 1. 현재 콜 정보 가져오기
-    const res1 = await fetch(`${SUPABASE_URL}/rest/v1/bus_quote_requests?id=eq.${id}&select=*`, {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-    });
-    const calls = await res1.json();
-    if (!calls || calls.length === 0) throw new Error('콜을 찾을 수 없습니다');
-    const call = calls[0];
+    const capacity = BUS_CAPACITY[busType] || null;
+    const quoteId = currentBidTarget.id;
 
-    // 2. 이미 다른 기사가 수락했으면 중단
-    if (call.status !== '접수') {
-      showToast('⚠️ 이미 다른 기사가 수락한 콜입니다');
-      skipCard(id);
-      loadNewCalls(false);
-      return;
-    }
+    // 1. bus_bids INSERT
+    await sbFetch('bus_bids', 'POST', {
+      quote_id: quoteId,
+      driver_id: driver.id,
+      driver_name: driver.name,
+      driver_phone: driver.phone,
+      bus_type: busType,
+      capacity: capacity,
+      bid_price: price,
+      message: message || null,
+      status: '입찰중'
+    }, { 'Prefer': 'return=minimal' });
 
-    // 3. 예약 먼저 생성
-    const booking = {
-      driver_id:   driver.id,
-      departure:   call.departure || null,
-      destination: call.destination || null,
-      pickup_date: call.date || new Date().toISOString().split('T')[0],
-      pickup_time: call.departure_time || null,
-      passengers:  parseInt(call.passengers) || 1,
-      purpose:     call.purpose || null,
-      status:      '배차완료',
-      memo:        `연락처:${call.contact||'-'} | 담당자:${call.manager_name||'-'}`,
-    };
+    // 2. bus_quote_requests bid_count +1 (RPC or read-increment)
+    try {
+      const cur = await sbFetch(`bus_quote_requests?id=eq.${quoteId}&select=bid_count`);
+      const curCount = (cur && cur[0]) ? (cur[0].bid_count || 0) : 0;
+      await sbFetch(`bus_quote_requests?id=eq.${quoteId}`, 'PATCH', { bid_count: curCount + 1 }, { 'Prefer': 'return=minimal' });
+    } catch(e) {}
 
-    const res2 = await fetch(`${SUPABASE_URL}/rest/v1/bus_bookings`, {
-      method: 'POST',
-      headers: {
-        'apikey': SUPABASE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify(booking)
-    });
-    if (!res2.ok) throw new Error('예약 생성 실패: ' + await res2.text());
+    // 3. 성공
+    document.getElementById('bidModalOverlay').style.display = 'none';
+    currentBidTarget = null;
+    myBidQuoteIds.add(quoteId);
 
-    // 4. 견적 상태 처리중으로 변경
-    await fetch(`${SUPABASE_URL}/rest/v1/bus_quote_requests?id=eq.${id}`, {
-      method: 'PATCH',
-      headers: {
-        'apikey': SUPABASE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify({ status: '처리중' })
-    });
+    showToast('🎉 입찰이 완료되었습니다!');
+    if (navigator.vibrate) navigator.vibrate([100, 50, 200]);
 
-    // 5. 성공 팝업
-    const phone = call.contact || '연락처 없음';
-    document.getElementById('popupPhone').textContent = phone;
-    document.getElementById('popupCustomerName').textContent = call.manager_name ? '👤 ' + call.manager_name : '';
-    // 전화 연결 href 설정
-    const callBtn = document.getElementById('popupCallBtn');
-    const cleanPhone = phone.replace(/-/g, '');
-    callBtn.href = 'tel:' + cleanPhone;
-    document.getElementById('popupOverlay').style.display = 'flex';
-    if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
-
-    skipCard(id);
-    knownCallIds.delete(id);
-    loadProgress();
+    // 카드 갱신
+    loadNewCalls(false);
 
   } catch(e) {
-    console.error('수락 오류:', e);
     btn.disabled = false;
-    btn.textContent = '✅ 수락하기';
-    showToast('❌ 오류: ' + e.message);
+    btn.textContent = '📨 입찰 제출';
+    errEl.textContent = '입찰 오류: ' + e.message;
+    errEl.style.display = 'block';
   }
+}
+
+// ============ BID WON ============
+async function loadBidWon() {
+  if (!driver) return;
+  try {
+    const bids = await sbFetch(`bus_bids?driver_id=eq.${driver.id}&status=eq.낙찰&select=*&order=created_at.desc`);
+    if (!bids || bids.length === 0) {
+      renderBidWon([], []);
+      return;
+    }
+    // fetch related quotes
+    const qids = bids.map(b => b.quote_id).join(',');
+    let quotes = [];
+    try {
+      quotes = await sbFetch(`bus_quote_requests?id=in.(${qids})&select=*`);
+    } catch(e) {}
+    renderBidWon(bids || [], quotes || []);
+  } catch(e) {
+    renderBidWon([], []);
+  }
+}
+
+function renderBidWon(bids, quotes) {
+  const el = document.getElementById('wonList');
+  const badge = document.getElementById('wonBadge');
+
+  if (bids.length === 0) {
+    badge.style.display = 'none';
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🏆</div>
+      <div class="empty-title">낙찰 내역 없음</div>
+      <div class="empty-sub">낙찰된 건이 여기에 표시됩니다</div>
+    </div>`;
+    return;
+  }
+
+  badge.textContent = bids.length;
+  badge.style.display = 'flex';
+
+  const qMap = {};
+  quotes.forEach(q => { qMap[q.id] = q; });
+
+  el.innerHTML = bids.map(b => {
+    const q = qMap[b.quote_id] || {};
+    const phone = q.contact || '-';
+    const cleanPhone = phone.replace(/-/g, '');
+    return `
+    <div class="won-card" style="position:relative">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span class="badge-won">🏆 낙찰</span>
+        <span style="font-size:12px;color:rgba(255,255,255,0.4)">${formatDate(b.created_at)}</span>
+      </div>
+
+      <div class="call-route" style="font-size:16px">
+        📍 ${escHtml(q.departure || '출발지')}
+        <span class="route-arrow">→</span>
+        ${escHtml(q.destination || '도착지')}
+      </div>
+
+      <div class="call-meta">
+        <div class="meta-item"><span class="emoji">📅</span><span class="val">${q.date || '-'}</span></div>
+        <div class="meta-item"><span class="emoji">👥</span><span class="val">${q.passengers || '-'}명</span></div>
+        <div class="meta-item"><span class="emoji">💰</span><span class="val" style="color:#FFD700">${Number(b.bid_price).toLocaleString()}원</span></div>
+        <div class="meta-item"><span class="emoji">🚌</span><span class="val">${escHtml(b.bus_type || '-')}</span></div>
+      </div>
+
+      <!-- 고객 연락처 전체 공개 -->
+      <div style="background:rgba(255,215,0,0.1);border:1.5px solid var(--gold);border-radius:12px;padding:14px">
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:10px;letter-spacing:.5px">📞 고객 연락처 (낙찰 공개)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.5)">담당자</div>
+            <div style="font-size:16px;font-weight:800;color:white">${escHtml(q.manager_name || '-')}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.5)">전화번호</div>
+            <div style="font-size:18px;font-weight:900;color:var(--gold)">${escHtml(phone)}</div>
+          </div>
+        </div>
+        ${phone !== '-' ? `
+        <a href="tel:${cleanPhone}" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:14px;background:var(--gold);color:#000;border-radius:12px;font-size:16px;font-weight:900;text-decoration:none">
+          📞 전화 연결
+        </a>` : ''}
+      </div>
+
+      ${b.score ? `<div style="font-size:12px;color:rgba(255,255,255,0.4)">⭐ 점수: ${b.score}</div>` : ''}
+    </div>
+  `}).join('');
 }
 
 // ============ PROGRESS ============
@@ -1399,7 +1747,7 @@ function renderProgress(bookings) {
     el.innerHTML = `<div class="empty-state">
       <div class="empty-icon">🚌</div>
       <div class="empty-title">진행중인 운행 없음</div>
-      <div class="empty-sub">새 콜을 수락하면 여기에 표시됩니다</div>
+      <div class="empty-sub">낙찰 후 배차가 확정되면 여기에 표시됩니다</div>
     </div>`;
     return;
   }
@@ -1411,7 +1759,7 @@ function renderProgress(bookings) {
     const nextStatus = getNextStatus(b.status);
     return `
     <div class="progress-card">
-      <div class="progress-card-header" onclick="openProgressPopup(${JSON.stringify(b).replace(/'/g,'\')})" style="cursor:pointer">
+      <div class="progress-card-header" onclick="openProgressPopup(${JSON.stringify(b).replace(/'/g,"'")})" style="cursor:pointer">
         <div class="call-route" style="font-size:15px;">
           🚌 ${escHtml(b.departure || '출발지')} → ${escHtml(b.destination || '도착지')}
         </div>
@@ -1426,8 +1774,7 @@ function renderProgress(bookings) {
         <div class="meta-item"><span class="emoji">🎯</span><span class="val">${escHtml(b.purpose || '-')}</span></div>
         <div class="meta-item"><span class="emoji">🚌</span><span class="val">${escHtml(b.bus_type || '-')}</span></div>
       </div>
-      <!-- 고객 정보 (memo에서 파싱) -->
-      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);border-radius:10px;padding:10px;margin:10px 0;font-size:13px">
+      <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);border-radius:10px;padding:10px;margin:4px 0;font-size:13px">
         <div style="font-size:11px;color:#FFB800;font-weight:700;margin-bottom:6px">고객 정보</div>
         ${b.memo ? `<div style="color:rgba(255,255,255,0.8)">${escHtml(b.memo)}</div>` : '<div style="color:rgba(255,255,255,0.4)">정보 없음</div>'}
       </div>
@@ -1499,39 +1846,30 @@ function renderHistory(bookings) {
 function triggerNewCallAlert() {
   playAlert();
   if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
-
-  // Flash border
   document.body.classList.remove('flash-border');
   void document.body.offsetWidth;
   document.body.classList.add('flash-border');
-
-  // Shake new call section
   const list = document.getElementById('newCallList');
   list.classList.remove('shake');
   void list.offsetWidth;
   list.classList.add('shake');
-
-  showToast('🔔 새 콜 들어왔습니다!');
-
-  // Switch to new tab if not already there
-  if (currentTab !== 'new') {
-    switchTab('new');
-  }
+  showToast('🔔 새 입찰 요청이 들어왔습니다!');
+  if (currentTab !== 'new') switchTab('new');
 }
 
 // ============ TABS ============
 function switchTab(tab) {
   currentTab = tab;
-  ['new', 'progress', 'history'].forEach(t => {
+  ['new', 'won', 'progress', 'history'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('panel-' + t).classList.toggle('active', t === tab);
   });
+  if (tab === 'won') loadBidWon();
   if (tab === 'progress') loadProgress();
   if (tab === 'history') loadHistory();
 }
 
-// ============ POPUP ============
-
+// ============ PROGRESS POPUP ============
 function openProgressPopup(b) {
   const statusColors = {
     '처리중':'#FFB800','배차완료':'#4db8ff','운행예정':'#a78bfa','완료':'#3ecf8e','취소':'#ff6b6b'
@@ -1559,11 +1897,9 @@ function openProgressPopup(b) {
     ${b.total_amount?`<div><span style="color:rgba(255,255,255,0.45)">💰 금액</span><br><strong style="color:#FFB800">${Number(b.total_amount).toLocaleString()}원</strong></div>`:''}
   `;
 
-  // 고객 정보 (memo에서)
   const custInfo = b.memo || '고객 정보 없음';
   document.getElementById('pp-customer').innerHTML = custInfo.split(' | ').map(s=>`<div>${s}</div>`).join('');
 
-  // 버튼 구성
   const nextStatus = getNextStatus(b.status);
   let btns = '';
   if (b.status === '배차완료' || b.status === '운행예정') {
@@ -1606,11 +1942,6 @@ async function changeStatusFromPopup(id, newStatus) {
   }
 }
 
-function closePopup(event) {
-  if (event && event.target !== document.getElementById('popupOverlay') && event.target !== document.querySelector('.btn-popup-ok')) return;
-  document.getElementById('popupOverlay').style.display = 'none';
-}
-
 // ============ TOAST ============
 let toastTimer = null;
 function showToast(msg) {
@@ -1636,19 +1967,16 @@ function formatDate(d) {
   } catch(e) { return d; }
 }
 
-// Keep screen awake on mobile (if supported)
 async function keepAwake() {
   try {
-    if ('wakeLock' in navigator) {
-      await navigator.wakeLock.request('screen');
-    }
+    if ('wakeLock' in navigator) await navigator.wakeLock.request('screen');
   } catch(e) {}
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && driver) {
     keepAwake();
-    loadNewCalls(true);
+    if (isOnline) loadNewCalls(true);
   }
 });
 

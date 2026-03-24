@@ -218,6 +218,105 @@
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
+  /* BID MANAGEMENT */
+  .bid-quote-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); overflow: hidden;
+  }
+  .bid-quote-head {
+    padding: 18px 20px; display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 12px; cursor: pointer;
+    background: linear-gradient(135deg, #f8fafc 0%, #fff 100%);
+    border-bottom: 1px solid #f1f5f9; transition: background 0.2s;
+  }
+  .bid-quote-head:hover { background: linear-gradient(135deg, #f1f5f9 0%, #f8fafc 100%); }
+  .bid-quote-route { font-size: 1.05rem; font-weight: 700; color: #1a3a6b; }
+  .bid-quote-meta { font-size: 0.82rem; color: #64748b; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .bid-quote-meta span { display: flex; align-items: center; gap: 4px; }
+  .bid-quote-stats { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .bid-count-badge {
+    background: #1a3a6b; color: #fff; padding: 5px 12px;
+    border-radius: 20px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+  }
+  .bid-budget {
+    background: #dcfce7; color: #15803d; padding: 5px 12px;
+    border-radius: 20px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+  }
+  .bid-deadline-normal {
+    background: #f1f5f9; color: #475569; padding: 5px 12px;
+    border-radius: 20px; font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+  }
+  .bid-deadline-urgent {
+    background: #fee2e2; color: #dc2626; padding: 5px 12px;
+    border-radius: 20px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    animation: pulse-red 1s ease-in-out infinite;
+  }
+  @keyframes pulse-red { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+  .auto-match-badge {
+    background: #fef3c7; color: #b45309; padding: 3px 10px;
+    border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+    border: 1px solid #fde68a; white-space: nowrap;
+  }
+
+  .bid-list-wrap { padding: 16px 20px; }
+  .bid-list-actions {
+    display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .btn-gold { background: #FFB800; color: #1a3a6b; font-weight: 700; }
+  .btn-gold:hover { background: #e6a600; }
+  .btn-extend { background: #e0f2fe; color: #0369a1; }
+  .btn-extend:hover { background: #bae6fd; }
+  .btn-auto { background: #f0fdf4; color: #15803d; }
+  .btn-auto:hover { background: #dcfce7; }
+
+  .bid-item {
+    border: 2px solid #e2e8f0; border-radius: 12px; padding: 14px 16px;
+    margin-bottom: 10px; transition: all 0.2s; position: relative;
+    background: #fafafa;
+  }
+  .bid-item:hover { border-color: #94a3b8; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .bid-item.rank-1 {
+    border-color: #FFB800; background: linear-gradient(135deg, #fffbeb 0%, #fff 100%);
+    box-shadow: 0 4px 16px rgba(255,184,0,0.2);
+  }
+  .bid-item-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .bid-rank { font-size: 1.2rem; font-weight: 800; min-width: 28px; }
+  .bid-driver-name { font-weight: 700; font-size: 1rem; color: #1a3a6b; }
+  .bid-bus-info { font-size: 0.82rem; color: #64748b; }
+  .bid-price { font-size: 1.1rem; font-weight: 800; color: #1a3a6b; margin-left: auto; white-space: nowrap; }
+  .bid-msg { font-size: 0.85rem; color: #475569; margin: 6px 0; font-style: italic; }
+  .bid-time { font-size: 0.75rem; color: #94a3b8; }
+
+  .score-wrap { margin: 10px 0; }
+  .score-label { font-size: 0.75rem; color: #64748b; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .score-bar-bg { background: #e2e8f0; border-radius: 6px; height: 10px; overflow: hidden; }
+  .score-bar {
+    height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+    background-size: 200% 100%;
+    transition: width 0.6s ease;
+  }
+  .score-num {
+    display: inline-block; font-size: 0.9rem; font-weight: 800;
+    padding: 2px 10px; border-radius: 20px; margin-left: 6px;
+  }
+  .score-high { background: #dcfce7; color: #15803d; }
+  .score-mid { background: #fef9c3; color: #854d0e; }
+  .score-low { background: #fee2e2; color: #dc2626; }
+
+  .bid-action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-award { background: linear-gradient(135deg, #FFB800, #f59e0b); color: #1a3a6b; font-weight: 700; }
+  .btn-award:hover { background: linear-gradient(135deg, #e6a600, #d97706); }
+
+  .no-bids { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.9rem; }
+
+  .auto-match-alert {
+    background: #fef3c7; border: 1px solid #fde68a; border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 16px; display: flex;
+    align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .auto-match-alert span { font-size: 0.9rem; color: #92400e; font-weight: 600; }
+
   /* RESPONSIVE */
   @media (max-width: 768px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); padding: 16px; gap: 12px; }
@@ -289,6 +388,7 @@
       <button class="tab-btn" onclick="switchTab('customers',this)">👥 고객관리</button>
       <button class="tab-btn" onclick="switchTab('reviews',this)">⭐ 후기</button>
       <button class="tab-btn" onclick="switchTab('stats',this)">📊 통계</button>
+      <button class="tab-btn" onclick="switchTab('bids',this)">🏆 입찰 관리</button>
     </div>
   </div>
 
@@ -353,6 +453,16 @@
         <button class="btn btn-primary" onclick="loadStats()">🔄 새로고침</button>
       </div>
       <div id="stats-body"><div class="loading"><span class="spinner"></span>로딩 중...</div></div>
+    </div>
+
+    <!-- TAB: 입찰 관리 -->
+    <div class="tab-panel" id="panel-bids">
+      <div class="section-header">
+        <div class="section-title">🏆 입찰 관리</div>
+        <button class="btn btn-primary" onclick="loadBids()">🔄 새로고침</button>
+      </div>
+      <div id="auto-match-alert-wrap"></div>
+      <div id="bids-body"><div class="loading"><span class="spinner"></span>로딩 중...</div></div>
     </div>
 
   </div><!-- /content -->
@@ -510,6 +620,7 @@ function switchTab(name, btn) {
     else if (name === 'customers') loadCustomers();
     else if (name === 'reviews') loadReviews();
     else if (name === 'stats') loadStats();
+    else if (name === 'bids') loadBids();
   }
 }
 
@@ -922,6 +1033,268 @@ async function loadStats() {
     document.getElementById('stats-body').innerHTML = html;
   } catch(e) {
     document.getElementById('stats-body').innerHTML = '<div class="loading">오류가 발생했습니다.</div>';
+    console.error(e);
+  }
+}
+
+// ─── TAB7: 입찰 관리 ─────────────────────────────────────────────────────────
+function calcScore(bid, quote, driver) {
+  let score = 0;
+  // 가격 (30점) - 예산 대비 저렴할수록
+  const priceRatio = quote.budget_max ? (1 - bid.bid_price / quote.budget_max) : 0.5;
+  score += Math.min(30, Math.max(0, priceRatio * 30));
+  // 버스 등급 (25점)
+  const busScore = { 리무진: 25, 우등버스: 20, 대형버스: 15, 중형버스: 10, 소형버스: 5 };
+  score += busScore[bid.bus_type] || 10;
+  // 평점 (25점)
+  score += (driver?.rating || 4.0) * 5;
+  // 경력 (10점)
+  score += Math.min(10, (driver?.total_trips || 0) / 10);
+  // 응답속도 (10점) - 빨리 입찰할수록
+  const hoursSince = (Date.now() - new Date(bid.created_at)) / 3600000;
+  score += Math.max(0, 10 - hoursSince);
+  return Math.round(score);
+}
+
+function fmtDeadline(deadline) {
+  if (!deadline) return null;
+  const diff = new Date(deadline) - Date.now();
+  if (diff <= 0) return { text: '마감됨', urgent: false, expired: true };
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  if (h < 1) return { text: `⏰ ${m}분 남음`, urgent: true, expired: false };
+  if (h < 24) return { text: `⏰ ${h}시간 ${m}분 남음`, urgent: false, expired: false };
+  const d = Math.floor(h / 24);
+  return { text: `📅 ${d}일 ${h % 24}시간 남음`, urgent: false, expired: false };
+}
+
+function scoreClass(s) {
+  if (s >= 70) return 'score-high';
+  if (s >= 45) return 'score-mid';
+  return 'score-low';
+}
+
+function scoreBarPos(s) {
+  // position background so green is high, red is low
+  return Math.round((1 - s / 100) * 100);
+}
+
+async function loadBids() {
+  document.getElementById('bids-body').innerHTML = '<div class="loading"><span class="spinner"></span>로딩 중...</div>';
+  document.getElementById('auto-match-alert-wrap').innerHTML = '';
+  try {
+    // 견적 요청 로드 (입찰 가능한 상태: 접수, 처리중)
+    const quotes = await sbGet('bus_quote_requests', 'order=created_at.desc');
+    if (!Array.isArray(quotes) || quotes.length === 0) {
+      document.getElementById('bids-body').innerHTML = '<div class="loading">견적 요청이 없습니다.</div>';
+      return;
+    }
+
+    // 입찰 데이터 로드
+    const bids = await sbGet('bus_bids', 'order=created_at.asc');
+    const drivers = await sbGet('bus_drivers', 'select=id,name,rating,total_trips');
+
+    const driverMap = {};
+    if (Array.isArray(drivers)) drivers.forEach(d => { driverMap[d.id] = d; });
+
+    const bidsByQuote = {};
+    if (Array.isArray(bids)) {
+      bids.forEach(b => {
+        if (!bidsByQuote[b.quote_id]) bidsByQuote[b.quote_id] = [];
+        bidsByQuote[b.quote_id].push(b);
+      });
+    }
+
+    // 마감됐지만 미처리인 견적 체크
+    const now = Date.now();
+    const pendingExpired = quotes.filter(q =>
+      q.bid_deadline && new Date(q.bid_deadline) < now &&
+      q.status === '접수' && (bidsByQuote[q.id]?.length || 0) > 0
+    );
+    if (pendingExpired.length > 0) {
+      document.getElementById('auto-match-alert-wrap').innerHTML = `
+        <div class="auto-match-alert">
+          <span>⚠️ 마감된 견적 중 자동 매칭 대기 중인 건이 <strong>${pendingExpired.length}건</strong> 있습니다.</span>
+          <button class="btn btn-gold btn-sm" onclick="autoMatchAll()">⚡ 지금 자동 매칭</button>
+        </div>`;
+    }
+
+    let html = '';
+    quotes.forEach(q => {
+      const qBids = (bidsByQuote[q.id] || []).map(b => {
+        const driver = driverMap[b.driver_id] || null;
+        return { ...b, score: calcScore(b, q, driver), driver };
+      }).sort((a, b) => b.score - a.score);
+
+      const bidCount = qBids.length;
+      const dl = fmtDeadline(q.bid_deadline);
+      const dlClass = dl?.urgent ? 'bid-deadline-urgent' : 'bid-deadline-normal';
+      const dlText = dl ? dl.text : '마감 미설정';
+      const isExpired = dl?.expired;
+      const isMatched = q.status !== '접수';
+
+      html += `<div class="bid-quote-card">
+        <div class="bid-quote-head" onclick="toggleBidList('blist-${q.id}')">
+          <div style="flex:1;min-width:0">
+            <div class="bid-quote-route">
+              ${q.departure || '-'} → ${q.destination || '-'}
+              ${isMatched ? '<span style="font-size:0.75rem;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:10px;margin-left:8px;">✅ 처리됨</span>' : ''}
+            </div>
+            <div class="bid-quote-meta">
+              <span>📅 ${q.date || '-'}</span>
+              <span>👥 ${q.passengers || '-'}명</span>
+              ${q.purpose ? `<span>🎯 ${q.purpose}</span>` : ''}
+              ${q.contact ? `<span>📞 ${q.contact}</span>` : ''}
+            </div>
+          </div>
+          <div class="bid-quote-stats">
+            ${bidCount > 0 ? `<span class="bid-count-badge">입찰 ${bidCount}건</span>` : '<span class="bid-deadline-normal">입찰 없음</span>'}
+            ${q.budget_max ? `<span class="bid-budget">예산 ${q.budget_max.toLocaleString()}원</span>` : ''}
+            <span class="${dlClass}">${dlText}</span>
+            ${isExpired && !isMatched && bidCount > 0 ? '<span class="auto-match-badge">🤖 자동매칭 대기</span>' : ''}
+          </div>
+        </div>
+        <div class="bid-list-wrap" id="blist-${q.id}" style="display:none;">
+          <div class="bid-list-actions">
+            ${!isMatched ? `<button class="btn btn-auto btn-sm" onclick="autoMatchQuote('${q.id}')">🤖 자동 매칭</button>` : ''}
+            <button class="btn btn-extend btn-sm" onclick="extendDeadline('${q.id}')">⏰ 마감 +24h</button>
+          </div>
+          ${bidCount === 0 ? '<div class="no-bids">아직 입찰이 없습니다.</div>' : ''}
+          ${qBids.map((b, idx) => {
+            const rank = idx + 1;
+            const rankEmoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+            const sc = b.score;
+            const scCls = scoreClass(sc);
+            const barPos = scoreBarPos(sc);
+            return `<div class="bid-item${rank === 1 ? ' rank-1' : ''}">
+              <div class="bid-item-head">
+                <span class="bid-rank">${rankEmoji}</span>
+                <div>
+                  <div class="bid-driver-name">${b.driver?.name || b.driver_name || '-'}</div>
+                  <div class="bid-bus-info">${b.bus_type || '-'} · 정원 ${b.bus_capacity || '-'}명</div>
+                </div>
+                <div class="bid-price">${b.bid_price ? b.bid_price.toLocaleString() + '원' : '-'}</div>
+              </div>
+              <div class="score-wrap">
+                <div class="score-label">
+                  <span>매칭 스코어 <span class="score-num ${scCls}">${sc}점</span></span>
+                  <span style="font-size:0.72rem;color:#94a3b8;">가격30 · 등급25 · 평점25 · 경력10 · 속도10</span>
+                </div>
+                <div class="score-bar-bg">
+                  <div class="score-bar" style="width:${sc}%;background-position:${barPos}% 0;"></div>
+                </div>
+              </div>
+              ${b.message ? `<div class="bid-msg">"${b.message}"</div>` : ''}
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div class="bid-time">입찰시간: ${fmtDate(b.created_at)}</div>
+                ${!isMatched ? `<div class="bid-action-row">
+                  <button class="btn btn-award btn-sm" onclick="awardBid('${q.id}', '${b.id}', '${b.driver_id || ''}', ${b.bid_price || 0})">🏆 낙찰 선택</button>
+                </div>` : (b.status === '낙찰' ? '<span style="background:#fef9c3;color:#854d0e;padding:3px 10px;border-radius:20px;font-size:0.78rem;font-weight:700;">🏆 낙찰</span>' : '')}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    });
+
+    document.getElementById('bids-body').innerHTML = html || '<div class="loading">견적 요청이 없습니다.</div>';
+  } catch (e) {
+    document.getElementById('bids-body').innerHTML = '<div class="loading">오류가 발생했습니다.</div>';
+    console.error(e);
+  }
+}
+
+function toggleBidList(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+async function awardBid(quoteId, bidId, driverId, price) {
+  if (!confirm('이 기사를 낙찰하시겠습니까?')) return;
+  try {
+    // 해당 입찰 낙찰 처리
+    await sbPatch('bus_bids', `id=eq.${bidId}`, { status: '낙찰' });
+    // 견적 요청 업데이트
+    const patchData = { status: '처리중', matched_price: price };
+    if (driverId) patchData.matched_driver_id = driverId;
+    await sbPatch('bus_quote_requests', `id=eq.${quoteId}`, patchData);
+    toast('🏆 낙찰 처리 완료!');
+    loadBids();
+  } catch (e) {
+    toast('오류가 발생했습니다.');
+    console.error(e);
+  }
+}
+
+async function autoMatchQuote(quoteId) {
+  try {
+    const bids = await sbGet('bus_bids', `quote_id=eq.${quoteId}&order=created_at.asc`);
+    const quotes = await sbGet('bus_quote_requests', `id=eq.${quoteId}`);
+    const drivers = await sbGet('bus_drivers', 'select=id,name,rating,total_trips');
+    if (!Array.isArray(bids) || bids.length === 0) { toast('입찰이 없습니다.'); return; }
+    const driverMap = {};
+    if (Array.isArray(drivers)) drivers.forEach(d => { driverMap[d.id] = d; });
+    const quote = Array.isArray(quotes) ? quotes[0] : {};
+    const scored = bids.map(b => ({ ...b, score: calcScore(b, quote, driverMap[b.driver_id] || null) }));
+    scored.sort((a, b) => b.score - a.score);
+    const best = scored[0];
+    if (!confirm(`최고 스코어 기사 "${best.driver_name || best.driver_id || '기사'}" (${best.score}점)를 자동 매칭하시겠습니까?`)) return;
+    await awardBid(quoteId, best.id, best.driver_id, best.bid_price);
+  } catch (e) {
+    toast('오류가 발생했습니다.');
+    console.error(e);
+  }
+}
+
+async function autoMatchAll() {
+  const quotes = await sbGet('bus_quote_requests', 'order=created_at.desc');
+  const bidsAll = await sbGet('bus_bids', 'order=created_at.asc');
+  const drivers = await sbGet('bus_drivers', 'select=id,name,rating,total_trips');
+  if (!Array.isArray(quotes)) return;
+  const now = Date.now();
+  const driverMap = {};
+  if (Array.isArray(drivers)) drivers.forEach(d => { driverMap[d.id] = d; });
+  const bidsByQuote = {};
+  if (Array.isArray(bidsAll)) bidsAll.forEach(b => {
+    if (!bidsByQuote[b.quote_id]) bidsByQuote[b.quote_id] = [];
+    bidsByQuote[b.quote_id].push(b);
+  });
+  const pending = quotes.filter(q =>
+    q.bid_deadline && new Date(q.bid_deadline) < now &&
+    q.status === '접수' && (bidsByQuote[q.id]?.length || 0) > 0
+  );
+  if (pending.length === 0) { toast('자동 매칭 대상이 없습니다.'); return; }
+  if (!confirm(`${pending.length}건을 모두 자동 매칭하시겠습니까?`)) return;
+  let done = 0;
+  for (const q of pending) {
+    const qBids = (bidsByQuote[q.id] || []).map(b => ({ ...b, score: calcScore(b, q, driverMap[b.driver_id] || null) }));
+    qBids.sort((a, bb) => bb.score - a.score);
+    if (qBids.length > 0) {
+      const best = qBids[0];
+      await sbPatch('bus_bids', `id=eq.${best.id}`, { status: '낙찰' });
+      const patchData = { status: '처리중', matched_price: best.bid_price };
+      if (best.driver_id) patchData.matched_driver_id = best.driver_id;
+      await sbPatch('bus_quote_requests', `id=eq.${q.id}`, patchData);
+      done++;
+    }
+  }
+  toast(`✅ ${done}건 자동 매칭 완료!`);
+  loadBids();
+}
+
+async function extendDeadline(quoteId) {
+  try {
+    const quotes = await sbGet('bus_quote_requests', `id=eq.${quoteId}`);
+    if (!Array.isArray(quotes) || quotes.length === 0) return;
+    const q = quotes[0];
+    const current = q.bid_deadline ? new Date(q.bid_deadline) : new Date();
+    const newDeadline = new Date(current.getTime() + 24 * 3600000).toISOString();
+    await sbPatch('bus_quote_requests', `id=eq.${quoteId}`, { bid_deadline: newDeadline });
+    toast('⏰ 마감 24시간 연장되었습니다.');
+    loadBids();
+  } catch (e) {
+    toast('오류가 발생했습니다.');
     console.error(e);
   }
 }

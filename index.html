@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>버스대절 — 전국 단체버스 예약 플랫폼</title>
-  <meta name="description" content="전국 버스 대절 견적을 3분 안에 받아보세요. 미니버스부터 우등버스까지, 최저가 비교 견적 서비스.">
-  <meta property="og:title" content="버스대절 — 전국 단체버스 예약 플랫폼">
-  <meta property="og:description" content="3분 안에 견적 수신. 전국 80+ 제휴 업체 비교.">
+  <title>버스콜 전북 — 검증된 기사, 24시간 최적 매칭</title>
+  <meta name="description" content="전북 인증 기사단이 직접 입찰. 조건 최적 배정·100% 책임 서비스. 24시간 내 확정.">
+  <meta property="og:title" content="버스콜 전북 — 검증된 기사, 24시간 최적 매칭">
+  <meta property="og:description" content="전북 인증 기사단 · 조건 최적 배정 · 100% 책임 서비스">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -342,6 +342,34 @@
     }
     .faq-a-inner { padding: 0 24px 20px; }
 
+    /* ── WHY BUSCALL ── */
+    #why { background: var(--gray-50); }
+    .why-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+      margin-top: 0;
+    }
+    .why-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 28px 24px; box-shadow: var(--shadow-sm);
+      display: flex; gap: 16px; align-items: flex-start;
+      transition: transform .3s, box-shadow .3s;
+      border-left: 4px solid var(--navy);
+    }
+    .why-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .why-icon { font-size: 2rem; flex-shrink: 0; line-height: 1; }
+    .why-card h3 { font-size: 1rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .why-card p { font-size: 0.88rem; color: var(--gray-600); line-height: 1.65; }
+
+    /* ── FORM BADGES ── */
+    .form-badges {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .form-badge {
+      background: rgba(26,58,107,0.07); color: var(--navy);
+      padding: 5px 12px; border-radius: 20px; font-size: 0.8rem;
+      font-weight: 600; border: 1px solid rgba(26,58,107,0.15);
+    }
+
     /* ── BOTTOM CTA ── */
     #cta {
       background: linear-gradient(135deg, var(--navy-dark), var(--navy));
@@ -425,6 +453,8 @@
 
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
+      .why-grid { grid-template-columns: 1fr; }
+    }
       .hero-inner { grid-template-columns: 1fr; gap: 40px; }
       .hero-text { text-align: center; }
       .hero-badges { justify-content: center; }
@@ -601,7 +631,7 @@
 
 <!-- NAV -->
 <nav>
-  <a href="/" class="nav-logo">버스<span>대절</span></a>
+  <a href="/" class="nav-logo">버스콜<span>전북</span></a>
   <div class="nav-links" id="navLinks">
     <a href="#how">이용방법</a>
     <a href="#buses">버스종류</a>
@@ -619,19 +649,25 @@
 <section id="hero">
   <div class="hero-inner">
     <div class="hero-text fade-in">
-      <h1>전국 단체버스,<br><em>3분 안에</em> 견적 받자</h1>
-      <p>출발지·인원·날짜만 입력하면<br>전국 80+ 제휴 업체에서 최저가 견적을 보내드립니다.</p>
+      <h1>검증된 기사,<br><em>24시간</em> 최적 매칭</h1>
+      <p>전북 인증 기사단 · 조건 최적 배정<br>100% 책임 서비스</p>
       <div class="hero-badges">
-        <span class="hero-badge">🏅 제휴 업체 80+</span>
-        <span class="hero-badge">⚡ 평균 3분 내 연락</span>
-        <span class="hero-badge">⭐ 만족도 4.9</span>
+        <span class="hero-badge">🏅 전북 인증 기사단</span>
+        <span class="hero-badge">⚖️ 조건 최적 배정</span>
+        <span class="hero-badge">🛡️ 100% 책임 서비스</span>
       </div>
     </div>
 
     <!-- QUOTE FORM -->
     <div class="quote-card fade-in fade-delay-2" id="quote">
       <h2>무료 견적 요청</h2>
-      <p>작성 후 3분 내 담당자가 연락드립니다</p>
+      <p>조건 입력 후 24시간 내 최적 기사가 배정됩니다</p>
+
+      <div class="form-badges">
+        <span class="form-badge">✅ 검증된 기사만 등록</span>
+        <span class="form-badge">🏆 조건 최적 매칭</span>
+        <span class="form-badge">⏰ 24시간 내 확정</span>
+      </div>
 
       <div id="quoteForm">
         <div class="form-row">
@@ -718,6 +754,21 @@
             <option value="기타">기타</option>
           </select>
         </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="budget_max">희망 예산 (선택)</label>
+            <input type="number" id="budget_max" placeholder="예: 600000" min="0" step="10000">
+          </div>
+          <div class="form-group">
+            <label for="preferred_bus_type">희망 버스 등급</label>
+            <select id="preferred_bus_type">
+              <option value="상관없음">상관없음</option>
+              <option value="일반버스">일반버스</option>
+              <option value="우등버스">우등버스</option>
+              <option value="리무진">리무진</option>
+            </select>
+          </div>
+        </div>
         <button class="submit-btn" id="submitBtn" onclick="submitQuote()">
           <div class="spinner" id="spinner"></div>
           <span id="btnText">무료 견적 받기 →</span>
@@ -727,7 +778,7 @@
       <div class="form-success" id="formSuccess">
         <div class="success-icon">✅</div>
         <h3>견적이 접수됐습니다!</h3>
-        <p>3분 내 담당자가 연락드립니다.<br>감사합니다 😊</p>
+        <p>24시간 내 조건 최적 기사가 배정되어 연락드립니다.<br>감사합니다 😊</p>
       </div>
     </div>
   </div>
@@ -738,19 +789,19 @@
   <div class="stats-grid container">
     <div class="stat-item fade-in">
       <div class="stat-num">80+</div>
-      <div class="stat-label">제휴 버스 업체</div>
+      <div class="stat-label">검증 기사</div>
     </div>
     <div class="stat-item fade-in fade-delay-1">
-      <div class="stat-num">500+</div>
-      <div class="stat-label">누적 이용 건수</div>
+      <div class="stat-num">4시간</div>
+      <div class="stat-label">평균 매칭 시간</div>
     </div>
     <div class="stat-item fade-in fade-delay-2">
       <div class="stat-num">4.9</div>
-      <div class="stat-label">평균 만족도 (★)</div>
+      <div class="stat-label">고객 만족도 (★)</div>
     </div>
     <div class="stat-item fade-in fade-delay-3">
-      <div class="stat-num">3분</div>
-      <div class="stat-label">평균 견적 응답 시간</div>
+      <div class="stat-num">87%</div>
+      <div class="stat-label">재이용율</div>
     </div>
   </div>
 </div>
@@ -760,24 +811,24 @@
   <div class="container">
     <div class="section-center">
       <span class="section-tag">이용 방법</span>
-      <h2 class="section-title">딱 3단계, 쉽고 빠르게</h2>
-      <p class="section-sub">복잡한 절차 없이 간편하게 단체 버스를 예약하세요</p>
+      <h2 class="section-title">딱 3단계, 스마트하게</h2>
+      <p class="section-sub">조건만 입력하면 최적 기사가 자동으로 배정됩니다</p>
     </div>
     <div class="steps-grid">
       <div class="step-card fade-in">
         <div class="step-num">1</div>
-        <h3>견적 요청</h3>
-        <p>출발지, 목적지, 날짜, 인원수를 입력하고 무료 견적을 요청하세요. 1분이면 충분합니다.</p>
+        <h3>원하는 조건 입력</h3>
+        <p>출발지·목적지·인원·날짜·예산을 입력하세요. 1분이면 충분합니다.</p>
       </div>
       <div class="step-card fade-in fade-delay-1">
         <div class="step-num active">2</div>
-        <h3>비교 견적 수신</h3>
-        <p>전국 80+ 제휴 업체에서 3분 내 맞춤 견적을 보내드립니다. 여러 업체를 직접 비교하세요.</p>
+        <h3>검증된 기사들이 입찰</h3>
+        <p>24시간 내 전북 인증 기사들이 직접 견적을 제출합니다. 투명하게 비교하세요.</p>
       </div>
       <div class="step-card fade-in fade-delay-2">
         <div class="step-num">3</div>
-        <h3>예약 완료</h3>
-        <p>마음에 드는 견적을 선택해 바로 예약을 확정하세요. 계약서 발송까지 원스톱으로 처리됩니다.</p>
+        <h3>최적 기사 자동 배정</h3>
+        <p>가격·등급·평점·경력을 종합해 조건에 가장 맞는 기사가 배정되고 바로 연락드립니다.</p>
       </div>
     </div>
   </div>
@@ -975,11 +1026,52 @@
   </div>
 </section>
 
+<!-- WHY BUSCALL -->
+<section id="why">
+  <div class="container">
+    <div class="section-center">
+      <span class="section-tag">버스콜 전북</span>
+      <h2 class="section-title">왜 버스콜 전북인가?</h2>
+      <p class="section-sub">단순 견적 중개가 아닌, 검증된 매칭 플랫폼입니다</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card fade-in">
+        <div class="why-icon">🔍</div>
+        <div>
+          <h3>까다로운 기사 검증</h3>
+          <p>면허·경력·평점을 꼼꼼히 심사한 기사만 플랫폼에 등록됩니다. 검증되지 않은 기사는 배정되지 않습니다.</p>
+        </div>
+      </div>
+      <div class="why-card fade-in fade-delay-1">
+        <div class="why-icon">⚖️</div>
+        <div>
+          <h3>조건 최적 매칭 알고리즘</h3>
+          <p>가격·버스 등급·평점·경력을 종합적으로 분석해 고객의 조건에 가장 잘 맞는 기사를 자동 배정합니다.</p>
+        </div>
+      </div>
+      <div class="why-card fade-in fade-delay-2">
+        <div class="why-icon">🛡️</div>
+        <div>
+          <h3>100% 책임 서비스</h3>
+          <p>문제가 발생하면 즉시 대체 기사를 배정해 드립니다. 배차 후 취소·노쇼는 절대 없습니다.</p>
+        </div>
+      </div>
+      <div class="why-card fade-in fade-delay-3">
+        <div class="why-icon">📊</div>
+        <div>
+          <h3>투명한 입찰 구조</h3>
+          <p>고객이 선택 기준을 직접 확인할 수 있습니다. 블랙박스 없는 투명한 매칭 과정을 보장합니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- BOTTOM CTA -->
 <section id="cta">
   <div class="container">
-    <h2>지금 바로 무료 견적을 받아보세요</h2>
-    <p>3분이면 충분합니다. 전국 80+ 업체에서 최저가 견적을 비교하세요.</p>
+    <h2>지금 바로 견적을 요청하세요</h2>
+    <p>전북 검증 기사단이 24시간 내 최적 조건으로 배정됩니다.</p>
     <div class="cta-buttons">
       <a href="#quote" class="btn-primary">🚌 무료 견적 받기</a>
       <a href="#" class="btn-kakao">💬 카카오톡 문의</a>
@@ -991,7 +1083,7 @@
 <!-- FOOTER -->
 <footer>
   <div class="footer-inner">
-    <div class="footer-logo">버스<span>대절</span></div>
+    <div class="footer-logo">버스콜<span>전북</span></div>
     <div class="footer-links">
       <a href="#">이용약관</a>
       <a href="#">개인정보처리방침</a>
@@ -1052,6 +1144,8 @@
     const trip_type = document.querySelector('input[name="trip_type"]:checked')?.value || '편도';
     const return_date = document.getElementById('return_date')?.value || null;
     const return_time_val = document.getElementById('return_time')?.value || null;
+    const budget_max = document.getElementById('budget_max').value ? parseInt(document.getElementById('budget_max').value) : null;
+    const preferred_bus_type = document.getElementById('preferred_bus_type').value || '상관없음';
 
     if (!manager_name || !contact || !departure || !destination || !passengers || !purpose) {
       alert('필수 항목을 모두 입력해주세요.');
@@ -1071,6 +1165,8 @@
       await supabaseInsert('bus_quote_requests', {
         departure, destination, date: finalDate, passengers, contact,
         purpose,
+        budget_max,
+        preferred_bus_type,
         status: '접수'
       });
       document.getElementById('quoteForm').style.display = 'none';
