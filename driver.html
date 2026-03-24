@@ -1105,18 +1105,13 @@ function toggleOnline() {
 }
 
 // ============ POLLING ============
-function startPolling() {
-  loadAll();
-  pollTimer = setInterval(() => {
-    loadNewCalls(true);
-    if (currentTab === 'progress') loadProgress();
-  }, 3000); // 3초 폴링으로 단축
-}
+// startPolling 제거됨 - toggleOnline에서 직접 제어
 
 async function loadAll() {
-  await loadNewCalls(false);
   await loadProgress();
   await loadHistory();
+  // loadNewCalls는 isOnline일 때만
+  if (isOnline) await loadNewCalls(false);
 }
 
 // ============ NEW CALLS ============
