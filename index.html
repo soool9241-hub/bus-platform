@@ -473,12 +473,32 @@
       <div id="quoteForm">
         <div class="form-row">
           <div class="form-group">
-            <label for="departure">출발지 *</label>
-            <input type="text" id="departure" placeholder="예) 서울 강남구" required>
+            <label for="manager_name">담당자 이름 *</label>
+            <input type="text" id="manager_name" placeholder="예) 홍길동" required>
           </div>
           <div class="form-group">
-            <label for="destination">목적지 *</label>
-            <input type="text" id="destination" placeholder="예) 부산 해운대" required>
+            <label for="contact">연락처 *</label>
+            <input type="tel" id="contact" placeholder="010-0000-0000" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="departure">출발 장소 *</label>
+            <input type="text" id="departure" placeholder="예) 전주시청 앞" required>
+          </div>
+          <div class="form-group">
+            <label for="departure_time">출발 시간 *</label>
+            <input type="time" id="departure_time" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="destination">도착 장소 *</label>
+            <input type="text" id="destination" placeholder="예) 달팽이아지트 펜션" required>
+          </div>
+          <div class="form-group">
+            <label for="arrival_time">도착 예정 시간</label>
+            <input type="time" id="arrival_time">
           </div>
         </div>
         <div class="form-row">
@@ -490,16 +510,28 @@
             <label for="passengers">인원수 *</label>
             <select id="passengers" required>
               <option value="">선택하세요</option>
-              <option value="20명 이하">20명 이하</option>
-              <option value="20~25명">20~25명 (미니버스)</option>
-              <option value="26~45명">26~45명 (대형버스)</option>
+              <option value="10명 이하">10명 이하</option>
+              <option value="11~20명">11~20명</option>
+              <option value="21~25명">21~25명 (미니버스)</option>
+              <option value="26~35명">26~35명</option>
+              <option value="36~45명">36~45명 (대형버스)</option>
               <option value="45명 이상">45명 이상</option>
             </select>
           </div>
         </div>
         <div class="form-group">
-          <label for="contact">연락처 *</label>
-          <input type="tel" id="contact" placeholder="010-0000-0000" required>
+          <label for="purpose">이동 목적 *</label>
+          <select id="purpose" required>
+            <option value="">선택하세요</option>
+            <option value="기업 워크숍">기업 워크숍</option>
+            <option value="MT">MT</option>
+            <option value="관광/여행">관광/여행</option>
+            <option value="결혼식">결혼식</option>
+            <option value="학교 행사">학교 행사</option>
+            <option value="종교 행사">종교 행사</option>
+            <option value="통근/통학">통근/통학</option>
+            <option value="기타">기타</option>
+          </select>
         </div>
         <button class="submit-btn" id="submitBtn" onclick="submitQuote()">
           <div class="spinner" id="spinner"></div>
@@ -816,14 +848,18 @@
 
   // ── Submit Quote ──
   async function submitQuote() {
+    const manager_name = document.getElementById('manager_name').value.trim();
+    const contact = document.getElementById('contact').value.trim();
     const departure = document.getElementById('departure').value.trim();
+    const departure_time = document.getElementById('departure_time').value;
     const destination = document.getElementById('destination').value.trim();
+    const arrival_time = document.getElementById('arrival_time').value;
     const date = document.getElementById('date').value;
     const passengers = document.getElementById('passengers').value;
-    const contact = document.getElementById('contact').value.trim();
+    const purpose = document.getElementById('purpose').value;
 
-    if (!departure || !destination || !passengers || !contact) {
-      alert('모든 항목을 입력해주세요.');
+    if (!manager_name || !contact || !departure || !destination || !passengers || !purpose) {
+      alert('필수 항목을 모두 입력해주세요.');
       return;
     }
 
@@ -839,6 +875,7 @@
       const finalDate = date || new Date().toISOString().split('T')[0];
       await supabaseInsert('bus_quote_requests', {
         departure, destination, date: finalDate, passengers, contact,
+        purpose,
         status: '접수'
       });
       document.getElementById('quoteForm').style.display = 'none';
