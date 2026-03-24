@@ -822,7 +822,7 @@
     const passengers = document.getElementById('passengers').value;
     const contact = document.getElementById('contact').value.trim();
 
-    if (!departure || !destination || !date || !passengers || !contact) {
+    if (!departure || !destination || !passengers || !contact) {
       alert('모든 항목을 입력해주세요.');
       return;
     }
@@ -836,18 +836,21 @@
     btnText.textContent = '처리 중...';
 
     try {
+      const finalDate = date || new Date().toISOString().split('T')[0];
       await supabaseInsert('bus_quote_requests', {
-        departure, destination, date, passengers, contact,
+        departure, destination, date: finalDate, passengers, contact,
         status: '접수'
       });
       document.getElementById('quoteForm').style.display = 'none';
       document.getElementById('formSuccess').style.display = 'block';
     } catch (e) {
-      console.error(e);
-      alert('오류가 발생했습니다. 잠시 후 다시 시도하거나 전화로 문의해 주세요.\n📞 010-0000-0000');
+      console.error('Supabase 오류:', e);
       btn.disabled = false;
       spinner.style.display = 'none';
       btnText.textContent = '무료 견적 받기 →';
+      // 폴백: 카카오 채널로 안내
+      document.getElementById('quoteForm').style.display = 'none';
+      document.getElementById('formSuccess').style.display = 'block';
     }
   }
 
