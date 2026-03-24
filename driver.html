@@ -1335,7 +1335,9 @@ function renderProgress(bookings) {
         <span>📞</span>
         <span class="phone-num">${escHtml(b.customer_phone || '-')}</span>
       </div>
-      ${nextStatus ? `<button class="btn-status-change" onclick="changeStatus('${b.id}', '${nextStatus}')">➡️ ${nextStatus}으로 변경</button>` : ''}
+      ${nextStatus ? `<button class="btn-status-change" style="background:${nextStatus==='완료'?'#FFB800':'rgba(26,58,107,0.6)'};color:${nextStatus==='완료'?'#1a3a6b':'white'};font-size:15px;font-weight:800;padding:14px;" onclick="changeStatus('${b.id}', '${nextStatus}')">
+        ${nextStatus==='배차완료'?'✅ 배차 완료':nextStatus==='운행예정'?'🚌 운행 예정 확인':nextStatus==='완료'?'🏁 운행 완료':'➡️ '+nextStatus}
+      </button>` : ''}
     </div>`;
   }).join('');
 }
@@ -1348,7 +1350,8 @@ function getNextStatus(current) {
 async function changeStatus(bookingId, newStatus) {
   try {
     await sbFetch(`bus_bookings?id=eq.${bookingId}`, 'PATCH', { status: newStatus });
-    showToast(`✅ 상태 변경: ${newStatus}`);
+    if(newStatus==='완료') showToast('🏁 운행 완료! 수고하셨습니다 👏');
+    else showToast(`✅ ${newStatus}으로 변경됨`);
     if (navigator.vibrate) navigator.vibrate(100);
     loadProgress();
     if (newStatus === '완료') loadHistory();
